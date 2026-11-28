@@ -74,6 +74,41 @@ jobs:
       - name: TUI tests
         run: cargo test -p nalufx-cli --test tui --lib
 
+  # Releases ship Windows binaries, so the CLI must build there; its
+  # `nalufx tui` has no terminal on Windows (petitcarnets 0.0.7) and
+  # must say so, not fail to compile.
+  windows:
+    name: nalufx (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Build
+        run: cargo build -p nalufx-cli --locked
+
+      - name: nalufx tui says it needs Linux or macOS
+        shell: bash
+        run: |
+          set +e
+          ./target/debug/nalufx.exe tui --file nalufx-cli/data/sample-returns.csv 2>err.txt
+          code=$?
+          set -e
+          cat err.txt
+          test "$code" -eq 1
+          grep -q 'runs on Linux and macOS only' err.txt
+
+      - name: Allocate works
+        shell: bash
+        run: ./target/debug/nalufx.exe allocate --file nalufx-cli/data/sample-returns.csv --method min-variance
+
   # Per-function and per-file complexity ceilings (~/Code/AGENTS.md
   # section 0), held against the committed baseline in
   # scripts/complexity-baseline.json: no new offenders, and no
