@@ -24,8 +24,8 @@ name = "nalufx-api"
 path = "src/main.rs"
 
 [dependencies]
-nalufx-engine = { path = "../nalufx-engine", version = "0.0.12", features = ["openapi"] }
-nalufx-llms = { path = "../nalufx-llms", version = "0.0.12", features = ["openapi"] }
+nalufx-engine = { path = "../nalufx-engine", version = "0.0.13", features = ["openapi"] }
+nalufx-llms = { path = "../nalufx-llms", version = "0.0.13", features = ["openapi"] }
 axum = "0.8"
 # Per-key token buckets.
 governor = "0.10"
@@ -44,9 +44,10 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["env-filter", "registry", "std"] }
 utoipa = { version = "6", features = ["axum_extras"] }
 prometheus-client = "0.26.0"
-rlg = { version = "0.0.19", features = ["tracing-layer"] }
-rlg-otlp = { version = "0.0.19", features = ["tracing"] }
-rlg-redact = { version = "0.0.19", features = ["tracing"] }
+rlg = { version = "0.0.20", default-features = false, features = ["tracing-layer"] }
+rlg-otlp = { version = "0.0.20", features = ["tracing"] }
+rlg-redact = { version = "0.0.20", features = ["tracing"] }
+toml = { version = "1.2.3", default-features = false, features = ["std", "parse", "serde"] }
 
 [dev-dependencies]
 async-trait = "0.1.80"
