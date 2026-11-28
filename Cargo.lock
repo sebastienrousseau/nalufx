@@ -2057,9 +2057,9 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "petitcarnets"
-version = "0.0.7"
+version = "0.0.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c80d7e0e5909be45190e55a85260374f54c95daa7189d6e46a78da15fe258bd"
+checksum = "7d25bd19d7e0813d2f23fd5878501787e579d535e94da809e19ce0808fe55d1d"
 
 [[package]]
 name = "pin-project-lite"

@@ -8,7 +8,7 @@ use crate::error::CliError;
 use petitcarnets::bubbles::table::{Column, Row};
 use petitcarnets::style::{wrap, Color, Style};
 
-const TITLE: Style = Style::new().bold();
+const TITLE: Style = Style::new().bold(true);
 const ERROR: Style = Style::new().fg(Color::Palette(9));
 const FAINT: Style = Style::new().fg(Color::Palette(241));
 

@@ -310,7 +310,7 @@ impl App {
         self.job = Some(job);
         self.screen = Screen::Running;
         tea::batch([
-            tea::Cmd::task(move || Msg::Done(job::run(&source, &request))),
+            tea::task(move || Msg::Done(job::run(&source, &request))),
             self.spinner.tick().map(Msg::Spinner),
         ])
     }
@@ -443,7 +443,7 @@ fn ticker_list(symbols: &[String]) -> list::Model<Ticker, DefaultDelegate> {
     let mut l = list::Model::new(items, compact(), 0, 0);
     l.title = "Tickers".into();
     l.set_status_bar_item_name("ticker", "tickers");
-    l.additional_short_help_keys = Some(keys::ticker_keys);
+    l.additional_short_help_keys = Some(Arc::new(keys::ticker_keys));
     l.disable_quit_keybindings();
     l
 }
@@ -455,7 +455,7 @@ fn method_list() -> list::Model<Choice, DefaultDelegate> {
     let mut l = list::Model::new(items, DefaultDelegate::new(), 0, 0);
     l.title = "Method".into();
     l.set_status_bar_item_name("method", "methods");
-    l.additional_short_help_keys = Some(keys::method_keys);
+    l.additional_short_help_keys = Some(Arc::new(keys::method_keys));
     l.disable_quit_keybindings();
     l
 }

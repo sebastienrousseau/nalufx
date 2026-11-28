@@ -75,7 +75,7 @@ jobs:
         run: cargo test -p nalufx-cli --test tui --lib
 
   # Releases ship Windows binaries, so the CLI must build there; its
-  # `nalufx tui` has no terminal on Windows (petitcarnets 0.0.7) and
+  # `nalufx tui` has no terminal on Windows (petitcarnets 0.0.8) and
   # must say so, not fail to compile.
   windows:
     name: nalufx (Windows)
