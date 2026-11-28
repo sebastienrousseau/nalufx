@@ -19,6 +19,7 @@ jobs:
     name: Document
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Pushes the rendered docs to the gh-pages branch.
     permissions:
       contents: write
