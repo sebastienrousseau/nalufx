@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.13] - Unreleased
+## [0.0.13] - 2026-11-28
 
 ### Added
 
@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hint. q and Ctrl-C quit and restore the terminal; `ACCESSIBLE=1`
   prints plain lines. Built on petitcarnets 0.0.7; its screens have
   golden tests in petitcarnets' `TestProgram`, with no network.
+  Known for 0.0.14: the move to petitcarnets 0.0.8, which fixes a
+  frame lag the tests work around.
 
 ### Changed
 
@@ -44,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The nightly `LLM live` workflow failed when a provider's model secret
   was not set: GitHub expands a missing secret to an empty string, which
   the tests took as set. An empty variable now skips that provider.
+- A blank environment variable hid `nalufx.toml`'s value in
+  `nalufx report`; a blank variable now counts as unset.
 
 ### Dependencies
 
