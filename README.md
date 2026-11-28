@@ -85,7 +85,7 @@ nalufx tui --file nalufx-cli/data/sample-returns.csv
 nalufx tui --assets SPY,TLT,GLD --max-weight 0.6
 ```
 
-It is built on [petitcarnets](https://crates.io/crates/petitcarnets), a dependency-free Rust port of Bubble Tea.
+It is built on [petitcarnets](https://crates.io/crates/petitcarnets), a dependency-free Rust port of Bubble Tea, and runs on Linux and macOS; on Windows it exits with an error, and the other commands work as usual.
 
 
 ### Allocating across assets

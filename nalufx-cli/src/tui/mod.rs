@@ -1,6 +1,7 @@
 //! `nalufx tui`: choose tickers and a method, run `allocate` or
 //! `forecast` as the commands do, and read the result in a table. Built
-//! on petitcarnets, a Rust port of Bubble Tea.
+//! on petitcarnets, a Rust port of Bubble Tea, whose terminal runs on
+//! Linux and macOS.
 
 mod job;
 mod keys;
@@ -20,10 +21,27 @@ use crate::error::CliError;
 ///
 /// [`CliError::Input`] if the file cannot be read, before the interface
 /// starts; [`CliError::Runtime`] if the terminal cannot be used.
+#[cfg(unix)]
 pub fn run(args: &TuiArgs) -> Result<(), CliError> {
     let app = App::new(Source::from_args(&args.source)?, args.bounds, args.risk_aversion);
     petitcarnets::Program::new(app).run().map(drop).map_err(|e| CliError::Runtime {
         message: e.to_string(),
         hint: Some("run `nalufx tui` in a terminal".into()),
+    })
+}
+
+/// `nalufx tui` where petitcarnets has no terminal: the file is still
+/// checked, then the command says what to use instead.
+///
+/// # Errors
+///
+/// [`CliError::Input`] if the file cannot be read; otherwise
+/// [`CliError::Runtime`], always.
+#[cfg(not(unix))]
+pub fn run(args: &TuiArgs) -> Result<(), CliError> {
+    Source::from_args(&args.source)?;
+    Err(CliError::Runtime {
+        message: "`nalufx tui` runs on Linux and macOS only".into(),
+        hint: Some("use `nalufx allocate` or `nalufx forecast`".into()),
     })
 }

@@ -27,7 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as `nalufx allocate` and `nalufx forecast` (the weights match to the
   last bit, which a test checks). Errors show in the view with their
   hint. q and Ctrl-C quit and restore the terminal; `ACCESSIBLE=1`
-  prints plain lines. Built on petitcarnets 0.0.7; its screens have
+  prints plain lines. It runs on Linux and macOS; on Windows, where
+  petitcarnets 0.0.7 has no terminal, it exits 1 and names the
+  commands to use. Built on petitcarnets 0.0.7; its screens have
   golden tests in petitcarnets' `TestProgram`, with no network.
   Known for 0.0.14: the move to petitcarnets 0.0.8, which fixes a
   frame lag the tests work around.
