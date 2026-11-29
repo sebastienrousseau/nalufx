@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   figures themselves, `--json` output and the audit log keep full
   precision. This applies to every provider and to `/v1/report`.
 
+- Dependencies: 86 crates in the lockfile moved to their latest
+  compatible versions; `cargo vet`, `cargo deny` and `cargo audit` pass.
+
 ### Breaking
 
 - The `agy` API provider is now `agy-api` (still `AGY_API_KEY` and
