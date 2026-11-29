@@ -37,6 +37,7 @@ controls below, and each control has a test.
 | The server refuses an AI tool as its provider, with the reason, when it reads its configuration | `nalufx-api/src/config.rs` (`llm`) | `config::tests::an_ai_tool_is_refused_as_the_servers_provider` |
 | The provider registry the server uses refuses a tool's name | `nalufx-llms/src/registry.rs` (`from_env`) | `registry::tests::a_server_cannot_run_an_ai_tool` |
 | Only the variables a tool needs to find its sign-in and reach the network are passed; everything else is cleared | `nalufx-llms/src/adapters/cli/mod.rs` (`PASSED_VARS`, `AiTool::own_vars`) | `tests/cli.rs::the_tool_sees_only_the_variables_it_needs` |
+| Claude Code on Amazon Bedrock keeps its AWS sign-in only when `CLAUDE_CODE_USE_BEDROCK` is set, and only for `claude` | `adapters/cli/tool.rs` (`AiTool::cloud_vars`, `BEDROCK_VARS`) | `tests/cli.rs::claude_code_on_bedrock_keeps_its_aws_sign_in` |
 | The tool runs in an empty scratch directory, removed afterwards | `adapters/cli/mod.rs` (`Scratch`) | `tests/cli.rs::the_tool_runs_in_an_empty_directory_of_its_own` |
 | The tool's own tools are off where it has the switch, and no session is saved | `adapters/cli/tool.rs` (`invocation`) | `tool::tests::no_tool_gets_tools_or_keeps_a_session` |
 | A time limit, after which the process is killed | `adapters/cli/mod.rs` (`DEFAULT_TIMEOUT`, `kill_on_drop`) | `tests/cli.rs::a_tool_past_its_time_limit_is_stopped` |
@@ -45,19 +46,21 @@ controls below, and each control has a test.
 The passed variables are the ones for programs and the home directory
 (`PATH`, `HOME`, `XDG_*`, Windows profile paths), the desktop keyring
 (`DBUS_SESSION_BUS_ADDRESS`), locale, proxies and certificate bundles.
-Each tool also keeps its own settings variables: `CLAUDE_CONFIG_DIR` and
-`CLAUDE_CODE_OAUTH_TOKEN` for Claude Code, and `CODEX_HOME` for Codex.
+Each tool also keeps its own settings variables: `CLAUDE_CONFIG_DIR`,
+`CLAUDE_CODE_OAUTH_TOKEN` and `CLAUDE_CODE_USE_BEDROCK` for Claude Code, and `CODEX_HOME` for Codex.
 `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` are left out on purpose: a
 tool that sees one may bill an API account instead of the subscription
 the user chose.
 
 ## Consequences
 
-- A user who runs Claude Code through a cloud provider, set up only by
-  environment variables (for example `CLAUDE_CODE_USE_BEDROCK`), gets a
-  sign-in error from `nalufx report`. They can use the matching API
-  provider instead. If users ask for it, a variable can be added to
-  `AiTool::own_vars`, with a test.
+- Claude Code set up for Amazon Bedrock (`CLAUDE_CODE_USE_BEDROCK`)
+  keeps its AWS region, profile, credentials and Bedrock settings
+  (`adapters::cli::BEDROCK_VARS`), because that is its sign-in. Those
+  variables pass only for `claude` and only when the switch is set:
+  otherwise AWS secrets stay behind like any other. Another cloud
+  set-up, such as Google Vertex AI, still gets a sign-in error until
+  its variables are added to `AiTool::cloud_vars`, with a test.
 - Where a tool has no switch to turn off all of its own tools, the
   empty directory and the cleared environment are what confine it.
 - A tool may still reach its own service over the network. That is how

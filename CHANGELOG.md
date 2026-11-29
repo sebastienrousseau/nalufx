@@ -64,10 +64,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An AI tool runs with a cleared environment: only the variables it
   needs to find its sign-in and reach the network
   (`adapters::cli::PASSED_VARS`, plus `CLAUDE_CONFIG_DIR`,
-  `CLAUDE_CODE_OAUTH_TOKEN` or `CODEX_HOME` for its own tool). API keys
-  and other secrets in the caller's environment stay behind, so
-  `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` cannot turn a report on your
-  subscription into one billed to an API account.
+  `CLAUDE_CODE_OAUTH_TOKEN`, `CLAUDE_CODE_USE_BEDROCK` or `CODEX_HOME`
+  for its own tool). API keys and other secrets in the caller's
+  environment stay behind, so `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`
+  cannot turn a report on your subscription into one billed to an API
+  account. Claude Code set up for Amazon Bedrock keeps its AWS sign-in
+  (`adapters::cli::BEDROCK_VARS`), and only then.
 - The trust boundary and each control's test are recorded in
   `docs/adr/0006-reports-through-local-ai-tools.md`.
 

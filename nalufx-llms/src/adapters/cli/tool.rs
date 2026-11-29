@@ -5,6 +5,27 @@ use crate::provider::TokenUsage;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
+/// The variable that sets Claude Code up to run through Amazon Bedrock.
+const BEDROCK_SWITCH: &str = "CLAUDE_CODE_USE_BEDROCK";
+
+/// What Claude Code on Amazon Bedrock signs in with: the AWS region,
+/// profile, credentials and files, a Bedrock API key, and its own
+/// Bedrock settings.
+pub const BEDROCK_VARS: [&str; 12] = [
+    "AWS_REGION",
+    "AWS_DEFAULT_REGION",
+    "AWS_PROFILE",
+    "AWS_CONFIG_FILE",
+    "AWS_SHARED_CREDENTIALS_FILE",
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_SESSION_TOKEN",
+    "AWS_BEARER_TOKEN_BEDROCK",
+    "ANTHROPIC_BEDROCK_BASE_URL",
+    "CLAUDE_CODE_SKIP_BEDROCK_AUTH",
+    "ANTHROPIC_MODEL",
+];
+
 /// An AI command-line tool, run with its user's own sign-in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AiTool {
@@ -63,9 +84,22 @@ impl AiTool {
     #[must_use]
     pub const fn own_vars(self) -> &'static [&'static str] {
         match self {
-            Self::Claude => &["CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN"],
+            Self::Claude => &["CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN", BEDROCK_SWITCH],
             Self::Codex => &["CODEX_HOME"],
             Self::Agy => &[],
+        }
+    }
+
+    /// The variables of the cloud sign-in this tool is set up for, kept
+    /// too: for Claude Code with `CLAUDE_CODE_USE_BEDROCK` set, the AWS
+    /// region and credentials it reaches Amazon Bedrock with. `is_set`
+    /// says whether a variable is set.
+    #[must_use]
+    pub fn cloud_vars(self, is_set: impl Fn(&str) -> bool) -> &'static [&'static str] {
+        if self == Self::Claude && is_set(BEDROCK_SWITCH) {
+            &BEDROCK_VARS
+        } else {
+            &[]
         }
     }
 

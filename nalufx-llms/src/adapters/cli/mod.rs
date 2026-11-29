@@ -11,7 +11,7 @@
 
 mod tool;
 
-pub use tool::AiTool;
+pub use tool::{AiTool, BEDROCK_VARS};
 
 use crate::error::LlmError;
 use crate::provider::{ChatRequest, ChatResponse, LlmProvider};
@@ -26,7 +26,8 @@ use tokio::process::{Child, Command};
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(300);
 
 /// The environment variables every tool keeps; all others are cleared,
-/// apart from the tool's own ([`AiTool::own_vars`]).
+/// apart from the tool's own ([`AiTool::own_vars`]) and those of the
+/// cloud sign-in it is set up for ([`AiTool::cloud_vars`]).
 pub const PASSED_VARS: [&str; 34] = [
     // Finding programs, the home directory and its sign-in files.
     "PATH",
@@ -135,7 +136,8 @@ impl AiCli {
 
     /// Starts the tool in `dir`; it is killed if dropped before it ends.
     fn spawn(&self, dir: &Path, args: &[String], stdin: bool) -> Result<Child, LlmError> {
-        let keep = PASSED_VARS.iter().chain(self.tool.own_vars());
+        let cloud = self.tool.cloud_vars(|name| std::env::var_os(name).is_some());
+        let keep = PASSED_VARS.iter().chain(self.tool.own_vars()).chain(cloud);
         Command::new(&self.program)
             .args(args)
             .current_dir(dir)

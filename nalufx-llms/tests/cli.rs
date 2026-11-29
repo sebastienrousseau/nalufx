@@ -132,3 +132,37 @@ async fn the_tool_sees_only_the_variables_it_needs() {
     assert!(!names.contains(&"NALUFX_TEST_SECRET"), "{env}");
     assert!(names.contains(&"PATH") && names.contains(&"HOME"), "{env}");
 }
+
+/// The names of the variables a stand-in `tool` saw.
+async fn seen_vars(tool: AiTool, reply: &str) -> Vec<String> {
+    let dir = tempfile::tempdir().unwrap();
+    let seen = dir.path().join("env");
+    let body = format!("/usr/bin/env > '{}'; echo '{reply}'", seen.display());
+    let cli = AiCli::with_program(tool, script(&dir, &body), None);
+    let _ = cli.complete(&request()).await.unwrap();
+    let env = std::fs::read_to_string(&seen).unwrap();
+    env.lines().filter_map(|l| l.split('=').next()).map(String::from).collect()
+}
+
+#[tokio::test]
+async fn claude_code_on_bedrock_keeps_its_aws_sign_in() {
+    // Claude Code set up for Amazon Bedrock signs in with AWS variables;
+    // without the switch, or for another tool, they stay behind.
+    let _serial = serial().await;
+    let claude = r#"{"is_error":false,"result":"ok","modelUsage":{"m":{}}}"#;
+    let agy = r#"{"status":"SUCCESS","response":"ok"}"#;
+    std::env::set_var("AWS_SECRET_ACCESS_KEY", "aws-secret");
+    std::env::set_var("AWS_REGION", "eu-west-1");
+    let without = seen_vars(AiTool::Claude, claude).await;
+    std::env::set_var("CLAUDE_CODE_USE_BEDROCK", "1");
+    let with = seen_vars(AiTool::Claude, claude).await;
+    let other = seen_vars(AiTool::Agy, agy).await;
+    for name in ["CLAUDE_CODE_USE_BEDROCK", "AWS_SECRET_ACCESS_KEY", "AWS_REGION"] {
+        std::env::remove_var(name);
+    }
+    assert!(!without.iter().any(|n| n.starts_with("AWS_")), "{without:?}");
+    for name in ["CLAUDE_CODE_USE_BEDROCK", "AWS_SECRET_ACCESS_KEY", "AWS_REGION"] {
+        assert!(with.iter().any(|n| n == name), "{name} missing: {with:?}");
+    }
+    assert!(!other.iter().any(|n| n.starts_with("AWS_") || n.starts_with("CLAUDE_")), "{other:?}");
+}
