@@ -48,4 +48,15 @@ reports from automated scanners without a demonstrated impact.
   updates.
 - `unsafe` code forbidden in every crate.
 
+### What one maintainer cannot provide
+
+nalufx has one maintainer, so two OpenSSF Scorecard checks stay below
+their maximum, and their code-scanning alerts are dismissed with this
+reason. They reopen when a second maintainer joins.
+
+| Check | Score | Why |
+| --- | --- | --- |
+| Code-Review | 0 | An approved review needs a second person. Every change still goes through a pull request that runs every required check. |
+| Branch-Protection | 8 | The maximum binds admins and needs two approvals, which would block every merge. Pull requests, required checks, signed commits and code-owner review are enforced, and force pushes and deletion of `main` are off. |
+
 nalufx is for research and analysis only, and is not investment advice.
