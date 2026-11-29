@@ -222,9 +222,16 @@ fn ai_tool(name: &str) -> Result<String, String> {
 }
 
 /// The language model settings, if a provider and model are both set.
+/// An AI tool's name is refused: see ADR 0006.
 fn llm(get: &impl Fn(&str) -> Option<String>) -> Result<Option<LlmSettings>, String> {
     match (get("NALUFX_LLM_PROVIDER"), get("NALUFX_LLM_MODEL")) {
         (Some(provider), Some(model)) => {
+            if nalufx_llms::adapters::cli::AiTool::from_name(&provider).is_some() {
+                return Err(format!(
+                    "NALUFX_LLM_PROVIDER `{provider}` is an AI tool, which runs as one person \
+                     signed in to it; the server answers many callers, so name an API provider"
+                ));
+            }
             let max_tokens = number(get, "NALUFX_LLM_MAX_TOKENS", 2048)?;
             Ok(Some(LlmSettings { provider, model, max_tokens }))
         },
@@ -280,6 +287,21 @@ mod tests {
         let map: HashMap<String, String> =
             vars.iter().map(|(k, v)| ((*k).to_string(), (*v).to_string())).collect();
         ApiConfig::from_lookup(|name| map.get(name).cloned())
+    }
+
+    #[test]
+    fn an_ai_tool_is_refused_as_the_servers_provider() {
+        // A tool runs as the one person signed in to it; a server answers
+        // many callers, so it never runs one (ADR 0006).
+        for tool in ["claude", "codex", "agy"] {
+            let vars = [
+                ("NALUFX_API_KEY_SHA256", HASH),
+                ("NALUFX_LLM_PROVIDER", tool),
+                ("NALUFX_LLM_MODEL", "default"),
+            ];
+            let err = from(&vars).expect_err(tool);
+            assert!(err.contains("runs as one person"), "{tool}: {err}");
+        }
     }
 
     #[test]
