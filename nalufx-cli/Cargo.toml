@@ -38,7 +38,7 @@ serde = { version = "1.0.204", features = ["derive"] }
 serde_json = "1.0.120"
 tokio = { version = "1.44", features = ["macros", "rt-multi-thread"] }
 nalufx-api = { path = "../nalufx-api", version = "0.0.14" }
-petitcarnets = "=0.0.8"
+petitcarnets = "=0.0.9"
 
 [dev-dependencies]
 tempfile = "3"
