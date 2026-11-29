@@ -1,17 +1,20 @@
 //! # nalufx-llms
 //!
 //! One [`LlmProvider`](provider::LlmProvider) trait with typed requests and
-//! replies, three adapters, and schema-checked narrative reports.
+//! replies, four adapters, and schema-checked narrative reports.
 //!
 //! - [`adapters::anthropic`]: Anthropic's Messages API.
 //! - [`adapters::gemini`]: Google's Gemini `generateContent` API.
 //! - [`adapters::openai_compatible`]: everything that speaks OpenAI's chat
-//!   completions: OpenAI, Mistral, Ollama, Agy and Llama servers.
+//!   completions: OpenAI, Mistral, Ollama, Agy's API and Llama servers.
+//! - [`adapters::cli`]: the AI command-line tools on this machine (Claude
+//!   Code, Codex, Antigravity), with their user's own sign-in, no key.
 //!
 //! Every provider shares one HTTP client ([`http::Http`]) with connect and
 //! request timeouts, and retries a timeout, a transport failure, `429` or
 //! a `5xx` with exponential backoff and jitter, honouring `Retry-After`.
-//! The model is always the caller's choice: the library has no default.
+//! An API provider's model is always the caller's choice: the library has
+//! no default. A command-line tool uses its own default model.
 //!
 //! Language models write words only. [`report::generate`] hands one the
 //! computed figures and a JSON Schema, and rejects any reply that does not

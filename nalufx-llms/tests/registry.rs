@@ -81,7 +81,7 @@ async fn gemini_reads_its_key_and_the_base_url_override() {
 async fn openai_compatible_providers_read_their_keys() {
     let reply = json!({ "choices": [{ "message": { "content": "hi" } }] });
     for (name, var) in
-        [("openai", "OPENAI_API_KEY"), ("mistral", "MISTRAL_API_KEY"), ("agy", "AGY_API_KEY")]
+        [("openai", "OPENAI_API_KEY"), ("mistral", "MISTRAL_API_KEY"), ("agy-api", "AGY_API_KEY")]
     {
         let s = server("/v1/chat/completions", ("authorization", "Bearer env-key"), reply.clone())
             .await;
@@ -110,9 +110,9 @@ async fn native_providers_keep_their_public_endpoint_without_an_override() {
 }
 
 #[tokio::test]
-async fn agy_without_a_base_url_is_a_configuration_error() {
+async fn agy_api_without_a_base_url_is_a_configuration_error() {
     with_env(&[("AGY_API_KEY", "k")], || async {
-        let err = from_env("agy", config(), http()).err().expect("an error");
+        let err = from_env("agy-api", config(), http()).err().expect("an error");
         assert!(matches!(&err, LlmError::Config(m) if m.contains(BASE_URL_VAR)), "{err}");
     })
     .await;

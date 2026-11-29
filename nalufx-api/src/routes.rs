@@ -262,7 +262,9 @@ const fn llm_outcome(err: Option<&LlmError>) -> &'static str {
         None => "ok",
         Some(LlmError::Transport { timeout: true, .. }) => "timeout",
         Some(LlmError::Status { status: 429, .. }) => "rate_limited",
-        Some(LlmError::Status { .. } | LlmError::Transport { .. }) => "provider_error",
+        Some(LlmError::Status { .. } | LlmError::Transport { .. } | LlmError::Tool { .. }) => {
+            "provider_error"
+        },
         Some(LlmError::Schema { .. } | LlmError::ParseResponse { .. }) => "bad_reply",
         Some(LlmError::Input(_)) => "bad_input",
         Some(LlmError::MissingApiKey { .. } | LlmError::Config(_)) => "not_configured",
@@ -361,7 +363,8 @@ pub fn llm_problem(err: LlmError) -> Problem {
         LlmError::Transport { .. }
         | LlmError::Status { .. }
         | LlmError::ParseResponse { .. }
-        | LlmError::Schema { .. } => (StatusCode::BAD_GATEWAY, None),
+        | LlmError::Schema { .. }
+        | LlmError::Tool { .. } => (StatusCode::BAD_GATEWAY, None),
     };
     tracing::warn!(provider = err.provider(), status = status.as_u16(), "language model failed");
     let problem = Problem::new(status, public_detail(&err));
@@ -381,6 +384,7 @@ fn public_detail(err: &LlmError) -> String {
         LlmError::Status { provider, status, .. } => format!("{provider} returned HTTP {status}"),
         LlmError::Transport { provider, timeout: true, .. } => format!("{provider} timed out"),
         LlmError::Transport { provider, .. } => format!("{provider} could not be reached"),
+        LlmError::Tool { provider, .. } => format!("{provider} failed"),
         LlmError::ParseResponse { provider, .. } => {
             format!("{provider} replied in an unexpected format")
         },

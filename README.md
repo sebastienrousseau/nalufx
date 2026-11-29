@@ -27,7 +27,7 @@ A Rust library and HTTP service that forecasts fund cash flows and allocates cas
 - **Screening:** keep the assets whose score (an ESG rating you supply, for example) meets a threshold. NaluFX has no rating data of its own.
 - **HTTP API** (`nalufx-api`, on axum and tower): `POST /v1/forecast`, `POST /v1/allocate` and `POST /v1/report` behind bearer API keys (stored as SHA-256 hashes, compared in constant time) and per-key rate limits, with open `GET /`, `GET /openapi.json`, `GET /healthz` and `GET /readyz`. A 30 s timeout, a concurrency limit, a 1 MiB body limit, compression, CORS denied by default, graceful shutdown on SIGTERM, and RFC 9457 problem details with a stable type URI and the request id on every error. The contract is OpenAPI 3.1, generated from the code and committed as [`nalufx-api/openapi.json`](nalufx-api/openapi.json).
 - **Deterministic throughout:** the same input gives the same output, bit for bit, and anything that cannot be computed is an explicit error. A 20-asset, 250-day allocation takes well under a millisecond.
-- **Narrative reports** (`nalufx-llms`): one `LlmProvider` trait with native Anthropic (Messages API) and Gemini (`generateContent`) adapters and one OpenAI-compatible adapter for OpenAI, Mistral, Ollama, Agy and Llama servers. The model is always yours to name; there is no default. Requests share one client with 5 s connect and 60 s request timeouts, and a timeout, `429` or `5xx` is retried up to 3 times with exponential backoff and jitter, honouring `Retry-After`. The model is given the computed figures and a JSON Schema, writes words only, and a reply that does not match the schema is an error, never text. Prompts are versioned templates in `nalufx-llms/prompts/`, and every report records the prompt, provider and model that wrote it.
+- **Narrative reports** (`nalufx-llms`): written by the AI tool you already use, Claude Code, Codex or Antigravity, signed in as you, with its own default model and no API key; or by an API provider: one `LlmProvider` trait with native Anthropic (Messages API) and Gemini (`generateContent`) adapters and one OpenAI-compatible adapter for OpenAI, Mistral, Ollama, Agy's API and Llama servers, whose model is yours to name. Requests share one client with 5 s connect and 60 s request timeouts, and a timeout, `429` or `5xx` is retried up to 3 times with exponential backoff and jitter, honouring `Retry-After`. The model is given the computed figures and a JSON Schema, writes words only, and a reply that does not match the schema is an error, never text. Prompts are versioned templates in `nalufx-llms/prompts/`, and every report records the prompt, provider and model that wrote it.
 
 ## Installation
 
@@ -64,15 +64,20 @@ nalufx allocate --file nalufx-cli/data/sample-returns.csv --method risk-parity -
 nalufx backtest --file nalufx-cli/data/sample-returns.csv              # every method side by side
 nalufx forecast --file nalufx-cli/data/sample-cash.csv --column net_cash_flow --seasonal 5
 nalufx methods                                                         # what each method does
-nalufx providers                                                       # which LLM keys are set
+nalufx ai                                                              # the AI tool reports use
 ```
 
-With a network connection, `--assets SPY,TLT,GLD` fetches daily prices instead of `--file`. A report pipes an allocation to a language model, which writes the narrative:
+With a network connection, `--assets SPY,TLT,GLD` fetches daily prices instead of `--file`. A report pipes an allocation to the AI tool you already use, which writes the narrative:
 
 ```shell
-nalufx allocate --assets SPY,TLT,GLD --json \
-  | nalufx report --provider anthropic --model claude-sonnet-5-5 --from -
+nalufx allocate --file nalufx-cli/data/sample-returns.csv --json | nalufx report --from -
 ```
+
+There is nothing to set up. If Claude Code (`claude`), Codex (`codex`) or Antigravity (`agy`) is installed and signed in, `nalufx report` uses it, with your own subscription and the tool's default model. With more than one, it asks once which to use and remembers the answer; `nalufx ai` shows the choice and `nalufx ai use codex` changes it. The tool runs in an empty scratch directory with its own tools off where it has the switch, and keeps no session. `--model` picks another of its models.
+
+To use an API provider instead, name it and its model: `nalufx report --provider anthropic --model claude-sonnet-5-5 --from -`, with `ANTHROPIC_API_KEY` set. `nalufx providers` lists both kinds and whether each is ready. The HTTP API's `/v1/report` always uses an API provider: a server answers many callers, and an AI tool runs as one person.
+
+Settings live in `~/.config/nalufx/nalufx.toml` (`%APPDATA%\nalufx` on Windows) unless `--config` or `NALUFX_CONFIG` names another file; `nalufx ai use` writes `[ai] tool` there.
 
 Bad input is caught before anything slow happens: bounds no weights can meet before prices are fetched, a missing API key before the input is read. Every error says what to do about it. The exit codes are `0` success, `2` usage, `3` unusable input, `4` no answer (such as bounds no weights can meet), `5` a network, price feed or language model failure, and `1` anything else.
 

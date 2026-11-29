@@ -70,6 +70,16 @@ pub enum LlmError {
         message: String,
     },
 
+    /// An AI command-line tool ran and failed, in its own words: not
+    /// signed in, a model its plan does not include, a quota reached.
+    #[error("{provider} failed: {message}")]
+    Tool {
+        /// The tool.
+        provider: &'static str,
+        /// What the tool said.
+        message: String,
+    },
+
     /// The configuration is not usable (an empty model name, a bad URL).
     #[error("invalid LLM configuration: {0}")]
     Config(String),
@@ -85,7 +95,8 @@ impl LlmError {
             | Self::Transport { provider, .. }
             | Self::Status { provider, .. }
             | Self::ParseResponse { provider, .. }
-            | Self::Schema { provider, .. } => provider,
+            | Self::Schema { provider, .. }
+            | Self::Tool { provider, .. } => provider,
             Self::Config(_) => "config",
             Self::Input(_) => "input",
         }

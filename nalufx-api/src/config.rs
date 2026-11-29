@@ -66,6 +66,9 @@ pub struct ApiConfig {
     pub log_sink: LogSink,
     /// The audit log's file, if there is one.
     pub audit_log: Option<PathBuf>,
+    /// The AI command-line tool `nalufx report` uses on this machine, if
+    /// one is chosen; the server never runs it.
+    pub ai_tool: Option<String>,
 }
 
 impl ApiConfig {
@@ -85,6 +88,7 @@ impl ApiConfig {
             log_format: LogFormat::Json,
             log_sink: LogSink::Stdout,
             audit_log: None,
+            ai_tool: None,
         }
     }
 
@@ -152,6 +156,7 @@ impl ApiConfig {
             ("NALUFX_LOG_FORMAT", self.log_format.to_string()),
             ("NALUFX_LOG_SINK", self.log_sink.to_string()),
             ("NALUFX_AUDIT_LOG", or_none(self.audit_log.as_ref().map(|p| p.display().to_string()))),
+            ("NALUFX_AI_TOOL", or_none(self.ai_tool.clone())),
         ]
     }
 
@@ -191,6 +196,7 @@ impl ApiConfig {
             self.log_sink = sink.parse()?;
         }
         self.audit_log = get("NALUFX_AUDIT_LOG").map(PathBuf::from);
+        self.ai_tool = get("NALUFX_AI_TOOL").map(|t| ai_tool(&t)).transpose()?;
         Ok(())
     }
 
@@ -204,6 +210,15 @@ impl ApiConfig {
         self.concurrency = number(get, "NALUFX_CONCURRENCY", self.concurrency)?;
         Ok(())
     }
+}
+
+/// An AI tool's name, checked.
+fn ai_tool(name: &str) -> Result<String, String> {
+    use nalufx_llms::adapters::cli::AiTool;
+    AiTool::from_name(name).map(|t| t.name().to_string()).ok_or_else(|| {
+        let names: Vec<&str> = AiTool::ALL.iter().map(|t| t.name()).collect();
+        format!("NALUFX_AI_TOOL `{name}` is not one of {}", names.join(", "))
+    })
 }
 
 /// The language model settings, if a provider and model are both set.

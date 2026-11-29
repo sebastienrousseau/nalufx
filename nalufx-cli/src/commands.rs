@@ -2,9 +2,10 @@
 //! happens: bounds before prices are fetched, a provider's key before a
 //! file is read.
 
+use crate::ai;
 use crate::cli::{
-    AllocateArgs, BacktestArgs, Bounds, Cli, Command, ConfigArgs, ConfigCommand, Estimator,
-    ForecastArgs, Method, ReportArgs, ServeArgs, TuiArgs,
+    AiArgs, AiCommand, AllocateArgs, BacktestArgs, Bounds, Cli, Command, ConfigArgs, ConfigCommand,
+    Estimator, ForecastArgs, Method, ReportArgs, ServeArgs, TuiArgs,
 };
 use crate::error::CliError;
 use crate::input;
@@ -15,11 +16,12 @@ use nalufx_engine::allocate::{by_name, Allocation, AllocationInput, Constraints}
 use nalufx_engine::backtest::{run, BacktestConfig, BacktestReport};
 use nalufx_engine::covariance::CovarianceEstimator;
 use nalufx_engine::forecast::{forecast_seasonal, forecast_time_series, IntervalForecast};
+use nalufx_llms::adapters::cli::AiTool;
 use nalufx_llms::http::Http;
-use nalufx_llms::provider::{ClientConfig, LlmConfig};
-use nalufx_llms::registry::{from_env, PROVIDERS};
+use nalufx_llms::provider::ClientConfig;
+use nalufx_llms::registry::{local, PROVIDERS};
 use nalufx_llms::report::{generate, Report, ReportInput};
-use std::io::Write;
+use std::io::{IsTerminal, Write};
 use std::path::Path;
 
 /// Runs a command, writing its output to `out`.
@@ -28,7 +30,8 @@ use std::path::Path;
 ///
 /// A [`CliError`] with its exit code and a hint.
 pub async fn execute(cli: Cli, out: &mut impl Write) -> Result<(), CliError> {
-    let text = dispatch(cli.command, cli.config.as_deref()).await?;
+    let config = ai::config_path(cli.config.as_deref());
+    let text = dispatch(cli.command, config.as_deref()).await?;
     if text.is_empty() {
         return Ok(());
     }
@@ -44,11 +47,20 @@ async fn dispatch(command: Command, config: Option<&Path>) -> Result<String, Cli
         Command::Forecast(args) => forecast(&args),
         Command::Backtest(args) => backtest(&args).await,
         Command::Report(args) => report(&args, config).await,
-        Command::Methods => Ok(methods()),
-        Command::Providers => Ok(providers()),
+        Command::Ai(args) => ai_command(args, config),
+        Command::Methods | Command::Providers => Ok(listing(&command)),
         Command::Serve(args) => serve(&args, config).await,
         Command::Config(args) => config_command(args, config),
         Command::Tui(args) => tui(&args),
+    }
+}
+
+/// `nalufx methods` or `nalufx providers`.
+fn listing(command: &Command) -> String {
+    if matches!(command, Command::Methods) {
+        methods()
+    } else {
+        providers()
     }
 }
 
@@ -168,12 +180,23 @@ fn config_command(args: ConfigArgs, config: Option<&Path>) -> Result<String, Cli
     }
 }
 
+/// `nalufx ai ...`.
+fn ai_command(args: AiArgs, config: Option<&Path>) -> Result<String, CliError> {
+    match args.command {
+        None => ai::show(config),
+        Some(AiCommand::Use { tool }) => ai::use_tool(&tool, config),
+    }
+}
+
 /// `nalufx report`.
 async fn report(args: &ReportArgs, config: Option<&Path>) -> Result<String, CliError> {
-    let (name, settings) = llm_settings(args, config)?;
+    let (name, model, max_tokens) = llm_settings(args, config)?;
     let http = Http::new(ClientConfig::default())?;
-    let provider = from_env(&name, settings, http)?;
+    let provider = local(&name, model, max_tokens, http)?;
     let allocation = read_allocation(&args.from)?;
+    if let Some(tool) = AiTool::from_name(&name).filter(|_| std::io::stderr().is_terminal()) {
+        ai::note(&format!("{} is writing the report...", tool.label()));
+    }
     let input = ReportInput {
         portfolio: args.portfolio.clone(),
         facts: serde_json::to_value(&allocation).unwrap_or_default(),
@@ -183,27 +206,44 @@ async fn report(args: &ReportArgs, config: Option<&Path>) -> Result<String, CliE
     Ok(if args.json { json(&report)? } else { report_text(&report) })
 }
 
-/// The report's provider and model settings: each flag (or its
-/// environment variable) over the configuration file's value.
-fn llm_settings(args: &ReportArgs, config: Option<&Path>) -> Result<(String, LlmConfig), CliError> {
+/// Who writes the report, its model if one is named, and the token
+/// limit: `--provider` (or its variable), else the chosen AI tool
+/// (`ai.tool`), else the file's `llm.provider`, else the AI tool
+/// installed here.
+fn llm_settings(
+    args: &ReportArgs,
+    config: Option<&Path>,
+) -> Result<(String, Option<String>, u32), CliError> {
     let file = settings::file(config)?;
-    let name = flag_or_file(&args.provider, &file, "NALUFX_LLM_PROVIDER").ok_or_else(|| {
-        CliError::input(
-            "no provider",
-            "pass --provider, set NALUFX_LLM_PROVIDER, or set llm.provider in nalufx.toml",
-        )
-    })?;
-    let model = flag_or_file(&args.model, &file, "NALUFX_LLM_MODEL").ok_or_else(|| {
-        CliError::input(
-            "no model",
-            "pass --model, set NALUFX_LLM_MODEL, or set llm.model in nalufx.toml",
-        )
-    })?;
+    let name = provider_name(args.provider.as_deref(), &file, config)?;
+    // A tool takes a model only when one is asked for here: the file's
+    // `llm.model` belongs to an API provider.
+    let model = if AiTool::from_name(&name).is_some() {
+        args.model.clone().filter(|m| !m.trim().is_empty())
+    } else {
+        flag_or_file(&args.model, &file, "NALUFX_LLM_MODEL")
+    };
     let max_tokens = match args.max_tokens {
         Some(n) => n,
         None => file_max_tokens(&file)?,
     };
-    Ok((name, LlmConfig::new(model, max_tokens)?))
+    Ok((name, model, max_tokens))
+}
+
+/// The report's writer: the flag, else the chosen AI tool, else the
+/// file's API provider, else the AI tool installed here.
+fn provider_name(
+    flag: Option<&str>,
+    file: &ConfigFile,
+    config: Option<&Path>,
+) -> Result<String, CliError> {
+    if let Some(name) = flag.filter(|p| !p.trim().is_empty()) {
+        return Ok(name.to_string());
+    }
+    match file.get("NALUFX_LLM_PROVIDER").filter(|_| ai::current(file).is_none()) {
+        Some(name) => Ok(name.to_string()),
+        None => Ok(ai::choose(file, config)?.name().to_string()),
+    }
 }
 
 /// The flag's value, or else the file's value for `var`. A blank flag
@@ -254,9 +294,14 @@ fn methods() -> String {
     t.to_string()
 }
 
-/// `nalufx providers`.
+/// `nalufx providers`: the AI tools on this machine, then the API
+/// providers and their keys.
 fn providers() -> String {
-    let mut t = table(&["Provider", "Key variable", "Key set"]);
+    let mut t = table(&["Provider", "Needs", "Ready"]);
+    for tool in AiTool::ALL {
+        let ready = if tool.find().is_some() { "yes" } else { "not installed" };
+        let _ = t.add_row(vec![tool.name(), &format!("{}, signed in", tool.label()), ready]);
+    }
     for p in PROVIDERS {
         let var = key_variable(p);
         let set = var.map_or("not needed", |v| {
@@ -268,7 +313,11 @@ fn providers() -> String {
         });
         let _ = t.add_row(vec![p, var.unwrap_or("-"), set]);
     }
-    format!("{t}\nAgy and openai_compatible also need NALUFX_LLM_BASE_URL.")
+    format!(
+        "{t}\nAn AI tool needs no key and uses its own default model; `nalufx ai` chooses one.\n\
+         API providers need --model; agy-api and openai_compatible also need \
+         NALUFX_LLM_BASE_URL."
+    )
 }
 
 /// The environment variable that holds a provider's key, if it needs one.
@@ -278,7 +327,7 @@ pub(crate) fn key_variable(provider: &str) -> Option<&'static str> {
         "gemini" => Some("GEMINI_API_KEY"),
         "openai" => Some("OPENAI_API_KEY"),
         "mistral" => Some("MISTRAL_API_KEY"),
-        "agy" => Some("AGY_API_KEY"),
+        "agy-api" => Some("AGY_API_KEY"),
         _ => None,
     }
 }
@@ -392,14 +441,35 @@ fn report_text(r: &Report) -> String {
     let rationale: String = r.report.rationale.iter().map(|p| format!("- {p}\n")).collect();
     let risks: String = r.report.risks.iter().map(|p| format!("- {p}\n")).collect();
     format!(
-        "{}\n\nWhy:\n{rationale}\nRisks:\n{risks}\n{}\n\n(written by {} {}, prompt {} v{})",
-        r.report.summary, r.report.disclaimer, r.provider, r.model, r.prompt.name, r.prompt.version
+        "{}\n\nWhy:\n{rationale}\nRisks:\n{risks}\n{}\n\n(written by {}, prompt {} v{})",
+        r.report.summary,
+        r.report.disclaimer,
+        writer(&r.provider, &r.model),
+        r.prompt.name,
+        r.prompt.version
     )
+}
+
+/// Who wrote a report: `Claude Code (claude-opus-5-5)`, `Codex (its
+/// default model)`, or `anthropic claude-sonnet-5-5` for an API provider.
+fn writer(provider: &str, model: &str) -> String {
+    match AiTool::from_name(provider) {
+        Some(tool) if model == "default" => format!("{} (its default model)", tool.label()),
+        Some(tool) => format!("{} ({model})", tool.label()),
+        None => format!("{provider} {model}"),
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_report_names_its_writer_for_people() {
+        assert_eq!(writer("claude", "claude-opus-5-5"), "Claude Code (claude-opus-5-5)");
+        assert_eq!(writer("agy", "default"), "Antigravity (its default model)");
+        assert_eq!(writer("anthropic", "claude-sonnet-5-5"), "anthropic claude-sonnet-5-5");
+    }
 
     #[test]
     fn every_method_and_provider_is_listed() {
@@ -408,7 +478,7 @@ mod tests {
             assert!(m.contains(name), "{name}");
         }
         let p = providers();
-        for name in PROVIDERS {
+        for name in PROVIDERS.into_iter().chain(AiTool::ALL.map(AiTool::name)) {
             assert!(p.contains(name), "{name}");
         }
     }

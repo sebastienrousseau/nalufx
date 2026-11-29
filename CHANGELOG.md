@@ -5,6 +5,51 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.16] - Unreleased
+
+### Added
+
+- **Reports from the AI tool you already use.** `nalufx report` writes
+  with Claude Code (`claude`), Codex (`codex`) or Antigravity (`agy`),
+  signed in as you, with your own subscription and the tool's default
+  model: no API key and no model name. With one installed it is used;
+  with several, `nalufx report` asks once at a terminal and remembers
+  the answer (without a terminal it takes the first, and says so).
+  `--model` picks another of the tool's models.
+- **`nalufx ai`** shows each tool, whether it is installed and which is
+  chosen; **`nalufx ai use <tool>`** chooses one. The choice is
+  `[ai] tool` in `nalufx.toml` (`NALUFX_AI_TOOL`), which the server
+  ignores.
+- Each tool runs in an empty scratch directory, removed afterwards,
+  with its own tools off where it has the switch (`claude --tools ""`,
+  `codex -s read-only`, `agy --mode plan`), no saved session, and a
+  five-minute limit. A tool's own error (not signed in, a model its plan
+  lacks) is shown word for word, with a hint.
+- `nalufx` reads `~/.config/nalufx/nalufx.toml` (`$XDG_CONFIG_HOME`,
+  `%APPDATA%\nalufx` on Windows) when no `--config` or `NALUFX_CONFIG`
+  names a file.
+- `nalufx providers` lists the AI tools first, with whether each is
+  installed.
+- `nalufx-llms`: `adapters::cli::{AiCli, AiTool}`, `registry::local`
+  (an AI tool or an API provider, for this machine), and
+  `LlmError::Tool` for a tool that ran and failed.
+
+### Breaking
+
+- The `agy` API provider is now `agy-api` (still `AGY_API_KEY` and
+  `NALUFX_LLM_BASE_URL`); `agy` is the Antigravity command-line tool.
+- `nalufx report` no longer needs `--provider` and `--model`: with
+  neither, it uses the AI tool (above) rather than failing. An API
+  provider set as `llm.provider` in the file is still used when no AI
+  tool is chosen.
+- `LlmError` has a new variant, `Tool`.
+
+### Security
+
+- `registry::from_env`, which the HTTP API uses, refuses an AI tool's
+  name: a server must not run one person's signed-in tool for its
+  callers.
+
 ## [0.0.15] - 2026-11-29
 
 ### Changed
