@@ -4,8 +4,10 @@
 //!
 //! Each prompt runs as one process in an empty scratch directory, with
 //! the tool's own tools off where it has the switch (`claude --tools ""`,
-//! `codex -s read-only`, `agy --mode plan`), no saved session, and a
-//! time limit.
+//! `codex -s read-only`, `agy --mode plan`), no saved session, a time
+//! limit, and only the environment variables it needs to find its
+//! sign-in and reach the network ([`PASSED_VARS`]): the caller's API keys
+//! and other secrets stay behind.
 
 mod tool;
 
@@ -22,6 +24,50 @@ use tokio::process::{Child, Command};
 
 /// How long one prompt may take: the tools start up, sign in and think.
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(300);
+
+/// The environment variables every tool keeps; all others are cleared,
+/// apart from the tool's own ([`AiTool::own_vars`]).
+pub const PASSED_VARS: [&str; 34] = [
+    // Finding programs, the home directory and its sign-in files.
+    "PATH",
+    "HOME",
+    "USER",
+    "LOGNAME",
+    "SHELL",
+    "TMPDIR",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XDG_CACHE_HOME",
+    "XDG_STATE_HOME",
+    "XDG_RUNTIME_DIR",
+    // The desktop keyring a sign-in may be kept in.
+    "DBUS_SESSION_BUS_ADDRESS",
+    // Language and terminal.
+    "LANG",
+    "LC_ALL",
+    "LC_CTYPE",
+    "TERM",
+    // Proxies and certificates for reaching the tool's service.
+    "HTTPS_PROXY",
+    "HTTP_PROXY",
+    "NO_PROXY",
+    "https_proxy",
+    "http_proxy",
+    "no_proxy",
+    "SSL_CERT_FILE",
+    "SSL_CERT_DIR",
+    "NODE_EXTRA_CA_CERTS",
+    // Windows: the profile, temporary directory and system paths.
+    "USERPROFILE",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "TEMP",
+    "TMP",
+    "SystemRoot",
+    "PATHEXT",
+    "HOMEDRIVE",
+    "HOMEPATH",
+];
 
 /// The most of a failed tool's own output an error carries.
 const MAX_ERROR_CHARS: usize = 600;
@@ -89,9 +135,12 @@ impl AiCli {
 
     /// Starts the tool in `dir`; it is killed if dropped before it ends.
     fn spawn(&self, dir: &Path, args: &[String], stdin: bool) -> Result<Child, LlmError> {
+        let keep = PASSED_VARS.iter().chain(self.tool.own_vars());
         Command::new(&self.program)
             .args(args)
             .current_dir(dir)
+            .env_clear()
+            .envs(keep.filter_map(|&name| std::env::var_os(name).map(|v| (name, v))))
             .stdin(if stdin { Stdio::piped() } else { Stdio::null() })
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())

@@ -55,6 +55,20 @@ impl AiTool {
         }
     }
 
+    /// The environment variables this tool reads for its own sign-in and
+    /// settings, kept beside [`super::PASSED_VARS`]. An API key the tool
+    /// would prefer to the user's sign-in (`ANTHROPIC_API_KEY`,
+    /// `OPENAI_API_KEY`) is not among them: a report runs on the
+    /// subscription, as the user chose.
+    #[must_use]
+    pub const fn own_vars(self) -> &'static [&'static str] {
+        match self {
+            Self::Claude => &["CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN"],
+            Self::Codex => &["CODEX_HOME"],
+            Self::Agy => &[],
+        }
+    }
+
     /// The tool with this provider name.
     #[must_use]
     pub fn from_name(name: &str) -> Option<Self> {
