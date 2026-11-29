@@ -34,6 +34,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (an AI tool or an API provider, for this machine), and
   `LlmError::Tool` for a tool that ran and failed.
 
+### Changed
+
+- Reports quote figures at four significant digits: the prompt's
+  figures are rounded (0.7591050069355844 is 0.7591), so a report reads
+  "BOND (0.7591)" instead of sixteen decimals. Whole numbers are kept,
+  and the figures themselves, `--json` output and the audit log keep
+  full precision. This applies to every provider and to `/v1/report`.
+
 ### Breaking
 
 - The `agy` API provider is now `agy-api` (still `AGY_API_KEY` and

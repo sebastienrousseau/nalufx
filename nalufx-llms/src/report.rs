@@ -118,7 +118,7 @@ fn render(input: &ReportInput) -> Result<Rendered, LlmError> {
     let prompt = Prompt::parse(ALLOCATION_REPORT)?;
     let schema = serde_json::to_string_pretty(&schemars::schema_for!(AllocationReport))
         .map_err(|e| LlmError::Config(format!("the report schema did not serialise: {e}")))?;
-    let facts = serde_json::to_string_pretty(&input.facts)
+    let facts = serde_json::to_string_pretty(&readable(&input.facts))
         .map_err(|e| LlmError::Config(format!("the report facts did not serialise: {e}")))?;
     let portfolio = words("portfolio", &input.portfolio, MAX_PORTFOLIO_CHARS)?;
     let context = words("context", &input.context, MAX_CONTEXT_CHARS)?;
@@ -128,6 +128,35 @@ fn render(input: &ReportInput) -> Result<Rendered, LlmError> {
         ("facts", &json_data(&facts)),
         ("context", &context),
     ])
+}
+
+/// The significant digits a figure keeps in the prompt.
+pub const SIGNIFICANT_DIGITS: usize = 4;
+
+/// The figures as a reader would quote them: every fraction rounded to
+/// [`SIGNIFICANT_DIGITS`] significant digits (0.7591050069355844 is
+/// 0.7591), whole numbers and text as they are. The model is told to
+/// quote figures exactly, so this is the precision the report shows; the
+/// figures themselves are not changed.
+#[must_use]
+pub fn readable(facts: &serde_json::Value) -> serde_json::Value {
+    use serde_json::Value;
+    match facts {
+        Value::Number(n) if n.is_f64() => n.as_f64().map_or(Value::Null, |x| rounded(x).into()),
+        Value::Array(items) => Value::Array(items.iter().map(readable).collect()),
+        Value::Object(map) => {
+            Value::Object(map.iter().map(|(k, v)| (k.clone(), readable(v))).collect())
+        },
+        other => other.clone(),
+    }
+}
+
+/// `x` to [`SIGNIFICANT_DIGITS`] significant digits.
+fn rounded(x: f64) -> f64 {
+    if x == 0.0 || !x.is_finite() {
+        return x;
+    }
+    format!("{x:.*e}", SIGNIFICANT_DIGITS - 1).parse().unwrap_or(x)
 }
 
 /// Characters that hide or reorder text: bidirectional overrides and
@@ -208,6 +237,37 @@ fn unfenced(text: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn figures_reach_the_prompt_at_four_significant_digits() {
+        let facts = serde_json::json!({
+            "method": "min_variance",
+            "weights": [0.7591050069355844, 0.0008367722276815504, 0.25, 0.0],
+            "diagnostics": {"iterations": 8, "condition_number": 66.07731, "shrinkage": 0.009824173249964784},
+            "big": 123456.789,
+        });
+        assert_eq!(
+            readable(&facts),
+            serde_json::json!({
+                "method": "min_variance",
+                "weights": [0.7591, 0.0008368, 0.25, 0.0],
+                "diagnostics": {"iterations": 8, "condition_number": 66.08, "shrinkage": 0.009824},
+                "big": 123500.0,
+            })
+        );
+    }
+
+    #[test]
+    fn the_rendered_prompt_has_no_long_decimals() {
+        let input = ReportInput {
+            portfolio: "P".into(),
+            facts: serde_json::json!({"weights": [0.7591050069355844, 0.2408949930644156]}),
+            context: String::new(),
+        };
+        let user = render(&input).unwrap().user;
+        assert!(user.contains("0.7591") && user.contains("0.2409"), "{user}");
+        assert!(!user.contains("0.75910500"), "{user}");
+    }
 
     #[test]
     fn words_keep_lines_and_tabs_and_count_characters_not_bytes() {
