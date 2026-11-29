@@ -15,6 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   waited for it. Windows is still unsupported by petitcarnets, so
   `nalufx tui` there still exits with an error.
 
+### Fixed
+
+- Release archives held the whole build directory, about 210 MB each:
+  they now hold `nalufx` and `nalufx-api` with the README, CHANGELOG
+  and licences, about 7 MB, at the archive's root as before. The
+  release build fails if anything else gets in.
+- `.github/CODEOWNERS` named a team, `@sebastienrousseau/nalufx`, on a
+  personal account, so no file had an owner; every file is now the
+  maintainer's.
+- Every CI and release job has a time limit, so a hung runner stops
+  in minutes, not at GitHub's six-hour default.
+
 ### Dependencies
 
 - `petitcarnets` 0.0.7 to 0.0.8 (`=0.0.8`); see `docs/dependencies.md`.

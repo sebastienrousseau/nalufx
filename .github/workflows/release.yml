@@ -129,9 +129,25 @@ jobs:
 
       - name: Package the binary
         id: package-binary
+        # The two binaries with the README, CHANGELOG and licences, at
+        # the archive's root; nothing else of the build directory.
+        shell: bash
         run: |
-          mkdir -p target/package
-          tar czf "target/package/${TARGET}.tar.gz" -C "target/${TARGET}/release" .
+          ext=""
+          if [[ "$TARGET" == *windows* ]]; then ext=".exe"; fi
+          stage="target/package/stage"
+          mkdir -p "$stage"
+          for bin in nalufx nalufx-api; do
+            cp "target/${TARGET}/release/${bin}${ext}" "$stage/"
+          done
+          cp README.md CHANGELOG.md LICENSE-APACHE LICENSE-MIT "$stage/"
+          tar czf "target/package/${TARGET}.tar.gz" -C "$stage" .
+          expected="$(printf '%s\n' ./ ./CHANGELOG.md ./LICENSE-APACHE ./LICENSE-MIT ./README.md "./nalufx${ext}" "./nalufx-api${ext}" | sort)"
+          actual="$(tar tzf "target/package/${TARGET}.tar.gz" | sort)"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "unexpected archive contents:"; echo "$actual"; exit 1
+          fi
+          ls -l "target/package/${TARGET}.tar.gz"
           echo "${TARGET}.tar.gz=target/package/${TARGET}.tar.gz" >> "$GITHUB_ENV"
 
       - name: Upload the binary
