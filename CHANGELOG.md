@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.14] - 2026-11-29
+
+### Changed
+
+- `nalufx tui` runs on petitcarnets 0.0.8, pinned exactly. Its tests
+  check each screen as soon as the key that led to it is handled,
+  where 0.0.7's test harness drew a task's frame late and the tests
+  waited for it. Windows is still unsupported by petitcarnets, so
+  `nalufx tui` there still exits with an error.
+
+### Fixed
+
+- Release archives held the whole build directory, about 210 MB each:
+  they now hold `nalufx` and `nalufx-api` with the README, CHANGELOG
+  and licences, about 7 MB, at the archive's root as before. The
+  release build fails if anything else gets in.
+- `.github/CODEOWNERS` named a team, `@sebastienrousseau/nalufx`, on a
+  personal account, so no file had an owner; every file is now the
+  maintainer's.
+- Every CI and release job has a time limit, so a hung runner stops
+  in minutes, not at GitHub's six-hour default.
+
+### Dependencies
+
+- `petitcarnets` 0.0.7 to 0.0.8 (`=0.0.8`); see `docs/dependencies.md`.
+
 ## [0.0.13] - 2026-11-28
 
 ### Added

@@ -46,15 +46,10 @@ fn choose(test: &mut TestProgram<App>, row: usize) {
     press(test, KeyCode::Enter, 1);
 }
 
-/// Waits until the screen shows `text`. A task's result is handled when
-/// `press` returns, but its frame waits for the next frame-rate tick,
-/// which comes only when the virtual clock moves.
-fn wait_text(test: &mut TestProgram<App>, text: &str) {
-    assert!(
-        test.wait_for(WITHIN, |t| t.screen().text().contains(text)),
-        "no {text:?} in:\n{}",
-        test.screen().text()
-    );
+/// Asserts the screen shows `text` as soon as the call that led to it
+/// returns: a task's result is drawn then, with no clock to move.
+fn shows(test: &TestProgram<App>, text: &str) {
+    assert!(test.screen().text().contains(text), "no {text:?} in:\n{}", test.screen().text());
 }
 
 fn weights(test: &TestProgram<App>) -> Vec<(String, f64)> {
@@ -75,7 +70,7 @@ fn min_variance_matches_nalufx_allocate() {
     let mut test = start();
     choose(&mut test, 1);
     assert_eq!(test.model().screen(), Screen::Results, "{}", test.screen().text());
-    wait_text(&mut test, "min-variance allocation");
+    shows(&test, "min-variance allocation");
     assert_golden("tui-min-variance", &test.screen().snapshot());
 
     let out = Command::new(env!("CARGO_BIN_EXE_nalufx"))
@@ -130,7 +125,7 @@ fn forecast_asks_for_days_then_shows_each_ticker() {
     };
     assert_eq!(f.len(), 5);
     assert!(f.iter().all(|(_, x)| x.point.len() == 3));
-    wait_text(&mut test, "3-day forecast");
+    shows(&test, "3-day forecast");
     assert_golden("tui-forecast", &test.screen().snapshot());
 }
 
@@ -162,7 +157,7 @@ fn an_engine_error_shows_in_the_view_not_as_a_panic() {
     assert_eq!(out.status.code(), Some(i32::from(error.exit_code())));
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(stderr.contains(&format!("error: {error}")), "{stderr}");
-    wait_text(&mut test, "error: ");
+    shows(&test, "error: ");
     assert_golden("tui-error", &test.screen().snapshot());
     // The next key clears it, and the program goes on.
     press(&mut test, KeyCode::Esc, 1);
