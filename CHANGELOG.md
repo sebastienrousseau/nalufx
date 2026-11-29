@@ -36,11 +36,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Reports quote figures at four significant digits: the prompt's
-  figures are rounded (0.7591050069355844 is 0.7591), so a report reads
-  "BOND (0.7591)" instead of sixteen decimals. Whole numbers are kept,
-  and the figures themselves, `--json` output and the audit log keep
-  full precision. This applies to every provider and to `/v1/report`.
+- Reports quote figures as people read them. The figures in the prompt
+  are written out by code before the model sees them: weights
+  (`weights`, `min_weight`, `max_weight`) as percentages with two
+  decimals, as `nalufx allocate` prints them, and every other fraction
+  at four significant digits. A report now reads "BOND at 75.91%"
+  instead of "0.7591050069355844". Whole numbers are kept, and the
+  figures themselves, `--json` output and the audit log keep full
+  precision. This applies to every provider and to `/v1/report`.
 
 ### Breaking
 

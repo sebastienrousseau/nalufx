@@ -133,22 +133,49 @@ fn render(input: &ReportInput) -> Result<Rendered, LlmError> {
 /// The significant digits a figure keeps in the prompt.
 pub const SIGNIFICANT_DIGITS: usize = 4;
 
-/// The figures as a reader would quote them: every fraction rounded to
-/// [`SIGNIFICANT_DIGITS`] significant digits (0.7591050069355844 is
-/// 0.7591), whole numbers and text as they are. The model is told to
-/// quote figures exactly, so this is the precision the report shows; the
-/// figures themselves are not changed.
+/// The keys whose numbers are portfolio weights, as fractions of 1.
+pub const WEIGHT_KEYS: [&str; 4] = ["weights", "weight", "min_weight", "max_weight"];
+
+/// The figures as a reader would quote them: weights (under
+/// [`WEIGHT_KEYS`]) as percentages with two decimals, as `nalufx
+/// allocate` prints them (0.7591050069355844 is "75.91%"), every other
+/// fraction at [`SIGNIFICANT_DIGITS`] significant digits, and whole
+/// numbers and text as they are. The model is told to quote figures
+/// exactly, so this is how the report shows them; the figures themselves
+/// are not changed.
 #[must_use]
 pub fn readable(facts: &serde_json::Value) -> serde_json::Value {
+    readable_as(facts, false)
+}
+
+/// [`readable`], with `weight` set inside a weight key.
+fn readable_as(value: &serde_json::Value, weight: bool) -> serde_json::Value {
     use serde_json::Value;
-    match facts {
-        Value::Number(n) if n.is_f64() => n.as_f64().map_or(Value::Null, |x| rounded(x).into()),
-        Value::Array(items) => Value::Array(items.iter().map(readable).collect()),
-        Value::Object(map) => {
-            Value::Object(map.iter().map(|(k, v)| (k.clone(), readable(v))).collect())
-        },
+    match value {
+        Value::Number(n) => readable_number(n, weight),
+        Value::Array(items) => Value::Array(items.iter().map(|v| readable_as(v, weight)).collect()),
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .map(|(k, v)| (k.clone(), readable_as(v, WEIGHT_KEYS.contains(&k.as_str()))))
+                .collect(),
+        ),
         other => other.clone(),
     }
+}
+
+/// A number as the report shows it: a weight as a percentage, another
+/// fraction rounded, a whole number as it is.
+fn readable_number(n: &serde_json::Number, weight: bool) -> serde_json::Value {
+    match n.as_f64() {
+        Some(x) if weight => percent(x).into(),
+        Some(x) if n.is_f64() => rounded(x).into(),
+        _ => n.clone().into(),
+    }
+}
+
+/// A weight as a percentage with two decimals.
+fn percent(x: f64) -> String {
+    format!("{:.2}%", x * 100.0)
 }
 
 /// `x` to [`SIGNIFICANT_DIGITS`] significant digits.
@@ -239,10 +266,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn figures_reach_the_prompt_at_four_significant_digits() {
+    fn weights_reach_the_prompt_as_percentages_and_the_rest_at_four_digits() {
         let facts = serde_json::json!({
             "method": "min_variance",
             "weights": [0.7591050069355844, 0.0008367722276815504, 0.25, 0.0],
+            "constraints": {"min_weight": 0.0, "max_weight": 1.0},
             "diagnostics": {"iterations": 8, "condition_number": 66.07731, "shrinkage": 0.009824173249964784},
             "big": 123456.789,
         });
@@ -250,7 +278,8 @@ mod tests {
             readable(&facts),
             serde_json::json!({
                 "method": "min_variance",
-                "weights": [0.7591, 0.0008368, 0.25, 0.0],
+                "weights": ["75.91%", "0.08%", "25.00%", "0.00%"],
+                "constraints": {"min_weight": "0.00%", "max_weight": "100.00%"},
                 "diagnostics": {"iterations": 8, "condition_number": 66.08, "shrinkage": 0.009824},
                 "big": 123500.0,
             })
@@ -265,7 +294,7 @@ mod tests {
             context: String::new(),
         };
         let user = render(&input).unwrap().user;
-        assert!(user.contains("0.7591") && user.contains("0.2409"), "{user}");
+        assert!(user.contains("75.91%") && user.contains("24.09%"), "{user}");
         assert!(!user.contains("0.75910500"), "{user}");
     }
 
