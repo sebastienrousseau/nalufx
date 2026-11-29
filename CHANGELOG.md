@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.15] - 2026-11-29
+
+### Changed
+
+- `nalufx tui` runs on petitcarnets 0.0.9, pinned exactly. It sets
+  the terminal's modes at once instead of after output drains, so a
+  frozen terminal no longer hangs it, and reads input on macOS with
+  `select`. `Style::fg` is now `Style::foreground`. Windows is still
+  unsupported by petitcarnets.
+
+### Dependencies
+
+- `petitcarnets` 0.0.8 to 0.0.9 (`=0.0.9`); its crate's SLSA provenance
+  verified with `gh attestation verify`. See `docs/dependencies.md`.
+
 ## [0.0.14] - 2026-11-29
 
 ### Changed

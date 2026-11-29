@@ -1618,7 +1618,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-api"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "axum",
  "governor",
@@ -1646,7 +1646,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-cli"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "clap",
  "comfy-table",
@@ -1664,7 +1664,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-core"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "async-trait",
  "csv",
@@ -1688,7 +1688,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-engine"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "augurs-core",
  "augurs-ets",
@@ -1719,7 +1719,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-llms"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "async-trait",
  "dotenvy",
@@ -1860,9 +1860,9 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "petitcarnets"
-version = "0.0.8"
+version = "0.0.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7d25bd19d7e0813d2f23fd5878501787e579d535e94da809e19ce0808fe55d1d"
+checksum = "b69acd601ecabeea85c4993fdb58b449270e5869249595db448b0146a81f72ce"
 
 [[package]]
 name = "pin-project-lite"
