@@ -73,7 +73,7 @@ With a network connection, `--assets SPY,TLT,GLD` fetches daily prices instead o
 nalufx allocate --file nalufx-cli/data/sample-returns.csv --json | nalufx report --from -
 ```
 
-There is nothing to set up. If Claude Code (`claude`), Codex (`codex`) or Antigravity (`agy`) is installed and signed in, `nalufx report` uses it, with your own subscription and the tool's default model. With more than one, it asks once which to use and remembers the answer; `nalufx ai` shows the choice and `nalufx ai use codex` changes it. The tool runs in an empty scratch directory with its own tools off where it has the switch, and keeps no session. `--model` picks another of its models.
+There is nothing to set up. If Claude Code (`claude`), Codex (`codex`) or Antigravity (`agy`) is installed and signed in, `nalufx report` uses it, with your own subscription and the tool's default model. With more than one, it asks once which to use and remembers the answer; `nalufx ai` shows the choice and `nalufx ai use codex` changes it. The tool runs in an empty scratch directory with its own tools off where it has the switch, keeps no session, and sees only the environment variables it needs to find its sign-in, so your API keys stay behind. `--model` picks another of its models.
 
 To use an API provider instead, name it and its model: `nalufx report --provider anthropic --model claude-sonnet-5-5 --from -`, with `ANTHROPIC_API_KEY` set. `nalufx providers` lists both kinds and whether each is ready. The HTTP API's `/v1/report` always uses an API provider: a server answers many callers, and an AI tool runs as one person.
 

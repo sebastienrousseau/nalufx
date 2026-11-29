@@ -57,9 +57,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- `registry::from_env`, which the HTTP API uses, refuses an AI tool's
-  name: a server must not run one person's signed-in tool for its
-  callers.
+- The server refuses an AI tool's name as `NALUFX_LLM_PROVIDER` when it
+  reads its configuration, saying why (`nalufx config check` shows it),
+  and `registry::from_env` does not know the names: a server must not
+  run one person's signed-in tool for its callers.
+- An AI tool runs with a cleared environment: only the variables it
+  needs to find its sign-in and reach the network
+  (`adapters::cli::PASSED_VARS`, plus `CLAUDE_CONFIG_DIR`,
+  `CLAUDE_CODE_OAUTH_TOKEN` or `CODEX_HOME` for its own tool). API keys
+  and other secrets in the caller's environment stay behind, so
+  `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` cannot turn a report on your
+  subscription into one billed to an API account.
+- The trust boundary and each control's test are recorded in
+  `docs/adr/0006-reports-through-local-ai-tools.md`.
 
 ## [0.0.15] - 2026-11-29
 
