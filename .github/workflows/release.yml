@@ -83,6 +83,7 @@ jobs:
       BUILD_ID: ${{ github.run_id }}
       OS: ${{ matrix.platform.os }}
       TARGET: ${{ matrix.platform.target }}
+      VERSION: ${{ needs.guard.outputs.version }}
     strategy:
       fail-fast: false
       matrix:
@@ -97,6 +98,12 @@ jobs:
             os: macos-latest
           - target: x86_64-unknown-linux-gnu
             os: ubuntu-latest
+          # Statically linked: runs on any x86_64 Linux, Alpine included.
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+          # Built natively on GitHub's Arm runner, not cross-compiled.
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
     runs-on: ${{ matrix.platform.os }}
     timeout-minutes: 30
     steps:
@@ -124,6 +131,11 @@ jobs:
         id: install-target
         run: rustup target add "$TARGET"
 
+      - name: Install the musl C toolchain
+        # aws-lc-sys and other C dependencies need a musl C compiler.
+        if: endsWith(matrix.platform.target, '-musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
       - name: Build targets
         id: build-targets
         run: cargo build --verbose --workspace --release --target "$TARGET"
@@ -132,7 +144,8 @@ jobs:
       - name: Package the binary
         id: package-binary
         # The two binaries with the README, CHANGELOG and licences, at
-        # the archive's root; nothing else of the build directory.
+        # the archive's root; nothing else of the build directory. The
+        # archive is named nalufx-<version>-<target>.tar.gz.
         shell: bash
         run: |
           ext=""
@@ -142,22 +155,23 @@ jobs:
           for bin in nalufx nalufx-api; do
             cp "target/${TARGET}/release/${bin}${ext}" "$stage/"
           done
-          cp README.md CHANGELOG.md LICENSE-APACHE LICENSE-MIT "$stage/"
-          tar czf "target/package/${TARGET}.tar.gz" -C "$stage" .
-          expected="$(printf '%s\n' ./ ./CHANGELOG.md ./LICENSE-APACHE ./LICENSE-MIT ./README.md "./nalufx${ext}" "./nalufx-api${ext}" | sort)"
-          actual="$(tar tzf "target/package/${TARGET}.tar.gz" | sort)"
+          cp README.md CHANGELOG.md LICENSE LICENSE-APACHE LICENSE-MIT "$stage/"
+          archive="nalufx-${VERSION}-${TARGET}.tar.gz"
+          tar czf "target/package/${archive}" -C "$stage" .
+          expected="$(printf '%s\n' ./ ./CHANGELOG.md ./LICENSE ./LICENSE-APACHE ./LICENSE-MIT ./README.md "./nalufx${ext}" "./nalufx-api${ext}" | sort)"
+          actual="$(tar tzf "target/package/${archive}" | sort)"
           if [[ "$actual" != "$expected" ]]; then
             echo "unexpected archive contents:"; echo "$actual"; exit 1
           fi
-          ls -l "target/package/${TARGET}.tar.gz"
-          echo "${TARGET}.tar.gz=target/package/${TARGET}.tar.gz" >> "$GITHUB_ENV"
+          ls -l "target/package/${archive}"
+          echo "ARCHIVE=${archive}" >> "$GITHUB_ENV"
 
       - name: Upload the binary
         id: upload-binary
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ env.TARGET }}.tar.gz
-          path: target/package/${{ env.TARGET }}.tar.gz
+          name: ${{ env.ARCHIVE }}
+          path: target/package/${{ env.ARCHIVE }}
 
   release:
     name: ❯ Release 🚀
@@ -278,7 +292,7 @@ jobs:
           VERSION: ${{ needs.guard.outputs.version }}
         run: |
           gh release create "v${VERSION}" \
-            --title "NaluFX 🦀 v${VERSION}" \
+            --title "nalufx ${VERSION}" \
             --generate-notes \
             --draft \
             dist/*.tar.gz dist/*.cdx.json dist/*.intoto.jsonl dist/SHA256SUMS

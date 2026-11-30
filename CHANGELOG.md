@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   slower with 95% confidence. A 150 µs sleep injected into the
   benchmark was seen to fail it (+48% to +358%), and the unchanged code
   to pass it (within 0.3%).
+- Two more release targets: `x86_64-unknown-linux-musl`, statically
+  linked, and `aarch64-unknown-linux-gnu`, built on an Arm runner. The
+  release is titled `nalufx <version>`, as the published ones are.
 - **Reproducible builds, checked.** A `Reproducible build` workflow
   checks the source out at two different paths, builds the `nalufx` and
   `nalufx-api` release binaries from clean in each, and fails if they
@@ -65,6 +68,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `taiki-e/install-action` 2.90.11, `ossf/scorecard-action` 2.6.0,
   `github/codeql-action/upload-sarif` 4.39.5, and
   `dtolnay/rust-toolchain`.
+
+### Breaking
+
+- Release archives are named `nalufx-<version>-<target>.tar.gz`
+  (was `<target>.tar.gz`); a script that downloads by the old name must
+  change. Each archive also holds the root `LICENSE`.
 
 ### Fixed
 
