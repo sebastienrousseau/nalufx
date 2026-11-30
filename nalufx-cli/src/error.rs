@@ -136,6 +136,13 @@ impl From<LlmError> for CliError {
                     "the model replied off the report schema; retry, or try a larger model".into(),
                 ),
             },
+            LlmError::Tool { provider, .. } => Self::Provider {
+                message,
+                hint: Some(format!(
+                    "run `{provider}` once to check it works and you are signed in; \
+                     --model picks another model, `nalufx ai use <tool>` another tool"
+                )),
+            },
             LlmError::Transport { .. }
             | LlmError::Status { .. }
             | LlmError::ParseResponse { .. } => Self::Provider { message, hint: None },

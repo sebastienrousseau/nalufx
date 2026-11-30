@@ -89,7 +89,7 @@ async fn every_adapter_kind_produces_a_valid_report() {
         let sent =
             String::from_utf8(server.received_requests().await.unwrap()[0].body.clone()).unwrap();
         for expected in [
-            "0.82",
+            "82.00%",
             "min_variance",
             "Preserve capital",
             "additionalProperties",

@@ -32,11 +32,15 @@ pub enum Command {
     Forecast(ForecastArgs),
     /// A walk-forward backtest of one method, or of all of them side by side.
     Backtest(BacktestArgs),
-    /// A language model's narrative about an allocation (`allocate --json`).
+    /// A language model's narrative about an allocation (`allocate --json`),
+    /// written by your AI tool (`nalufx ai`) or an API provider.
     Report(ReportArgs),
+    /// The AI tool reports are written with: Claude Code, Codex or
+    /// Antigravity, signed in as you. `nalufx ai use <tool>` chooses one.
+    Ai(AiArgs),
     /// The allocation methods, with a line on each.
     Methods,
-    /// The language model providers, and whether each one's key is set.
+    /// The AI tools and API providers, and whether each one is ready.
     Providers,
     /// The HTTP API server, until SIGTERM or Ctrl-C.
     Serve(ServeArgs),
@@ -93,6 +97,25 @@ pub enum ConfigCommand {
         /// Print JSON instead of a table.
         #[arg(long)]
         json: bool,
+    },
+}
+
+/// `nalufx ai`.
+#[derive(Debug, Clone, Args)]
+#[command(after_help = "Examples:\n  nalufx ai\n  nalufx ai use codex")]
+pub struct AiArgs {
+    /// `use <tool>` to choose one; nothing to show them.
+    #[command(subcommand)]
+    pub command: Option<AiCommand>,
+}
+
+/// The `nalufx ai` commands.
+#[derive(Debug, Clone, Subcommand)]
+pub enum AiCommand {
+    /// Writes reports with this tool from now on: claude, codex or agy.
+    Use {
+        /// The tool's command: claude, codex or agy.
+        tool: String,
     },
 }
 
@@ -208,15 +231,16 @@ pub struct BacktestArgs {
 /// `nalufx report`.
 #[derive(Debug, Args)]
 #[command(
-    after_help = "Example:\n  nalufx allocate --file nalufx-cli/data/sample-returns.csv --json \\\n    | nalufx report --provider anthropic --model claude-sonnet-5-5 --from -"
+    after_help = "Example, with your AI tool:\n  nalufx allocate --file nalufx-cli/data/sample-returns.csv --json | nalufx report --from -\n\nWith an API provider:\n  ... | nalufx report --provider anthropic --model claude-sonnet-5-5 --from -"
 )]
 pub struct ReportArgs {
-    /// The provider (`nalufx providers` lists them and their keys); or
-    /// `llm.provider` in the configuration file.
+    /// Who writes it: an AI tool (claude, codex, agy) or an API provider
+    /// (`nalufx providers` lists them). By default, your AI tool: the one
+    /// chosen with `nalufx ai use`, else the only one installed.
     #[arg(long, env = "NALUFX_LLM_PROVIDER")]
     pub provider: Option<String>,
-    /// The model's name at the provider; or `llm.model` in the
-    /// configuration file. There is no default.
+    /// The model. An AI tool uses its own default unless this names one;
+    /// an API provider needs it (or `llm.model` in the configuration file).
     #[arg(long, env = "NALUFX_LLM_MODEL")]
     pub model: Option<String>,
     /// An allocation as `nalufx allocate --json` prints it; `-` reads standard input.
@@ -228,8 +252,8 @@ pub struct ReportArgs {
     /// The investor's objectives, in their words.
     #[arg(long, default_value = "No stated objectives.")]
     pub context: String,
-    /// The report's token limit; or `llm.max_tokens` in the
-    /// configuration file, or 2048.
+    /// The report's token limit for an API provider; or `llm.max_tokens`
+    /// in the configuration file, or 2048. AI tools set their own.
     #[arg(long, env = "NALUFX_LLM_MAX_TOKENS")]
     pub max_tokens: Option<u32>,
     /// Print JSON instead of text.

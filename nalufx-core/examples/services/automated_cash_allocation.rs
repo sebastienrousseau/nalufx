@@ -47,7 +47,7 @@ struct Report {
 #[tokio::main]
 pub(crate) async fn main() -> Result<(), NaluFxError> {
     let provider_name = get_input(
-        "Enter the provider (anthropic, gemini, openai, mistral, ollama, agy, openai_compatible):",
+        "Enter the provider (anthropic, gemini, openai, mistral, ollama, agy-api, openai_compatible):",
     )?;
     let model = get_input("Enter the model name at that provider:")?;
     let provider = from_env(

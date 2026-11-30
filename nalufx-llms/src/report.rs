@@ -118,7 +118,7 @@ fn render(input: &ReportInput) -> Result<Rendered, LlmError> {
     let prompt = Prompt::parse(ALLOCATION_REPORT)?;
     let schema = serde_json::to_string_pretty(&schemars::schema_for!(AllocationReport))
         .map_err(|e| LlmError::Config(format!("the report schema did not serialise: {e}")))?;
-    let facts = serde_json::to_string_pretty(&input.facts)
+    let facts = serde_json::to_string_pretty(&readable(&input.facts))
         .map_err(|e| LlmError::Config(format!("the report facts did not serialise: {e}")))?;
     let portfolio = words("portfolio", &input.portfolio, MAX_PORTFOLIO_CHARS)?;
     let context = words("context", &input.context, MAX_CONTEXT_CHARS)?;
@@ -128,6 +128,62 @@ fn render(input: &ReportInput) -> Result<Rendered, LlmError> {
         ("facts", &json_data(&facts)),
         ("context", &context),
     ])
+}
+
+/// The significant digits a figure keeps in the prompt.
+pub const SIGNIFICANT_DIGITS: usize = 4;
+
+/// The keys whose numbers are portfolio weights, as fractions of 1.
+pub const WEIGHT_KEYS: [&str; 4] = ["weights", "weight", "min_weight", "max_weight"];
+
+/// The figures as a reader would quote them: weights (under
+/// [`WEIGHT_KEYS`]) as percentages with two decimals, as `nalufx
+/// allocate` prints them (0.7591050069355844 is "75.91%"), every other
+/// fraction at [`SIGNIFICANT_DIGITS`] significant digits, and whole
+/// numbers and text as they are. The model is told to quote figures
+/// exactly, so this is how the report shows them; the figures themselves
+/// are not changed.
+#[must_use]
+pub fn readable(facts: &serde_json::Value) -> serde_json::Value {
+    readable_as(facts, false)
+}
+
+/// [`readable`], with `weight` set inside a weight key.
+fn readable_as(value: &serde_json::Value, weight: bool) -> serde_json::Value {
+    use serde_json::Value;
+    match value {
+        Value::Number(n) => readable_number(n, weight),
+        Value::Array(items) => Value::Array(items.iter().map(|v| readable_as(v, weight)).collect()),
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .map(|(k, v)| (k.clone(), readable_as(v, WEIGHT_KEYS.contains(&k.as_str()))))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
+/// A number as the report shows it: a weight as a percentage, another
+/// fraction rounded, a whole number as it is.
+fn readable_number(n: &serde_json::Number, weight: bool) -> serde_json::Value {
+    match n.as_f64() {
+        Some(x) if weight => percent(x).into(),
+        Some(x) if n.is_f64() => rounded(x).into(),
+        _ => n.clone().into(),
+    }
+}
+
+/// A weight as a percentage with two decimals.
+fn percent(x: f64) -> String {
+    format!("{:.2}%", x * 100.0)
+}
+
+/// `x` to [`SIGNIFICANT_DIGITS`] significant digits.
+fn rounded(x: f64) -> f64 {
+    if x == 0.0 || !x.is_finite() {
+        return x;
+    }
+    format!("{x:.*e}", SIGNIFICANT_DIGITS - 1).parse().unwrap_or(x)
 }
 
 /// Characters that hide or reorder text: bidirectional overrides and
@@ -208,6 +264,39 @@ fn unfenced(text: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn weights_reach_the_prompt_as_percentages_and_the_rest_at_four_digits() {
+        let facts = serde_json::json!({
+            "method": "min_variance",
+            "weights": [0.7591050069355844, 0.0008367722276815504, 0.25, 0.0],
+            "constraints": {"min_weight": 0.0, "max_weight": 1.0},
+            "diagnostics": {"iterations": 8, "condition_number": 66.07731, "shrinkage": 0.009824173249964784},
+            "big": 123456.789,
+        });
+        assert_eq!(
+            readable(&facts),
+            serde_json::json!({
+                "method": "min_variance",
+                "weights": ["75.91%", "0.08%", "25.00%", "0.00%"],
+                "constraints": {"min_weight": "0.00%", "max_weight": "100.00%"},
+                "diagnostics": {"iterations": 8, "condition_number": 66.08, "shrinkage": 0.009824},
+                "big": 123500.0,
+            })
+        );
+    }
+
+    #[test]
+    fn the_rendered_prompt_has_no_long_decimals() {
+        let input = ReportInput {
+            portfolio: "P".into(),
+            facts: serde_json::json!({"weights": [0.7591050069355844, 0.2408949930644156]}),
+            context: String::new(),
+        };
+        let user = render(&input).unwrap().user;
+        assert!(user.contains("75.91%") && user.contains("24.09%"), "{user}");
+        assert!(!user.contains("0.75910500"), "{user}");
+    }
 
     #[test]
     fn words_keep_lines_and_tabs_and_count_characters_not_bytes() {

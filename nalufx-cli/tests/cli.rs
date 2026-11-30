@@ -11,15 +11,21 @@ fn data(file: &str) -> PathBuf {
 }
 
 /// Runs `nalufx` in an empty directory (so no `.env` is picked up) with no
-/// provider keys set.
+/// provider keys set, and that directory as its home, so no one's own
+/// `nalufx.toml` is read.
 fn nalufx(args: &[&str]) -> Output {
     let dir = tempfile::tempdir().unwrap();
     Command::new(env!("CARGO_BIN_EXE_nalufx"))
         .args(args)
         .current_dir(dir.path())
+        .env("HOME", dir.path())
+        .env("XDG_CONFIG_HOME", dir.path())
+        .env("APPDATA", dir.path())
         .env_remove("ANTHROPIC_API_KEY")
         .env_remove("NALUFX_LLM_PROVIDER")
         .env_remove("NALUFX_LLM_MODEL")
+        .env_remove("NALUFX_AI_TOOL")
+        .env_remove("NALUFX_CONFIG")
         .output()
         .expect("nalufx runs")
 }
@@ -178,6 +184,8 @@ async fn allocate_json_pipes_into_a_report() {
                 &alloc,
             ])
             .env("NALUFX_LLM_BASE_URL", url)
+            .env("XDG_CONFIG_HOME", "/nonexistent")
+            .env("HOME", "/nonexistent")
             .output()
             .unwrap()
     })

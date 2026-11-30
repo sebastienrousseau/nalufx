@@ -5,7 +5,7 @@
 use nalufx_engine::allocate::{by_name, AllocationInput, Allocator, Constraints, METHODS};
 use nalufx_engine::backtest::{run, BacktestConfig};
 use nalufx_engine::covariance::CovarianceEstimator;
-use nalufx_engine::forecast::forecast_seasonal;
+use nalufx_engine::forecast::{forecast_seasonal, forecast_time_series, IntervalForecast};
 use nalufx_engine::AllocationError;
 use ndarray::Array2;
 use proptest::prelude::*;
@@ -131,6 +131,50 @@ fn a_weekly_cycle_is_forecast_as_a_cycle() {
 fn a_seasonal_series_too_short_for_two_cycles_is_rejected() {
     let data = vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0];
     assert!(matches!(forecast_seasonal(&data, &[5], 2), Err(AllocationError::InvalidParameter(_))));
+}
+
+#[test]
+fn a_constant_series_forecasts_flat_with_a_zero_width_interval() {
+    // A long constant run sent AutoETS into subnormal arithmetic: seconds
+    // per request, and points like 1e-322 instead of 0.
+    for value in [0.0, 7.0] {
+        let data = vec![value; 9_999];
+        let flat = IntervalForecast {
+            level: 0.95,
+            point: vec![value; 3],
+            lower: vec![value; 3],
+            upper: vec![value; 3],
+        };
+        assert_eq!(forecast_time_series(&data, 3).expect("a constant series forecasts"), flat);
+        assert_eq!(forecast_seasonal(&data, &[5], 3).expect("a constant series forecasts"), flat);
+    }
+}
+
+#[test]
+fn a_nearly_constant_series_forecasts_its_mean_within_its_range() {
+    // Variation below a millionth of the level also sent AutoETS into
+    // seconds per request; such a series is answered as flat, with its
+    // observed range as the interval.
+    let data: Vec<f64> = (0..9_999).map(|i| 7.0 + 1e-9 * f64::from(i % 3) - 1e-9).collect();
+    let mean = data.iter().sum::<f64>() / data.len() as f64;
+    let band = IntervalForecast {
+        level: 0.95,
+        point: vec![mean; 2],
+        lower: vec![7.0 - 1e-9; 2],
+        upper: vec![7.0 + 1e-9; 2],
+    };
+    assert_eq!(forecast_time_series(&data, 2).expect("a flat series forecasts"), band);
+    assert_eq!(forecast_seasonal(&data, &[5], 2).expect("a flat series forecasts"), band);
+}
+
+#[test]
+fn a_series_that_varies_is_fitted_not_flattened() {
+    // Variation of a thousandth of the level is real signal.
+    let data: Vec<f64> = (0..200).map(|i| 7.0 + 7e-3 * f64::from(i % 5)).collect();
+    let f = forecast_time_series(&data, 2).expect("a series forecasts");
+    assert!(f.upper[0] - f.lower[0] > 0.0, "{f:?}");
+    let max = data.iter().copied().fold(f64::MIN, f64::max);
+    assert!(f.upper[0] != max || f.lower[0] != 7.0, "the band was the observed range: {f:?}");
 }
 
 /// Proptest cases per property: 10,000, or `PROPTEST_CASES` if set.

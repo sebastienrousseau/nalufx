@@ -24,13 +24,12 @@ homepage.workspace = true # The homepage URL is defined in the workspace.
 
 [dependencies]
 # Dependencies for the package.
-nalufx-engine = { path = "../nalufx-engine", version = "0.0.15" }
-nalufx-llms = { path = "../nalufx-llms" , version = "0.0.15" }
+nalufx-engine = { path = "../nalufx-engine", version = "0.0.16" }
+nalufx-llms = { path = "../nalufx-llms" , version = "0.0.16" }
 
 async-trait = "0.1.80"
 csv = "1.3.0"
 dotenvy = "0.15.7"
-figlet-rs = "0.2.0"
 tracing = "0.1"
 nalgebra = "0.35.0"
 ndarray = "0.17.2"

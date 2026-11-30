@@ -5,6 +5,93 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.16] - 2026-11-29
+
+### Added
+
+- **Reports from the AI tool you already use.** `nalufx report` writes
+  with Claude Code (`claude`), Codex (`codex`) or Antigravity (`agy`),
+  signed in as you, with your own subscription and the tool's default
+  model: no API key and no model name. With one installed it is used;
+  with several, `nalufx report` asks once at a terminal and remembers
+  the answer (without a terminal it takes the first, and says so).
+  `--model` picks another of the tool's models.
+- **`nalufx ai`** shows each tool, whether it is installed and which is
+  chosen; **`nalufx ai use <tool>`** chooses one. The choice is
+  `[ai] tool` in `nalufx.toml` (`NALUFX_AI_TOOL`), which the server
+  ignores.
+- Each tool runs in an empty scratch directory, removed afterwards,
+  with its own tools off where it has the switch (`claude --tools ""`,
+  `codex -s read-only`, `agy --mode plan`), no saved session, and a
+  five-minute limit. A tool's own error (not signed in, a model its plan
+  lacks) is shown word for word, with a hint.
+- `nalufx` reads `~/.config/nalufx/nalufx.toml` (`$XDG_CONFIG_HOME`,
+  `%APPDATA%\nalufx` on Windows) when no `--config` or `NALUFX_CONFIG`
+  names a file.
+- `nalufx providers` lists the AI tools first, with whether each is
+  installed.
+- `nalufx-llms`: `adapters::cli::{AiCli, AiTool}`, `registry::local`
+  (an AI tool or an API provider, for this machine), and
+  `LlmError::Tool` for a tool that ran and failed.
+
+### Changed
+
+- Reports quote figures as people read them. The figures in the prompt
+  are written out by code before the model sees them: weights
+  (`weights`, `min_weight`, `max_weight`) as percentages with two
+  decimals, as `nalufx allocate` prints them, and every other fraction
+  at four significant digits. A report now reads "BOND at 75.91%"
+  instead of "0.7591050069355844". Whole numbers are kept, and the
+  figures themselves, `--json` output and the audit log keep full
+  precision. This applies to every provider and to `/v1/report`.
+
+- Dependencies: 86 crates in the lockfile moved to their latest
+  compatible versions; `cargo vet`, `cargo deny` and `cargo audit` pass.
+
+### Fixed
+
+- **Flat series forecast at once.** A series that varies by no more
+  than a millionth of its level (a constant one included) took seconds
+  per forecast on a long run, and a run of zeros forecast points like
+  `1e-322`. `forecast_time_series` and `forecast_seasonal` now answer
+  it directly: its mean, with its observed range as the interval (zero
+  width when it is constant). This applies to `/v1/forecast` and
+  `nalufx forecast` too.
+
+### Breaking
+
+- The `agy` API provider is now `agy-api` (still `AGY_API_KEY` and
+  `NALUFX_LLM_BASE_URL`); `agy` is the Antigravity command-line tool.
+- `nalufx report` no longer needs `--provider` and `--model`: with
+  neither, it uses the AI tool (above) rather than failing. An API
+  provider set as `llm.provider` in the file is still used when no AI
+  tool is chosen.
+- `LlmError` has a new variant, `Tool`.
+- `nalufx-core` no longer makes ASCII art: `utils::ascii`
+  (`generate_ascii_art`, `load_standard_font`), the `macro_ascii!` macro,
+  the `macros` module and `models::ascii_art_dm::AsciiArtError` are
+  removed, with the `figlet-rs` dependency. Nothing in nalufx used them,
+  and figlet-rs 1.0 depends on zip 0.6, which has open advisories
+  (RUSTSEC-2026-0367, -0368 and others) and no fixed 0.6 release.
+
+### Security
+
+- The server refuses an AI tool's name as `NALUFX_LLM_PROVIDER` when it
+  reads its configuration, saying why (`nalufx config check` shows it),
+  and `registry::from_env` does not know the names: a server must not
+  run one person's signed-in tool for its callers.
+- An AI tool runs with a cleared environment: only the variables it
+  needs to find its sign-in and reach the network
+  (`adapters::cli::PASSED_VARS`, plus `CLAUDE_CONFIG_DIR`,
+  `CLAUDE_CODE_OAUTH_TOKEN`, `CLAUDE_CODE_USE_BEDROCK` or `CODEX_HOME`
+  for its own tool). API keys and other secrets in the caller's
+  environment stay behind, so `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`
+  cannot turn a report on your subscription into one billed to an API
+  account. Claude Code set up for Amazon Bedrock keeps its AWS sign-in
+  (`adapters::cli::BEDROCK_VARS`), and only then.
+- The trust boundary and each control's test are recorded in
+  `docs/adr/0006-reports-through-local-ai-tools.md`.
+
 ## [0.0.15] - 2026-11-29
 
 ### Changed

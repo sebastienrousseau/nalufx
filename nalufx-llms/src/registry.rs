@@ -1,6 +1,8 @@
-//! Building a provider by name, with its key from the environment.
+//! Building a provider by name: an API provider with its key from the
+//! environment, or, on this machine only, an AI command-line tool.
 
 use crate::adapters::anthropic::{self, Anthropic};
+use crate::adapters::cli::{AiCli, AiTool};
 use crate::adapters::gemini::{self, Gemini};
 use crate::adapters::openai_compatible::{
     Endpoint, OpenAiCompatible, AGY, CUSTOM, MISTRAL, OLLAMA, OPENAI,
@@ -10,12 +12,13 @@ use crate::http::Http;
 use crate::provider::{LlmConfig, LlmProvider};
 use crate::secret::ApiKey;
 
-/// The provider names [`from_env`] accepts.
+/// The API provider names [`from_env`] accepts. [`local`] also accepts
+/// each [`AiTool`]'s name.
 pub const PROVIDERS: [&str; 7] =
-    ["anthropic", "gemini", "openai", "mistral", "ollama", "agy", "openai_compatible"];
+    ["anthropic", "gemini", "openai", "mistral", "ollama", "agy-api", "openai_compatible"];
 
 /// The environment variable that overrides a provider's base URL, and
-/// supplies it for `agy` and `openai_compatible`.
+/// supplies it for `agy-api` and `openai_compatible`.
 pub const BASE_URL_VAR: &str = "NALUFX_LLM_BASE_URL";
 
 /// Builds the named provider with `config`, reading its API key (and, if
@@ -31,12 +34,43 @@ pub fn from_env(
     config: LlmConfig,
     http: Http,
 ) -> Result<Box<dyn LlmProvider>, LlmError> {
+    if let Some(tool) = AiTool::from_name(name) {
+        return Err(LlmError::Config(format!(
+            "`{name}` runs {} on this machine, for one person's own use; a server needs an API \
+             provider: one of {}",
+            tool.label(),
+            PROVIDERS.join(", ")
+        )));
+    }
     let base_url = env_var(BASE_URL_VAR);
     match name {
         "anthropic" => anthropic_from_env(base_url, config, http),
         "gemini" => gemini_from_env(base_url, config, http),
         other => Ok(Box::new(openai_compatible(other, base_url, config, http)?)),
     }
+}
+
+/// A provider for this machine: an AI command-line tool by its name, with
+/// its own default model unless `model` names one, or an API provider by
+/// [`from_env`], which needs `model`.
+///
+/// # Errors
+///
+/// As [`from_env`], and [`LlmError::Config`] for a tool that is not
+/// installed or an API provider without a model.
+pub fn local(
+    name: &str,
+    model: Option<String>,
+    max_tokens: u32,
+    http: Http,
+) -> Result<Box<dyn LlmProvider>, LlmError> {
+    if let Some(tool) = AiTool::from_name(name) {
+        return Ok(Box::new(AiCli::new(tool, model)?));
+    }
+    let model = model.ok_or_else(|| {
+        LlmError::Config(format!("{name} needs a model: its name at the provider"))
+    })?;
+    from_env(name, LlmConfig::new(model, max_tokens)?, http)
 }
 
 /// Anthropic, with its key from the environment.
@@ -132,6 +166,21 @@ mod tests {
         for name in PROVIDERS {
             assert!(matches!(name, "anthropic" | "gemini") || endpoint(name).is_ok(), "{name}");
         }
+    }
+
+    #[test]
+    fn a_server_cannot_run_an_ai_tool() {
+        for tool in AiTool::ALL {
+            let err = from_env(tool.name(), config(), http()).err().expect("an error");
+            assert!(matches!(&err, LlmError::Config(m) if m.contains("API provider")), "{err}");
+        }
+    }
+
+    #[test]
+    fn an_api_provider_on_this_machine_still_needs_a_model() {
+        let err = local("ollama", None, 256, http()).err().expect("an error");
+        assert!(matches!(&err, LlmError::Config(m) if m.contains("needs a model")), "{err}");
+        assert!(local("ollama", Some("llama3".into()), 256, http()).is_ok());
     }
 
     #[test]

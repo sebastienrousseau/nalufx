@@ -1,5 +1,5 @@
 //! Every API that speaks OpenAI's chat completions
-//! (`POST {base}/chat/completions`): OpenAI, Mistral, Ollama, Agy, and
+//! (`POST {base}/chat/completions`): OpenAI, Mistral, Ollama, Agy's API, and
 //! Llama servers such as vLLM or llama.cpp.
 
 use crate::error::LlmError;
@@ -38,9 +38,10 @@ pub const MISTRAL: Endpoint = Endpoint {
 /// A local Ollama server.
 pub const OLLAMA: Endpoint =
     Endpoint { provider: "ollama", base_url: Some("http://localhost:11434/v1"), api_key_var: None };
-/// Agy, whose endpoint each deployment supplies.
+/// Agy's HTTP API, whose endpoint each deployment supplies. `agy` alone
+/// is the Antigravity command-line tool ([`crate::adapters::cli`]).
 pub const AGY: Endpoint =
-    Endpoint { provider: "agy", base_url: None, api_key_var: Some("AGY_API_KEY") };
+    Endpoint { provider: "agy-api", base_url: None, api_key_var: Some("AGY_API_KEY") };
 /// Any other OpenAI-compatible server, such as vLLM or llama.cpp serving Llama.
 pub const CUSTOM: Endpoint =
     Endpoint { provider: "openai_compatible", base_url: None, api_key_var: None };

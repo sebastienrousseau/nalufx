@@ -66,6 +66,9 @@ pub struct ApiConfig {
     pub log_sink: LogSink,
     /// The audit log's file, if there is one.
     pub audit_log: Option<PathBuf>,
+    /// The AI command-line tool `nalufx report` uses on this machine, if
+    /// one is chosen; the server never runs it.
+    pub ai_tool: Option<String>,
 }
 
 impl ApiConfig {
@@ -85,6 +88,7 @@ impl ApiConfig {
             log_format: LogFormat::Json,
             log_sink: LogSink::Stdout,
             audit_log: None,
+            ai_tool: None,
         }
     }
 
@@ -152,6 +156,7 @@ impl ApiConfig {
             ("NALUFX_LOG_FORMAT", self.log_format.to_string()),
             ("NALUFX_LOG_SINK", self.log_sink.to_string()),
             ("NALUFX_AUDIT_LOG", or_none(self.audit_log.as_ref().map(|p| p.display().to_string()))),
+            ("NALUFX_AI_TOOL", or_none(self.ai_tool.clone())),
         ]
     }
 
@@ -191,6 +196,7 @@ impl ApiConfig {
             self.log_sink = sink.parse()?;
         }
         self.audit_log = get("NALUFX_AUDIT_LOG").map(PathBuf::from);
+        self.ai_tool = get("NALUFX_AI_TOOL").map(|t| ai_tool(&t)).transpose()?;
         Ok(())
     }
 
@@ -206,10 +212,26 @@ impl ApiConfig {
     }
 }
 
+/// An AI tool's name, checked.
+fn ai_tool(name: &str) -> Result<String, String> {
+    use nalufx_llms::adapters::cli::AiTool;
+    AiTool::from_name(name).map(|t| t.name().to_string()).ok_or_else(|| {
+        let names: Vec<&str> = AiTool::ALL.iter().map(|t| t.name()).collect();
+        format!("NALUFX_AI_TOOL `{name}` is not one of {}", names.join(", "))
+    })
+}
+
 /// The language model settings, if a provider and model are both set.
+/// An AI tool's name is refused: see ADR 0006.
 fn llm(get: &impl Fn(&str) -> Option<String>) -> Result<Option<LlmSettings>, String> {
     match (get("NALUFX_LLM_PROVIDER"), get("NALUFX_LLM_MODEL")) {
         (Some(provider), Some(model)) => {
+            if nalufx_llms::adapters::cli::AiTool::from_name(&provider).is_some() {
+                return Err(format!(
+                    "NALUFX_LLM_PROVIDER `{provider}` is an AI tool, which runs as one person \
+                     signed in to it; the server answers many callers, so name an API provider"
+                ));
+            }
             let max_tokens = number(get, "NALUFX_LLM_MAX_TOKENS", 2048)?;
             Ok(Some(LlmSettings { provider, model, max_tokens }))
         },
@@ -265,6 +287,21 @@ mod tests {
         let map: HashMap<String, String> =
             vars.iter().map(|(k, v)| ((*k).to_string(), (*v).to_string())).collect();
         ApiConfig::from_lookup(|name| map.get(name).cloned())
+    }
+
+    #[test]
+    fn an_ai_tool_is_refused_as_the_servers_provider() {
+        // A tool runs as the one person signed in to it; a server answers
+        // many callers, so it never runs one (ADR 0006).
+        for tool in ["claude", "codex", "agy"] {
+            let vars = [
+                ("NALUFX_API_KEY_SHA256", HASH),
+                ("NALUFX_LLM_PROVIDER", tool),
+                ("NALUFX_LLM_MODEL", "default"),
+            ];
+            let err = from(&vars).expect_err(tool);
+            assert!(err.contains("runs as one person"), "{tool}: {err}");
+        }
     }
 
     #[test]

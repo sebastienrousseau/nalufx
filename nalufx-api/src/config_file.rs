@@ -26,7 +26,13 @@
 //!
 //! [audit]
 //! log = "/var/log/nalufx/audit.jsonl"
+//!
+//! [ai]
+//! tool = "claude"
 //! ```
+//!
+//! `ai.tool` is the AI command-line tool `nalufx report` writes with on
+//! this machine (`nalufx ai use` sets it); the server never uses it.
 //!
 //! The defaults come first, then the file, then the environment, so a
 //! variable overrides the file. Provider keys (`ANTHROPIC_API_KEY`, ...)
@@ -40,7 +46,7 @@ use std::path::{Path, PathBuf};
 pub const CONFIG_VAR: &str = "NALUFX_CONFIG";
 
 /// Every setting: its environment variable and its key in the file.
-pub const SETTINGS: [(&str, &str); 13] = [
+pub const SETTINGS: [(&str, &str); 14] = [
     ("NALUFX_ADDR", "server.addr"),
     ("NALUFX_API_KEY_SHA256", "server.api_key_sha256"),
     ("NALUFX_CORS_ORIGINS", "server.cors_origins"),
@@ -54,6 +60,7 @@ pub const SETTINGS: [(&str, &str); 13] = [
     ("NALUFX_LOG_FORMAT", "log.format"),
     ("NALUFX_LOG_SINK", "log.sink"),
     ("NALUFX_AUDIT_LOG", "audit.log"),
+    ("NALUFX_AI_TOOL", "ai.tool"),
 ];
 
 /// Where a setting's value came from.

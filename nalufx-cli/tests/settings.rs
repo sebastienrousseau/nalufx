@@ -12,7 +12,8 @@ const HASH: &str = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f0
 /// caller's environment.
 fn nalufx(dir: &Path) -> Command {
     let mut c = Command::new(env!("CARGO_BIN_EXE_nalufx"));
-    let _ = c.current_dir(dir);
+    // The directory is home too, so no one's own nalufx.toml is read.
+    let _ = c.current_dir(dir).env("HOME", dir).env("XDG_CONFIG_HOME", dir).env("APPDATA", dir);
     for (name, _) in std::env::vars() {
         if name.starts_with("NALUFX_") || name.ends_with("_API_KEY") || name.starts_with("OTEL_") {
             let _ = c.env_remove(name);
