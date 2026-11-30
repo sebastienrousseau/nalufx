@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Manpages and shell completions** for `nalufx` and each subcommand,
+  generated from the CLI's own definitions by `cargo run -p xtask --
+  dist <dir>` (`make dist`), so they cannot drift from the real
+  options. `make install` puts them in `share/man/man1` and the bash,
+  zsh and fish completion directories; every release archive carries
+  them under `man/` and `completions/`. The `xtask` crate is never
+  published or shipped, so `clap_mangen` and `clap_complete` stay out
+  of the `nalufx` binary.
+
 ## [0.0.17] - 2026-11-30
 
 ### Added

@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Build helpers run with `cargo run -p xtask -- <task>`. Never published
+# or shipped: its dependencies stay out of the `nalufx` binary.
+[package]
+name = "xtask"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Generates the nalufx manpages and shell completions."
+
+[dependencies]
+clap = "4.6"
+clap_complete = "=4.6.12"
+clap_mangen = "=0.3.4"
+nalufx-cli = { path = "../nalufx-cli" }
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"

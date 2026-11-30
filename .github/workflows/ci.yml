@@ -282,7 +282,7 @@ jobs:
         run: rm -rf target/llvm-cov-target && cargo llvm-cov -p nalufx-cli --all-features --summary-only --fail-under-lines 80
 
       - name: Workspace at least 90% of lines
-        run: rm -rf target/llvm-cov-target && cargo llvm-cov --workspace --all-features --summary-only --fail-under-lines 90
+        run: rm -rf target/llvm-cov-target && cargo llvm-cov --workspace --exclude xtask --all-features --summary-only --fail-under-lines 90
 
   # The API contract: the committed openapi.json is exercised by
   # Schemathesis against a release build (backed by a stub language
@@ -318,7 +318,7 @@ jobs:
 
       - name: Workspace at least 80% of branches
         run: |
-          cargo llvm-cov --branch --workspace --all-features --summary-only --json --output-path branches.json
+          cargo llvm-cov --branch --workspace --exclude xtask --all-features --summary-only --json --output-path branches.json
           python3 - <<'PY'
           import json, sys
           b = json.load(open("branches.json"))["data"][0]["totals"]["branches"]
@@ -570,10 +570,15 @@ jobs:
           stage="$RUNNER_TEMP/stage"
           make install DESTDIR="$stage" PREFIX=/usr/local
           for f in bin/nalufx bin/nalufx-api share/doc/nalufx/README.md \
-                   share/doc/nalufx/CHANGELOG.md share/licenses/nalufx/LICENSE; do
+                   share/doc/nalufx/CHANGELOG.md share/licenses/nalufx/LICENSE \
+                   share/man/man1/nalufx.1 share/man/man1/nalufx-allocate.1 \
+                   share/bash-completion/completions/nalufx \
+                   share/zsh/site-functions/_nalufx \
+                   share/fish/vendor_completions.d/nalufx.fish; do
             test -f "$stage/usr/local/$f" || { echo "::error::missing $f"; exit 1; }
           done
           "$stage/usr/local/bin/nalufx" --version
+          man -l "$stage/usr/local/share/man/man1/nalufx-allocate.1" | grep -q -- --max-weight
           make uninstall DESTDIR="$stage" PREFIX=/usr/local
           test -z "$(find "$stage" -type f)" || { echo "::error::uninstall left files"; exit 1; }
 
