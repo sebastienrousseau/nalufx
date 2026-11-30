@@ -280,6 +280,24 @@ mod tests {
     const AGY_OK: &str = r#"{"conversation_id":"c","status":"SUCCESS","response":"OK\n","num_turns":1,"usage":{"input_tokens":10405,"output_tokens":137}}"#;
 
     #[test]
+    fn a_failure_with_no_words_still_says_what_failed() {
+        let claude = r#"{"type":"result","is_error":true,"result":""}"#;
+        assert_eq!(AiTool::Claude.parse(claude).unwrap_err(), "failed");
+        let agy = r#"{"status":"QUOTA_EXCEEDED","response":""}"#;
+        assert_eq!(AiTool::Agy.parse(agy).unwrap_err(), "QUOTA_EXCEEDED");
+        let agy_said = r#"{"status":"ERROR","response":"Sign in again."}"#;
+        assert_eq!(AiTool::Agy.parse(agy_said).unwrap_err(), "Sign in again.");
+    }
+
+    #[test]
+    fn a_codex_error_it_recovered_from_is_not_a_failure() {
+        let recovered = r#"{"type":"error","message":"Reconnecting..."}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"OK"}}
+{"type":"turn.completed","usage":{"input_tokens":3,"output_tokens":1}}"#;
+        assert_eq!(AiTool::Codex.parse(recovered).map(|r| r.text), Ok("OK".to_string()));
+    }
+
+    #[test]
     fn claude_reads_the_result_the_model_and_every_input_token() {
         let r = AiTool::Claude.parse(CLAUDE_OK).unwrap();
         assert_eq!((r.text.as_str(), r.model.as_deref()), ("OK", Some("claude-opus-5-5")));

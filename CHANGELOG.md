@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `manual`, `sbom`, `build`, and `install`/`uninstall` honouring
   `PREFIX` and `DESTDIR`. An `Install` CI job installs into a staging
   directory, checks every file, runs the binary and uninstalls.
+- **Coverage floors raised**: the workspace now needs 90% of lines
+  (was 80%) and 80% of branches, the latter measured by a new nightly
+  `Branch coverage` job. New tests cover what had none: rejected engine
+  inputs (`nalufx-engine/tests/inputs.rs`), a total-loss and a flat
+  backtest, seasonal forecasts and empty allocations through the API,
+  `nalufx backtest` and `nalufx config check` as tables, `nalufx report
+  --json`, report checks, and AI-tool failures with no message. Measured
+  locally: 90.9% of lines, 80.1% of branches.
 - **The minimum Rust version is tested.** `Test (1.92)` and
   `Test (beta)` run the whole suite on the declared minimum and on the
   coming compiler (checked locally first: the workspace builds on 1.92).

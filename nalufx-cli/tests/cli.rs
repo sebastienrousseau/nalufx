@@ -77,6 +77,48 @@ fn backtest_all_compares_every_method() {
 }
 
 #[test]
+fn backtest_prints_a_table_for_people_with_its_assumptions() {
+    let file = data("sample-returns.csv");
+    let o = nalufx(&["backtest", "--file", file.to_str().unwrap()]);
+    assert!(o.status.success(), "{}", stderr(&o));
+    let out = stdout(&o);
+    for want in
+        ["Method", "Return/yr", "Sharpe", "Max drawdown", "equal-weight", "risk-parity", "hrp"]
+    {
+        assert!(out.contains(want), "no `{want}` in:\n{out}");
+    }
+    assert!(out.contains("bps per trade; past results only."), "{out}");
+}
+
+#[test]
+fn an_allocation_that_meets_its_bounds_by_projection_says_so() {
+    let file = data("sample-returns.csv");
+    let o = nalufx(&[
+        "allocate",
+        "--file",
+        file.to_str().unwrap(),
+        "--method",
+        "risk-parity",
+        "--max-weight",
+        "0.4",
+    ]);
+    assert!(o.status.success(), "{}", stderr(&o));
+    assert!(stdout(&o).contains("; projected onto the bounds"), "{}", stdout(&o));
+}
+
+#[test]
+fn a_row_with_the_wrong_number_of_values_is_named() {
+    let dir = tempfile::tempdir().unwrap();
+    let ragged = dir.path().join("ragged.csv");
+    std::fs::write(&ragged, "A,B\n0.01,0.02\n0.03\n").unwrap();
+    let o = nalufx(&["allocate", "--file", ragged.to_str().unwrap()]);
+    assert_eq!(o.status.code(), Some(3));
+    let err = stderr(&o);
+    assert!(err.contains("line: 3") && err.contains("1 fields"), "{err}");
+    assert!(err.contains("every row needs one value per column"), "{err}");
+}
+
+#[test]
 fn forecast_from_a_file_column_or_inline_values() {
     let file = data("sample-cash.csv");
     let o = nalufx(&[
@@ -197,4 +239,23 @@ async fn allocate_json_pipes_into_a_report() {
     assert!(o.status.success(), "{}", stderr(&o));
     assert!(stdout(&o).contains("Bonds lead."));
     assert!(stdout(&o).contains("prompt allocation_report v2"));
+
+    // The same report as JSON for a script.
+    let url = format!("{}/v1", server.uri());
+    let alloc = allocation.to_str().unwrap().to_string();
+    let o = tokio::task::spawn_blocking(move || {
+        Command::new(env!("CARGO_BIN_EXE_nalufx"))
+            .args(["report", "--provider", "openai_compatible", "--model", "stub", "--json"])
+            .args(["--from", &alloc])
+            .env("NALUFX_LLM_BASE_URL", url)
+            .env("XDG_CONFIG_HOME", "/nonexistent")
+            .env("HOME", "/nonexistent")
+            .output()
+            .unwrap()
+    })
+    .await
+    .unwrap();
+    assert!(o.status.success(), "{}", stderr(&o));
+    let v: serde_json::Value = serde_json::from_slice(&o.stdout).expect("JSON");
+    assert_eq!(v["report"]["summary"], "Bonds lead.", "{v}");
 }

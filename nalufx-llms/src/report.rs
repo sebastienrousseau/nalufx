@@ -268,6 +268,36 @@ fn unfenced(text: &str) -> &str {
 mod tests {
     use super::*;
 
+    fn report(rationale: Vec<&str>, disclaimer: &str) -> AllocationReport {
+        AllocationReport {
+            summary: "Bonds lead.".into(),
+            rationale: rationale.into_iter().map(String::from).collect(),
+            risks: vec!["Rates.".into()],
+            disclaimer: disclaimer.into(),
+        }
+    }
+
+    #[test]
+    fn a_report_with_blank_text_or_the_wrong_number_of_items_fails_its_check() {
+        assert_eq!(report(vec!["Low volatility."], "Research only.").check(), Ok(()));
+        assert!(report(vec!["Low volatility."], "  ").check().unwrap_err().contains("disclaimer"));
+        assert!(report(vec!["ok", " "], "Research only.")
+            .check()
+            .unwrap_err()
+            .contains("rationale"));
+        let nine = vec!["a"; MAX_ITEMS + 1];
+        assert!(report(nine, "Research only.").check().unwrap_err().contains("rationale"));
+        assert!(report(vec![], "Research only.").check().is_err());
+    }
+
+    #[test]
+    fn zero_and_non_finite_figures_are_left_as_they_are() {
+        assert_eq!(rounded(0.0).to_bits(), 0.0_f64.to_bits());
+        assert!(rounded(f64::NAN).is_nan());
+        assert_eq!(rounded(f64::INFINITY), f64::INFINITY);
+        assert_eq!(rounded(123_456.789), 123_500.0);
+    }
+
     #[test]
     fn weights_reach_the_prompt_as_percentages_and_the_rest_at_four_digits() {
         let facts = serde_json::json!({

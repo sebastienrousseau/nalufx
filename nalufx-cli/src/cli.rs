@@ -383,6 +383,7 @@ mod tests {
         assert!(fraction("0.4").is_ok() && fraction("1.2").is_err() && fraction("x").is_err());
         assert!(positive("3").is_ok() && positive("0").is_err() && positive("nan").is_err());
         assert!(non_negative("0").is_ok() && non_negative("-1").is_err());
+        assert!(non_negative("inf").is_err() && non_negative("NaN").is_err());
     }
 
     #[test]

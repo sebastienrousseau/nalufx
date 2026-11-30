@@ -289,6 +289,14 @@ mod tests {
     }
 
     #[test]
+    fn an_unknown_ai_tool_name_is_refused_with_the_choices() {
+        let err = from(&[("NALUFX_API_KEY_SHA256", HASH), ("NALUFX_AI_TOOL", "gpt")]).unwrap_err();
+        assert_eq!(err, "NALUFX_AI_TOOL `gpt` is not one of claude, codex, agy");
+        let ok = from(&[("NALUFX_API_KEY_SHA256", HASH), ("NALUFX_AI_TOOL", "codex")]).unwrap();
+        assert_eq!(ok.ai_tool.as_deref(), Some("codex"));
+    }
+
+    #[test]
     fn an_ai_tool_is_refused_as_the_servers_provider() {
         // A tool runs as the one person signed in to it; a server answers
         // many callers, so it never runs one (ADR 0006).

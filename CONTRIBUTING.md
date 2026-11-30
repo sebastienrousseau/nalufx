@@ -66,7 +66,8 @@ what changed and why.
 - Tests must be deterministic: fixed seeds, checked-in fixtures, no live
   network (live provider tests run only in the nightly `LLM live` job).
 - Coverage floors are enforced in CI: `nalufx-engine` and `nalufx-llms`
-  90% of lines, `nalufx-api` 85%, `nalufx-cli` 80%, the workspace 80%.
+  90% of lines, `nalufx-api` 85%, `nalufx-cli` 80%, the workspace 90% of
+  lines and 80% of branches.
 
 ### Documentation
 

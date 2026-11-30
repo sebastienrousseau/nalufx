@@ -157,6 +157,32 @@ async fn a_missing_or_wrong_key_is_401() {
 }
 
 #[tokio::test]
+async fn a_seasonal_forecast_follows_its_cycle_through_the_api() {
+    let cycle = [0.0, 3.0, 1.0, -2.0, 6.0];
+    let history: Vec<f64> =
+        (0..40).map(|i| 100.0 + f64::from(i) * 0.5 + cycle[i as usize % 5]).collect();
+    let r = service(config(), None)
+        .oneshot(post(
+            "/v1/forecast",
+            &json!({ "history": history, "horizon_days": 5, "seasonal_periods": [5] }),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(r.status(), StatusCode::OK);
+    let point: Vec<f64> = serde_json::from_value(body(r).await["point"].clone()).unwrap();
+    assert!(point[4] > point[3], "day 5 of the cycle is the high one: {point:?}");
+}
+
+#[tokio::test]
+async fn an_allocation_with_no_returns_is_400() {
+    let r = service(config(), None)
+        .oneshot(post("/v1/allocate", &json!({ "assets": ["A", "B"], "returns": [] })))
+        .await
+        .unwrap();
+    assert_eq!(r.status(), StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
 async fn a_key_stored_as_sha512_authenticates() {
     // Entries carry their algorithm, so keys can move off SHA-256 one at
     // a time: here an old SHA-256 entry sits beside a SHA-512 one.
