@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `docs/ARCHITECTURE.md`: the crates, one request end to end, trust
+  boundaries and extension points.
+- `GOVERNANCE.md` (roles, decisions, continuity) and `docs/ROADMAP.md`.
+- `CONTRIBUTING.md` rewritten for this repository: the branch flow,
+  DCO sign-off, Conventional Commits, coding standards, the test
+  policy, code review standards and the local gate.
+- Release verification steps in `.github/SECURITY.md`, with the
+  tag-signing key published in `.github/allowed_signers`.
+- The runbook says how to put TLS in front of the HTTP API, which
+  speaks plain HTTP on loopback by default.
+- REUSE 3.3 compliance: SPDX copyright and licence headers on every
+  source file, `REUSE.toml` for the rest, licence texts in `LICENSES/`,
+  a root `LICENSE` pointer, and a `REUSE` CI job.
+- README badges for the OpenSSF Best Practices badge and Scorecard, and
+  links to the new documents.
+
+### Fixed
+
+- `nalufx-core`'s package description no longer calls it a multi-LLM
+  library.
+
 ## [0.0.16] - 2026-11-29
 
 ### Added

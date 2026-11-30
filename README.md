@@ -6,6 +6,8 @@ A Rust library and HTTP service that forecasts fund cash flows and allocates cas
 
 [![Made With Love][made-with-rust]][05]
 [![License][license-badge]][02]
+[![OpenSSF Best Practices][bestpractices-badge]][bestpractices]
+[![OpenSSF Scorecard][scorecard-badge]][scorecard]
 
 ## Important Notice
 
@@ -52,6 +54,11 @@ cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.16 na
 ### Documentation
 
 Build the API documentation locally with `cargo doc --open -p nalufx-core`. More is on the [website][00].
+
+- [Architecture](docs/ARCHITECTURE.md): the crates, one request end to end, trust boundaries.
+- [Roadmap](docs/ROADMAP.md) and [decision records](docs/adr/).
+- [Operations runbook](docs/runbook.md) and [security policy](.github/SECURITY.md), including how to verify a release.
+- [Contributing](CONTRIBUTING.md) and [governance](GOVERNANCE.md).
 
 ## Usage
 
@@ -152,7 +159,7 @@ println!("{} (prompt {} v{}, {})", report.report.summary, report.prompt.name, re
 
 ### The HTTP API
 
-Running it in production (configuration, key rotation, logs, metrics, alerts and the audit log) is in [docs/runbook.md](docs/runbook.md).
+Running it in production (TLS, configuration, key rotation, logs, metrics, alerts and the audit log) is in [docs/runbook.md](docs/runbook.md). The server speaks plain HTTP on `127.0.0.1:8080` by default: put a TLS-terminating proxy in front of it before exposing it.
 
 Start the server with at least one API key, stored as its SHA-256 hash:
 
@@ -301,5 +308,9 @@ A special thank you goes to the [Rust Reddit](https://www.reddit.com/r/rust/) co
 [10]: https://github.com/grafana/augurs
 [11]: https://clarabel.org
 
+[bestpractices]: https://www.bestpractices.dev/projects/17319
+[bestpractices-badge]: https://www.bestpractices.dev/projects/17319/badge 'OpenSSF Best Practices'
+[scorecard]: https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/nalufx
+[scorecard-badge]: https://api.securityscorecards.dev/projects/github.com/sebastienrousseau/nalufx/badge 'OpenSSF Scorecard'
 [license-badge]: https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=for-the-badge 'License'
 [made-with-rust]: https://img.shields.io/badge/rust-f04041?style=for-the-badge&labelColor=c0282d&logo=rust 'Made With Rust'

@@ -48,6 +48,28 @@ reports from automated scanners without a demonstrated impact.
   updates.
 - `unsafe` code forbidden in every crate.
 
+### Verifying a release
+
+Each release has a signed tag, a `SHA256SUMS` file, and SLSA build
+provenance for every archive and SBOM. To check a downloaded archive
+(here the Linux one of v0.0.15):
+
+```sh
+# 1. The archive matches the published checksum.
+sha256sum -c SHA256SUMS --ignore-missing
+
+# 2. It was built by this repository's release workflow from the tag
+#    (needs the GitHub CLI).
+gh attestation verify x86_64-unknown-linux-gnu.tar.gz --repo sebastienrousseau/nalufx
+
+# 3. The tag is signed by the maintainer's key, published in
+#    .github/allowed_signers (SSH key SHA256:6ikFVl77+EMgfPWWJIlHX5RFh3JMONgPABu/dT6nir8).
+git -c gpg.ssh.allowedSignersFile=.github/allowed_signers tag -v v0.0.15
+```
+
+All three must succeed. Commits on `main` are signed with the same key
+and can be checked with `git verify-commit` in the same way.
+
 ### What one maintainer cannot provide
 
 nalufx has one maintainer, so two OpenSSF Scorecard checks stay below
