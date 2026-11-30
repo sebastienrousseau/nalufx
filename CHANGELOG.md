@@ -31,6 +31,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tag-signing key published in `.github/allowed_signers`.
 - The runbook says how to put TLS in front of the HTTP API, which
   speaks plain HTTP on loopback by default.
+- A user manual (mdBook, `docs/book.toml`): quick start, the methods
+  with their formulas, configuration, the HTTP API, operations (the
+  runbook, included) and what NaluFX does not do. A `Manual` CI job
+  builds it and fails on any broken internal link in it or in the
+  repository's Markdown (lychee, offline).
 - Architecture Decision Records 0001 to 0005 in `docs/adr/`: the pure
   engine crate, clarabel for quadratic programmes, numbers from maths
   and words from models, configuration layering, and publishing to

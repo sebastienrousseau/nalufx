@@ -410,6 +410,36 @@ jobs:
           GITLEAKS_ENABLE_COMMENTS: false
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
 
+  # The manual (docs/book.toml) builds, and no internal link is broken in
+  # it or in the repository's Markdown. External links are not fetched,
+  # so a site being down cannot fail a pull request.
+  manual:
+    name: Manual
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: mdbook@0.4.52
+      - name: Install lychee 0.20.1
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL -o lychee.tar.gz \
+            https://github.com/lycheeverse/lychee/releases/download/lychee-v0.20.1/lychee-x86_64-unknown-linux-gnu.tar.gz
+          echo "1dd08bb064e2114c2c9d0c9009f51577de24e805361d6332162807972d8e9474  lychee.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/lychee" && tar -xzf lychee.tar.gz -C "$RUNNER_TEMP/lychee"
+          echo "$RUNNER_TEMP/lychee" >> "$GITHUB_PATH"
+      - name: Build the manual
+        run: mdbook build docs
+      - name: Check links
+        run: |
+          lychee --offline --no-progress docs/book
+          lychee --offline --no-progress README.md CONTRIBUTING.md GOVERNANCE.md CHANGELOG.md .github/SECURITY.md docs/*.md docs/adr/*.md
+
   # REUSE: every file states its copyright and licence (SPDX headers in
   # source files, REUSE.toml for the rest), with the texts in LICENSES/.
   reuse:
