@@ -25,10 +25,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - README badges for the OpenSSF Best Practices badge and Scorecard, and
   links to the new documents.
 
+### Changed
+
+- `sha2` 0.11 (from 0.10) for API-key hashes and audit digests; the
+  known-answer tests are unchanged. GitHub Actions updated:
+  `taiki-e/install-action` 2.90.11, `ossf/scorecard-action` 2.6.0,
+  `github/codeql-action/upload-sarif` 4.39.5, and
+  `dtolnay/rust-toolchain`.
+
 ### Fixed
 
 - `nalufx-core`'s package description no longer calls it a multi-LLM
   library.
+- Every CI use of `dtolnay/rust-toolchain` names its toolchain, so a
+  pin update can no longer swap nightly for stable (it broke the fuzz
+  jobs in the Actions update).
 
 ## [0.0.16] - 2026-11-29
 
