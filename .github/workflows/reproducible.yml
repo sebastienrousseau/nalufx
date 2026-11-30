@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Reproducible builds: the same source, checked out at two different
+# paths and built twice from clean, must give bit-for-bit identical
+# release binaries. No cache is used, so neither build can reuse the
+# other's artefacts.
+name: Reproducible build
+
+on:
+  push:
+    branches: [main]
+  # A change to the build inputs is checked before it merges.
+  pull_request:
+    paths:
+      - ".github/workflows/reproducible.yml"
+      - "Cargo.lock"
+      - "rust-toolchain*"
+  schedule:
+    # Weekly, Wednesday 04:41 UTC.
+    - cron: "41 4 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    name: Reproducible build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: first/nalufx
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: second/elsewhere/nalufx
+          persist-credentials: false
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+
+      - name: Build twice
+        run: |
+          for dir in first/nalufx second/elsewhere/nalufx; do
+            (cd "$dir" && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/$dir-target" \
+              cargo build --release --locked -p nalufx-cli -p nalufx-api)
+          done
+
+      - name: Compare the binaries
+        run: |
+          status=0
+          for bin in nalufx nalufx-api; do
+            a=$(sha256sum "first/nalufx-target/release/$bin" | cut -d' ' -f1)
+            b=$(sha256sum "second/elsewhere/nalufx-target/release/$bin" | cut -d' ' -f1)
+            echo "$bin: $a / $b"
+            if [ "$a" != "$b" ]; then
+              echo "::error::$bin differs between the two builds"
+              status=1
+            fi
+          done
+          exit "$status"

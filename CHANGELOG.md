@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Reproducible builds, checked.** A `Reproducible build` workflow
+  checks the source out at two different paths, builds the `nalufx` and
+  `nalufx-api` release binaries from clean in each, and fails if they
+  differ by a byte. It runs on every push to `main`, weekly, and on
+  pull requests that change the build inputs. Verified locally first:
+  identical SHA-256 across target directories and source paths.
 - **API-key hashes name their algorithm.** `NALUFX_API_KEY_SHA256`
   entries may be `sha256:<hex>` or `sha512:<hex>`; bare hex is still
   SHA-256, so existing settings work unchanged. Entries of both kinds
