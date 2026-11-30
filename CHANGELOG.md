@@ -57,6 +57,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   provider set as `llm.provider` in the file is still used when no AI
   tool is chosen.
 - `LlmError` has a new variant, `Tool`.
+- `nalufx-core` no longer makes ASCII art: `utils::ascii`
+  (`generate_ascii_art`, `load_standard_font`), the `macro_ascii!` macro,
+  the `macros` module and `models::ascii_art_dm::AsciiArtError` are
+  removed, with the `figlet-rs` dependency. Nothing in nalufx used them,
+  and figlet-rs 1.0 depends on zip 0.6, which has open advisories
+  (RUSTSEC-2026-0367, -0368 and others) and no fixed 0.6 release.
 
 ### Security
 

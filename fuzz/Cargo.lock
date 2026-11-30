@@ -851,12 +851,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "figlet-rs"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a2e5432cd349c86d2c36d2322bcfdb82628826f9e436f16b48700453957a2dd"
-
-[[package]]
 name = "find-msvc-tools"
 version = "0.1.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1669,7 +1663,6 @@ dependencies = [
  "async-trait",
  "csv",
  "dotenvy",
- "figlet-rs",
  "nalgebra",
  "nalufx-engine",
  "nalufx-llms",

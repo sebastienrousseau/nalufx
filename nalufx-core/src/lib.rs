@@ -42,9 +42,6 @@
 /// This module contains error definitions and handling functionality.
 pub mod errors;
 
-/// This module contains the generators for ASCII art.
-pub mod macros;
-
 // The validation and feature macros moved to nalufx-engine in 0.0.6;
 // re-exported so `nalufx::check_empty_inputs!` and the rest still work.
 pub use nalufx_engine::{
