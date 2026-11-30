@@ -89,6 +89,9 @@ pub fn forecast_time_series(
     num_days: usize,
 ) -> Result<IntervalForecast, AllocationError> {
     validate_series(data, num_days)?;
+    if let Some(flat) = flat_forecast(data, num_days) {
+        return Ok(flat);
+    }
     let model = AutoETS::new(1, "ZZN").map_err(failed)?.fit(data).map_err(failed)?;
     to_interval_forecast(model.predict(num_days, FORECAST_LEVEL).map_err(failed)?)
 }
@@ -164,9 +167,37 @@ pub fn forecast_seasonal(
             data.len()
         )));
     }
+    if let Some(flat) = flat_forecast(data, num_days) {
+        return Ok(flat);
+    }
     let trend: AutoETSTrendModel = AutoETS::new(1, "ZZN").map_err(failed)?.into();
     let model = MSTLModel::new(periods.to_vec(), trend).fit(data).map_err(failed)?;
     to_interval_forecast(model.predict(num_days, FORECAST_LEVEL).map_err(failed)?)
+}
+
+/// How far a series may vary, relative to its largest absolute value,
+/// and still be answered as flat: one part in a million, below the
+/// precision of cash-flow data (a cent on 10,000).
+const FLAT_TOLERANCE: f64 = 1e-6;
+
+/// The forecast of a flat series: its mean, with its observed range as
+/// the interval (zero width for a constant one). A series that varies by
+/// less than [`FLAT_TOLERANCE`] of its level sends the AutoETS fit into
+/// near-zero variance: seconds per call on a long run, and points like
+/// `1e-322` for a run of zeros. So it is answered here instead.
+fn flat_forecast(data: &[f64], num_days: usize) -> Option<IntervalForecast> {
+    let (min, max) =
+        data.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), &x| (lo.min(x), hi.max(x)));
+    if max - min > FLAT_TOLERANCE * min.abs().max(max.abs()) {
+        return None;
+    }
+    let mean = (data.iter().sum::<f64>() / data.len() as f64).clamp(min, max);
+    Some(IntervalForecast {
+        level: FORECAST_LEVEL,
+        point: vec![mean; num_days],
+        lower: vec![min; num_days],
+        upper: vec![max; num_days],
+    })
 }
 
 /// Wraps a forecasting failure.

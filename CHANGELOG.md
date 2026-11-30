@@ -48,6 +48,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dependencies: 86 crates in the lockfile moved to their latest
   compatible versions; `cargo vet`, `cargo deny` and `cargo audit` pass.
 
+### Fixed
+
+- **Flat series forecast at once.** A series that varies by no more
+  than a millionth of its level (a constant one included) took seconds
+  per forecast on a long run, and a run of zeros forecast points like
+  `1e-322`. `forecast_time_series` and `forecast_seasonal` now answer
+  it directly: its mean, with its observed range as the interval (zero
+  width when it is constant). This applies to `/v1/forecast` and
+  `nalufx forecast` too.
+
 ### Breaking
 
 - The `agy` API provider is now `agy-api` (still `AGY_API_KEY` and
