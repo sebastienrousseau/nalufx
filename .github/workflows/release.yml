@@ -161,9 +161,13 @@ jobs:
           archive="nalufx-${VERSION}-${TARGET}.tar.gz"
           tar czf "target/package/${archive}" -C "$stage" .
           expected="$(printf '%s\n' ./ ./CHANGELOG.md ./LICENSE ./LICENSE-APACHE ./LICENSE-MIT ./README.md "./nalufx${ext}" "./nalufx-api${ext}" | sort)"
-          actual="$(tar tzf "target/package/${archive}" | grep -v -E '^\./(man|completions)/' | sort)"
+          # List once and search the list with no pipe: `tar | grep -q`
+          # lets grep exit first, and tar's write error then fails the
+          # pipeline under pipefail.
+          listing="$(tar tzf "target/package/${archive}")"
+          actual="$(printf '%s\n' "$listing" | grep -v -E '^\./(man|completions)/' | sort)"
           for f in ./man/man1/nalufx.1 ./man/man1/nalufx-allocate.1 ./completions/nalufx.bash ./completions/_nalufx ./completions/nalufx.fish; do
-            tar tzf "target/package/${archive}" | grep -qx "$f" || { echo "missing $f"; exit 1; }
+            grep -qxF "$f" <<< "$listing" || { echo "missing $f"; exit 1; }
           done
           if [[ "$actual" != "$expected" ]]; then
             echo "unexpected archive contents:"; echo "$actual"; exit 1
