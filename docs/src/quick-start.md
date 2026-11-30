@@ -4,7 +4,7 @@ Install the command line from the repository (pre-built archives are on
 the [releases page](https://github.com/sebastienrousseau/nalufx/releases)):
 
 ```sh
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.16 nalufx-cli
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.17 nalufx-cli
 ```
 
 Then, from a checkout of the repository, allocate across the five assets
