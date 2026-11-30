@@ -31,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tag-signing key published in `.github/allowed_signers`.
 - The runbook says how to put TLS in front of the HTTP API, which
   speaks plain HTTP on loopback by default.
+- Architecture Decision Records 0001 to 0005 in `docs/adr/`: the pure
+  engine crate, clarabel for quadratic programmes, numbers from maths
+  and words from models, configuration layering, and publishing to
+  crates.io (proposed, awaiting the owner's decision).
 - `docs/assurance-case.md`: the threat model, trust boundaries, the
   secure design principles applied and the common weaknesses countered,
   each with its evidence, and the limits of the argument.
