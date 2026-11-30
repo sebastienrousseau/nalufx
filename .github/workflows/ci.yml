@@ -547,6 +547,33 @@ jobs:
           lychee --offline --no-progress docs/book
           lychee --offline --no-progress README.md CONTRIBUTING.md GOVERNANCE.md CHANGELOG.md .github/SECURITY.md docs/*.md docs/adr/*.md
 
+  # Every example runs, offline, on the checked-in sample data.
+  examples:
+    name: Examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Run every example
+        run: |
+          cargo build --locked -p nalufx-engine --examples
+          for example in nalufx-engine/examples/*.rs; do
+            name=$(basename "$example" .rs)
+            echo "::group::$name"
+            cargo run --locked -q -p nalufx-engine --example "$name"
+            echo "::endgroup::"
+          done
+
   # `make install` honours PREFIX and DESTDIR, installs what it says, the
   # installed binary runs, and `make uninstall` removes all of it.
   install:

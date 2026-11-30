@@ -17,6 +17,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   them under `man/` and `completions/`. The `xtask` crate is never
   published or shipped, so `clap_mangen` and `clap_complete` stay out
   of the `nalufx` binary.
+- **Three examples that run offline**, in `nalufx-engine/examples`:
+  `allocate` (every method under a 40% cap), `forecast` (a week of
+  cash flows, with and without the 5-day cycle) and `backtest` (every
+  method, walk-forward). They use the synthetic data in
+  `nalufx-cli/data`, and an `Examples` CI job runs each one.
+
+### Removed
+
+- The ten interactive examples in `nalufx-core/examples/services`.
+  They prompted on standard input, several fetched live prices or
+  called a language model, and none could run in CI; the `nalufx`
+  command and the three new examples cover what they showed.
+- `async-trait`, `dotenvy` and `nalgebra` from `nalufx-core`, which no
+  code in it used.
 
 ## [0.0.17] - 2026-11-30
 
