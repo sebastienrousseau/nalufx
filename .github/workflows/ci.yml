@@ -167,6 +167,76 @@ jobs:
       - name: Benchmarks compile
         run: cargo bench -p nalufx-engine --no-run
 
+  # No benchmark may get more than 10% slower than on the base branch.
+  # Both are measured in this job, on the same runner, one after the
+  # other; scripts/bench-gate.py fails only when the lower bound of the
+  # 95% confidence interval of the change is above 10%, so noise alone
+  # does not fail a pull request.
+  bench-regression:
+    name: Benchmark regression
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+
+      - name: Benchmark the base branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git worktree add "$RUNNER_TEMP/base" "origin/$BASE_REF"
+          (cd "$RUNNER_TEMP/base" && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" \
+            cargo bench -p nalufx-engine --bench allocate -- --save-baseline base)
+
+      - name: Benchmark this change against it
+        run: cargo bench -p nalufx-engine --bench allocate -- --baseline base
+
+      - name: No benchmark more than 10% slower
+        run: python3 scripts/bench-gate.py target/criterion 0.10
+
+  # The test suite on the declared minimum Rust (rust-version in
+  # Cargo.toml) and on beta, so the MSRV is tested rather than claimed
+  # and a coming compiler change shows up before it reaches stable.
+  toolchains:
+    name: Test (${{ matrix.toolchain }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: ["1.92", beta]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust ${{ matrix.toolchain }}
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch; the toolchain input decides
+        with:
+          toolchain: ${{ matrix.toolchain }}
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.toolchain }}
+
+      - name: Test
+        env:
+          PROPTEST_CASES: "1000"
+        run: cargo test --workspace --all-features --locked
+
   # Line coverage gates from the 10/10 plan: nalufx-engine and
   # nalufx-llms at least 90%, the workspace at least 80%. Property tests run fewer cases here; the
   # Rust CI job runs them in full.

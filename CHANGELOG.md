@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The minimum Rust version is tested.** `Test (1.92)` and
+  `Test (beta)` run the whole suite on the declared minimum and on the
+  coming compiler (checked locally first: the workspace builds on 1.92).
+- **A benchmark-regression gate.** On every pull request, the
+  allocation benchmarks run on the base branch and on the change in the
+  same job; `scripts/bench-gate.py` fails when one is more than 10%
+  slower with 95% confidence. A 150 µs sleep injected into the
+  benchmark was seen to fail it (+48% to +358%), and the unchanged code
+  to pass it (within 0.3%).
 - **Reproducible builds, checked.** A `Reproducible build` workflow
   checks the source out at two different paths, builds the `nalufx` and
   `nalufx-api` release binaries from clean in each, and fails if they
