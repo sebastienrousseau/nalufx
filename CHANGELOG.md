@@ -31,6 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tag-signing key published in `.github/allowed_signers`.
 - The runbook says how to put TLS in front of the HTTP API, which
   speaks plain HTTP on loopback by default.
+- `docs/assurance-case.md`: the threat model, trust boundaries, the
+  secure design principles applied and the common weaknesses countered,
+  each with its evidence, and the limits of the argument.
 - REUSE 3.3 compliance: SPDX copyright and licence headers on every
   source file, `REUSE.toml` for the rest, licence texts in `LICENSES/`,
   a root `LICENSE` pointer, and a `REUSE` CI job.
