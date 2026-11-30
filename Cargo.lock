@@ -1867,10 +1867,7 @@ dependencies = [
 name = "nalufx-core"
 version = "0.0.17"
 dependencies = [
- "async-trait",
  "csv",
- "dotenvy",
- "nalgebra",
  "nalufx-engine",
  "nalufx-llms",
  "ndarray",
