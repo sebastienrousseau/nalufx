@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Diversified ETF report: picks the ETF with the best risk-adjusted
 //! historical return and allocates an investment across the next few
 //! days by inverse forecast volatility.

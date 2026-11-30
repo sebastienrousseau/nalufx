@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Bellwether stock report: an inverse-volatility allocation over the
 //! next few days, with a language model's commentary on it.
 //!

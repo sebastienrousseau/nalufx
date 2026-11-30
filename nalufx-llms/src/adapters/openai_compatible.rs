@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Every API that speaks OpenAI's chat completions
 //! (`POST {base}/chat/completions`): OpenAI, Mistral, Ollama, Agy's API, and
 //! Llama servers such as vLLM or llama.cpp.

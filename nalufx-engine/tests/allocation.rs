@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Every allocation method, held to the same contract: invariants under
 //! random input, typed errors on infeasible bounds, determinism, and a
 //! golden backtest on the checked-in fixture.

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Anthropic's Messages API (`POST /v1/messages`).
 
 use crate::error::LlmError;

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! `nalufx serve` and `nalufx config check`, end to end, as a process.
 
 use std::io::{Read, Write};

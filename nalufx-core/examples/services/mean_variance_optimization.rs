@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! # Mean-Variance Portfolio Optimisation Example
 //!
 //! Fetches daily returns for a set of tickers and allocates across them

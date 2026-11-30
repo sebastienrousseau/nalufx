@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Screening assets by a score before allocating, such as an ESG rating.
 //!
 //! NaluFX has no source of ESG or other ratings of its own: the scores

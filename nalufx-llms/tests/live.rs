@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Live calls to the real providers. Ignored by default: no test in the
 //! normal run reaches a provider. The nightly `llm-live` workflow runs
 //! them with `--ignored`, with keys from repository secrets.

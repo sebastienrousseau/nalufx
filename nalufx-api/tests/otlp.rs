@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Spans reach an OpenTelemetry collector: a local server plays the
 //! collector, and the spans of a real request arrive at `/v1/traces` as
 //! OTLP, with their parent links and attributes, scrubbed and keyless.

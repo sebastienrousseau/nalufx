@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! `nalufx serve`, `nalufx config check`, and the configuration file's
 //! settings for the other commands.
 

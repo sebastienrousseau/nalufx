@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! RFC 9457 problem details: the body of every non-2xx response.
 //!
 //! Handlers return [`Problem`]s. Middleware (the body limit, the timeout,

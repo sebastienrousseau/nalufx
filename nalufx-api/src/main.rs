@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The NaluFX API server. See [`nalufx_api::config`] and
 //! [`nalufx_api::config_file`] for its settings: `NALUFX_CONFIG` names a
 //! `nalufx.toml`, and environment variables override it.

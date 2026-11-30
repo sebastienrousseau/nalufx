@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The OpenAPI 3.1 contract, generated from the code.
 //!
 //! The committed `nalufx-api/openapi.json` must equal [`spec_json`]; a test

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! API keys never reach a debug print, a log line or an error message.
 
 use nalufx_llms::adapters::anthropic::Anthropic;

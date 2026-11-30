@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The AI command-line tool `nalufx report` writes with: Claude Code,
 //! Codex or Antigravity, with its user's own sign-in and default model.
 //!

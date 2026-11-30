@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Prompt injection (OWASP LLM01): the investor's words reach the model
 //! only as delimited data in the user message, never in the system
 //! instructions, and a reply that obeys an injection is rejected.

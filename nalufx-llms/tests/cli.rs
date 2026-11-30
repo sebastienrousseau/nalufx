@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The AI command-line tool provider against stand-in scripts: time
 //! limits, missing programs and failures, with no real tool.
 #![cfg(unix)]

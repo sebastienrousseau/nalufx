@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Any bytes as the JSON body of POST /v1/allocate or /v1/forecast, through
 //! the real handlers: a problem or a valid answer, never a panic.
 #![no_main]

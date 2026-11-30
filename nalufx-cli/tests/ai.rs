@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! `nalufx report` with an AI command-line tool, and `nalufx ai`: the
 //! real binary, with stand-in `claude`, `codex` and `agy` scripts on a
 //! `PATH` of their own, so no real tool, account or network is used.

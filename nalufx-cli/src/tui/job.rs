@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! What `nalufx tui` runs: an allocation or forecasts of the chosen
 //! tickers, through the same functions as `nalufx allocate` and
 //! `nalufx forecast`.

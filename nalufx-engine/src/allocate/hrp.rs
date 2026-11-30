@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Hierarchical risk parity (López de Prado, 2016).
 //!
 //! No matrix is inverted, so it stays stable on a near-singular

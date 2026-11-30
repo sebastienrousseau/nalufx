@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Small dense linear algebra for covariance matrices.
 //!
 //! Portfolio problems have tens of assets, so plain `O(n^3)` routines on

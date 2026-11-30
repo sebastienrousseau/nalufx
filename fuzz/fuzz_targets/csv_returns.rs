@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Any bytes as a returns CSV: an error or a well-formed matrix, never a
 //! panic.
 #![no_main]

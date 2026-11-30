@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The performance budget: a 20-asset, 250-day allocation in under 50 ms
 //! at the 95th percentile, for every method.
 //!

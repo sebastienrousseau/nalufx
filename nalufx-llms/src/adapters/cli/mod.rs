@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! AI command-line tools as providers: Claude Code, Codex and Antigravity,
 //! run on this machine with their user's own sign-in and subscription,
 //! and the tool's default model unless one is chosen. No API key.

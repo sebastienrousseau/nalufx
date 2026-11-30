@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 use tracing::error;
 
 /// Validates if the input string is a non-empty alphanumeric ticker symbol.

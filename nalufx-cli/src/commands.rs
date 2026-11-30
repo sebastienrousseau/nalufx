@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! What each command does. Everything is checked before anything slow
 //! happens: bounds before prices are fetched, a provider's key before a
 //! file is read.

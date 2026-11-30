@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! `nalufx tui` in petitcarnets' test harness: the real loop on a virtual
 //! clock and an emulated terminal, with the sample returns file, so
 //! every screen is the same on every run and nothing reaches the

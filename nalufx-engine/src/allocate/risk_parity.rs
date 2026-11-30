@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Risk parity: every asset contributes the same share of the variance.
 
 use super::{project, Allocator, Constraints, Solution};

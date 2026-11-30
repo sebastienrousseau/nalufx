@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Equal weight: the baseline every other method must beat.
 
 use super::{Allocator, Constraints, Solution};

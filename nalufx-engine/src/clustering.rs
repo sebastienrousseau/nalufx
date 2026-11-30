@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Deterministic K-means clustering of feature rows.
 //!
 //! The same feature matrix always gives the same labels: centroids are

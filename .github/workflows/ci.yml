@@ -392,6 +392,21 @@ jobs:
           GITLEAKS_ENABLE_COMMENTS: false
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
 
+  # REUSE: every file states its copyright and licence (SPDX headers in
+  # source files, REUSE.toml for the rest), with the texts in LICENSES/.
+  reuse:
+    name: REUSE
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: reuse lint
+        run: pipx run reuse==6.2.0 lint
+
   # The shared security workflow, as the other crates in the family
   # call it: cargo audit --deny warnings (it reads .cargo/audit.toml),
   # cargo deny check against deny.toml, CodeQL and, on pull requests,

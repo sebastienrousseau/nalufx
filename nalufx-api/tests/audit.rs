@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The audit log: a line per allocation that replays to the same weights,
 //! a line per report without the investor's words, and no answer when a
 //! line cannot be written.

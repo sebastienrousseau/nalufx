@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Calendar-date parsing and formatting on top of the `time` crate.
 //!
 //! These functions keep the rules nalufx had when it used chrono's

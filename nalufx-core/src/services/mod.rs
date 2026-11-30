@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 /// This module will return errors if the automated cash allocation process fails due to insufficient data for analysis, mathematical errors, or invalid input data.
 pub mod automated_cash_allocation_svc;
 
