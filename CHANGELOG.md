@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A `Makefile`**: `check`, `test`, `bench`, `fuzz`, `docs`,
+  `manual`, `sbom`, `build`, and `install`/`uninstall` honouring
+  `PREFIX` and `DESTDIR`. An `Install` CI job installs into a staging
+  directory, checks every file, runs the binary and uninstalls.
 - **The minimum Rust version is tested.** `Test (1.92)` and
   `Test (beta)` run the whole suite on the declared minimum and on the
   coming compiler (checked locally first: the workspace builds on 1.92).

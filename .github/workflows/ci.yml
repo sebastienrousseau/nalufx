@@ -510,6 +510,36 @@ jobs:
           lychee --offline --no-progress docs/book
           lychee --offline --no-progress README.md CONTRIBUTING.md GOVERNANCE.md CHANGELOG.md .github/SECURITY.md docs/*.md docs/adr/*.md
 
+  # `make install` honours PREFIX and DESTDIR, installs what it says, the
+  # installed binary runs, and `make uninstall` removes all of it.
+  install:
+    name: Install
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: make install into a staging directory
+        run: |
+          stage="$RUNNER_TEMP/stage"
+          make install DESTDIR="$stage" PREFIX=/usr/local
+          for f in bin/nalufx bin/nalufx-api share/doc/nalufx/README.md \
+                   share/doc/nalufx/CHANGELOG.md share/licenses/nalufx/LICENSE; do
+            test -f "$stage/usr/local/$f" || { echo "::error::missing $f"; exit 1; }
+          done
+          "$stage/usr/local/bin/nalufx" --version
+          make uninstall DESTDIR="$stage" PREFIX=/usr/local
+          test -z "$(find "$stage" -type f)" || { echo "::error::uninstall left files"; exit 1; }
+
   # REUSE: every file states its copyright and licence (SPDX headers in
   # source files, REUSE.toml for the rest), with the texts in LICENSES/.
   reuse:

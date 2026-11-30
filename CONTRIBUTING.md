@@ -82,6 +82,9 @@ approval, and must pass `cargo deny`, `cargo audit` and `cargo vet`.
 
 ## Running the gate locally
 
+`make check` runs the core of it (`make help` lists every target). In
+full:
+
 ```sh
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --no-deps --all-features -- -D warnings
