@@ -58,6 +58,29 @@ fn config_check_shows_each_setting_and_its_source() {
 }
 
 #[test]
+fn config_check_prints_a_table_for_people() {
+    let dir = tempfile::tempdir().unwrap();
+    let toml = format!(
+        "[server]\napi_key_sha256 = [\"{HASH}\"]\n[llm]\nprovider = \"anthropic\"\nmodel = \"m\"\n"
+    );
+    std::fs::write(dir.path().join("nalufx.toml"), toml).unwrap();
+    let o = nalufx(dir.path())
+        .args(["config", "check", "--config", "nalufx.toml"])
+        .env("ANTHROPIC_API_KEY", "not-a-real-key")
+        .output()
+        .unwrap();
+    assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
+    let out = text(&o.stdout);
+    assert!(out.starts_with("Configuration file: nalufx.toml"), "{out}");
+    for want in ["Setting", "From", "server.api_key_sha256", "ids 9f86d081", "llm.provider"] {
+        assert!(out.contains(want), "no `{want}` in:\n{out}");
+    }
+    assert!(out.contains("The provider's key, ANTHROPIC_API_KEY, is set."), "{out}");
+    assert!(out.trim_end().ends_with("The configuration is valid."), "{out}");
+    assert!(!out.contains(HASH) && !out.contains("not-a-real-key"), "a secret was printed");
+}
+
+#[test]
 fn config_check_names_the_bad_key_and_exits_3() {
     let dir = tempfile::tempdir().unwrap();
     let o =

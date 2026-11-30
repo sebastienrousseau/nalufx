@@ -74,6 +74,14 @@ fn openai() -> Adapter {
     }
 }
 
+#[test]
+fn a_base_url_that_is_not_http_is_refused() {
+    for url in ["ftp://example.com/v1", "example.com/v1", ""] {
+        let r = OpenAiCompatible::new(http(1, Duration::from_secs(1)), OPENAI, url, None, config());
+        assert!(matches!(&r, Err(LlmError::Config(m)) if m.contains("http(s)")), "{url}");
+    }
+}
+
 /// A client that retries quickly, so the tests run fast.
 fn http(max_attempts: u32, request_timeout: Duration) -> Http {
     Http::new(ClientConfig {

@@ -67,7 +67,9 @@ gh attestation verify x86_64-unknown-linux-gnu.tar.gz --repo sebastienrousseau/n
 git -c gpg.ssh.allowedSignersFile=.github/allowed_signers tag -v v0.0.15
 ```
 
-All three must succeed. Commits on `main` are signed with the same key
+All three must succeed. From v0.0.17 the archives are named
+`nalufx-<version>-<target>.tar.gz`, for example
+`nalufx-0.0.17-x86_64-unknown-linux-gnu.tar.gz`. Commits on `main` are signed with the same key
 and can be checked with `git verify-commit` in the same way.
 
 ### What one maintainer cannot provide

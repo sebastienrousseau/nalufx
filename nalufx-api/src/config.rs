@@ -6,7 +6,7 @@
 //! | Variable | Default | |
 //! | --- | --- | --- |
 //! | `NALUFX_ADDR` | `127.0.0.1:8080` | Listen address. |
-//! | `NALUFX_API_KEY_SHA256` | (required) | Comma-separated hex SHA-256 hashes of the accepted API keys. |
+//! | `NALUFX_API_KEY_SHA256` | (required) | Comma-separated hashes of the accepted API keys: `sha256:<hex>`, `sha512:<hex>`, or bare hex for SHA-256. |
 //! | `NALUFX_CORS_ORIGINS` | none | Comma-separated origins allowed by CORS; none means CORS is denied. |
 //! | `NALUFX_RATE_PER_MINUTE` | `600` | Requests per key per minute. |
 //! | `NALUFX_REPORT_RATE_PER_MINUTE` | `30` | `/v1/report` calls per key per minute. |
@@ -19,10 +19,12 @@
 //! | `NALUFX_AUDIT_LOG` | unset | A file to append one JSON line to per allocation and report; unset, no audit log. |
 //!
 //! Keys are stored only as hashes. Hash one with
-//! `printf %s "$KEY" | sha256sum`.
+//! `printf %s "$KEY" | sha256sum` (or `sha512sum`, then prefix the entry
+//! with `sha512:`).
 
 use crate::config_file::{ConfigFile, CONFIG_VAR};
-use crate::telemetry::{key_id, LogFormat, LogSink};
+use crate::key_hash::KeyHash;
+use crate::telemetry::{LogFormat, LogSink};
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -49,8 +51,8 @@ pub struct LlmSettings {
 pub struct ApiConfig {
     /// The listen address.
     pub addr: SocketAddr,
-    /// SHA-256 hashes of the accepted API keys.
-    pub key_hashes: Vec<[u8; 32]>,
+    /// Hashes of the accepted API keys, each tagged with its algorithm.
+    pub key_hashes: Vec<KeyHash>,
     /// Origins CORS allows; empty denies all cross-origin requests.
     pub cors_origins: Vec<String>,
     /// Requests per key per minute.
@@ -81,7 +83,7 @@ impl ApiConfig {
     pub fn with_keys(key_hashes: Vec<[u8; 32]>) -> Self {
         Self {
             addr: SocketAddr::from(([127, 0, 0, 1], 8080)),
-            key_hashes,
+            key_hashes: key_hashes.into_iter().map(KeyHash::Sha256).collect(),
             cors_origins: Vec::new(),
             rate_per_minute: 600,
             report_rate_per_minute: 30,
@@ -141,7 +143,7 @@ impl ApiConfig {
     pub fn describe(&self) -> Vec<(&'static str, String)> {
         let or_none = |v: Option<String>| v.unwrap_or_else(|| "none".to_string());
         let llm = self.llm.as_ref();
-        let ids: Vec<String> = self.key_hashes.iter().map(key_id).collect();
+        let ids: Vec<String> = self.key_hashes.iter().map(KeyHash::id).collect();
         vec![
             ("NALUFX_ADDR", self.addr.to_string()),
             ("NALUFX_API_KEY_SHA256", format!("{} key(s), ids {}", ids.len(), ids.join(", "))),
@@ -173,7 +175,8 @@ impl ApiConfig {
         let get = |name: &str| get(name).map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
         let keys = get("NALUFX_API_KEY_SHA256")
             .ok_or("NALUFX_API_KEY_SHA256 is not set: the server needs at least one API key")?;
-        let mut config = Self::with_keys(parse_hashes(&keys)?);
+        let mut config = Self::with_keys(Vec::new());
+        config.key_hashes = parse_hashes(&keys)?;
         config.read_network(&get)?;
         config.read_limits(&get)?;
         config.llm = llm(&get)?;
@@ -263,16 +266,9 @@ fn list(value: &str) -> Vec<String> {
     value.split(',').map(str::trim).filter(|v| !v.is_empty()).map(str::to_string).collect()
 }
 
-/// Comma-separated hex SHA-256 hashes.
-fn parse_hashes(value: &str) -> Result<Vec<[u8; 32]>, String> {
-    let hashes = list(value)
-        .iter()
-        .map(|h| {
-            let bytes = hex::decode(h).map_err(|_| format!("`{h}` is not hex"))?;
-            <[u8; 32]>::try_from(bytes)
-                .map_err(|_| format!("`{h}` is not a 64-character SHA-256 hash"))
-        })
-        .collect::<Result<Vec<_>, _>>()?;
+/// Comma-separated key hashes, each `sha256:`, `sha512:` or bare hex.
+fn parse_hashes(value: &str) -> Result<Vec<KeyHash>, String> {
+    let hashes = list(value).iter().map(|h| KeyHash::parse(h)).collect::<Result<Vec<_>, _>>()?;
     if hashes.is_empty() {
         return Err("NALUFX_API_KEY_SHA256 lists no hashes".to_string());
     }
@@ -290,6 +286,14 @@ mod tests {
         let map: HashMap<String, String> =
             vars.iter().map(|(k, v)| ((*k).to_string(), (*v).to_string())).collect();
         ApiConfig::from_lookup(|name| map.get(name).cloned())
+    }
+
+    #[test]
+    fn an_unknown_ai_tool_name_is_refused_with_the_choices() {
+        let err = from(&[("NALUFX_API_KEY_SHA256", HASH), ("NALUFX_AI_TOOL", "gpt")]).unwrap_err();
+        assert_eq!(err, "NALUFX_AI_TOOL `gpt` is not one of claude, codex, agy");
+        let ok = from(&[("NALUFX_API_KEY_SHA256", HASH), ("NALUFX_AI_TOOL", "codex")]).unwrap();
+        assert_eq!(ok.ai_tool.as_deref(), Some("codex"));
     }
 
     #[test]

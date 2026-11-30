@@ -37,14 +37,14 @@ NaluFX is not on crates.io yet. Depend on it from Git:
 
 ```toml
 [dependencies]
-nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.16", package = "nalufx-core" }
+nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.17", package = "nalufx-core" }
 ```
 
 Or install the command line and the HTTP server:
 
 ```shell
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.16 nalufx-cli   # the `nalufx` command
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.16 nalufx-api   # the HTTP server
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.17 nalufx-cli   # the `nalufx` command
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.17 nalufx-api   # the HTTP server
 ```
 
 ### Requirements
@@ -55,9 +55,10 @@ cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.16 na
 
 Build the API documentation locally with `cargo doc --open -p nalufx-core`. More is on the [website][00].
 
+- The manual, in `docs/src/` (build it with `mdbook build docs`): quick start, methods with their formulas, configuration, the HTTP API, operations, and what NaluFX does not do.
 - [Architecture](docs/ARCHITECTURE.md): the crates, one request end to end, trust boundaries.
 - [Roadmap](docs/ROADMAP.md) and [decision records](docs/adr/).
-- [Operations runbook](docs/runbook.md) and [security policy](.github/SECURITY.md), including how to verify a release.
+- [Operations runbook](docs/runbook.md), [security policy](.github/SECURITY.md) (including how to verify a release) and the [assurance case](docs/assurance-case.md).
 - [Contributing](CONTRIBUTING.md) and [governance](GOVERNANCE.md).
 
 ## Usage

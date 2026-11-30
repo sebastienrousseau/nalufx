@@ -5,10 +5,46 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.0.17] - 2026-11-30
 
 ### Added
 
+- **A `Makefile`**: `check`, `test`, `bench`, `fuzz`, `docs`,
+  `manual`, `sbom`, `build`, and `install`/`uninstall` honouring
+  `PREFIX` and `DESTDIR`. An `Install` CI job installs into a staging
+  directory, checks every file, runs the binary and uninstalls.
+- **Coverage floors raised**: the workspace now needs 90% of lines
+  (was 80%) and 80% of branches, the latter measured by a new nightly
+  `Branch coverage` job. New tests cover what had none: rejected engine
+  inputs (`nalufx-engine/tests/inputs.rs`), a total-loss and a flat
+  backtest, seasonal forecasts and empty allocations through the API,
+  `nalufx backtest` and `nalufx config check` as tables, `nalufx report
+  --json`, report checks, and AI-tool failures with no message. Measured
+  locally: 90.9% of lines, 80.1% of branches.
+- **The minimum Rust version is tested.** `Test (1.92)` and
+  `Test (beta)` run the whole suite on the declared minimum and on the
+  coming compiler (checked locally first: the workspace builds on 1.92).
+- **A benchmark-regression gate.** On every pull request, the
+  allocation benchmarks run on the base branch and on the change in the
+  same job; `scripts/bench-gate.py` fails when one is more than 10%
+  slower with 95% confidence. A 150 µs sleep injected into the
+  benchmark was seen to fail it (+48% to +358%), and the unchanged code
+  to pass it (within 0.3%).
+- Two more release targets: `x86_64-unknown-linux-musl`, statically
+  linked, and `aarch64-unknown-linux-gnu`, built on an Arm runner. The
+  release is titled `nalufx <version>`, as the published ones are.
+- **Reproducible builds, checked.** A `Reproducible build` workflow
+  checks the source out at two different paths, builds the `nalufx` and
+  `nalufx-api` release binaries from clean in each, and fails if they
+  differ by a byte. It runs on every push to `main`, weekly, and on
+  pull requests that change the build inputs. Verified locally first:
+  identical SHA-256 across target directories and source paths.
+- **API-key hashes name their algorithm.** `NALUFX_API_KEY_SHA256`
+  entries may be `sha256:<hex>` or `sha512:<hex>`; bare hex is still
+  SHA-256, so existing settings work unchanged. Entries of both kinds
+  can sit side by side, so keys can move to another algorithm one
+  rotation at a time. `nalufx_api::key_hash` holds the parsing and the
+  constant-time match; `auth::matches` is replaced by `key_hash::find`.
 - `docs/ARCHITECTURE.md`: the crates, one request end to end, trust
   boundaries and extension points.
 - `GOVERNANCE.md` (roles, decisions, continuity) and `docs/ROADMAP.md`.
@@ -19,6 +55,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tag-signing key published in `.github/allowed_signers`.
 - The runbook says how to put TLS in front of the HTTP API, which
   speaks plain HTTP on loopback by default.
+- A user manual (mdBook, `docs/book.toml`): quick start, the methods
+  with their formulas, configuration, the HTTP API, operations (the
+  runbook, included) and what NaluFX does not do. A `Manual` CI job
+  builds it and fails on any broken internal link in it or in the
+  repository's Markdown (lychee, offline).
+- Architecture Decision Records 0001 to 0005 in `docs/adr/`: the pure
+  engine crate, clarabel for quadratic programmes, numbers from maths
+  and words from models, configuration layering, and publishing to
+  crates.io (proposed, awaiting the owner's decision).
+- `docs/assurance-case.md`: the threat model, trust boundaries, the
+  secure design principles applied and the common weaknesses countered,
+  each with its evidence, and the limits of the argument.
 - REUSE 3.3 compliance: SPDX copyright and licence headers on every
   source file, `REUSE.toml` for the rest, licence texts in `LICENSES/`,
   a root `LICENSE` pointer, and a `REUSE` CI job.
@@ -32,6 +80,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `taiki-e/install-action` 2.90.11, `ossf/scorecard-action` 2.6.0,
   `github/codeql-action/upload-sarif` 4.39.5, and
   `dtolnay/rust-toolchain`.
+
+### Breaking
+
+- Release archives are named `nalufx-<version>-<target>.tar.gz`
+  (was `<target>.tar.gz`); a script that downloads by the old name must
+  change. Each archive also holds the root `LICENSE`.
 
 ### Fixed
 

@@ -1608,7 +1608,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-api"
-version = "0.0.16"
+version = "0.0.17"
 dependencies = [
  "axum",
  "governor",
@@ -1636,7 +1636,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-cli"
-version = "0.0.16"
+version = "0.0.17"
 dependencies = [
  "clap",
  "comfy-table",
@@ -1654,7 +1654,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-core"
-version = "0.0.16"
+version = "0.0.17"
 dependencies = [
  "async-trait",
  "csv",
@@ -1677,7 +1677,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-engine"
-version = "0.0.16"
+version = "0.0.17"
 dependencies = [
  "augurs-core",
  "augurs-ets",
@@ -1708,7 +1708,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-llms"
-version = "0.0.16"
+version = "0.0.17"
 dependencies = [
  "async-trait",
  "dotenvy",

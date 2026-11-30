@@ -167,6 +167,76 @@ jobs:
       - name: Benchmarks compile
         run: cargo bench -p nalufx-engine --no-run
 
+  # No benchmark may get more than 10% slower than on the base branch.
+  # Both are measured in this job, on the same runner, one after the
+  # other; scripts/bench-gate.py fails only when the lower bound of the
+  # 95% confidence interval of the change is above 10%, so noise alone
+  # does not fail a pull request.
+  bench-regression:
+    name: Benchmark regression
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+
+      - name: Benchmark the base branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git worktree add "$RUNNER_TEMP/base" "origin/$BASE_REF"
+          (cd "$RUNNER_TEMP/base" && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" \
+            cargo bench -p nalufx-engine --bench allocate -- --save-baseline base)
+
+      - name: Benchmark this change against it
+        run: cargo bench -p nalufx-engine --bench allocate -- --baseline base
+
+      - name: No benchmark more than 10% slower
+        run: python3 scripts/bench-gate.py target/criterion 0.10
+
+  # The test suite on the declared minimum Rust (rust-version in
+  # Cargo.toml) and on beta, so the MSRV is tested rather than claimed
+  # and a coming compiler change shows up before it reaches stable.
+  toolchains:
+    name: Test (${{ matrix.toolchain }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: ["1.92", beta]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust ${{ matrix.toolchain }}
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch; the toolchain input decides
+        with:
+          toolchain: ${{ matrix.toolchain }}
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.toolchain }}
+
+      - name: Test
+        env:
+          PROPTEST_CASES: "1000"
+        run: cargo test --workspace --all-features --locked
+
   # Line coverage gates from the 10/10 plan: nalufx-engine and
   # nalufx-llms at least 90%, the workspace at least 80%. Property tests run fewer cases here; the
   # Rust CI job runs them in full.
@@ -211,13 +281,50 @@ jobs:
       - name: nalufx-cli at least 80% of lines
         run: rm -rf target/llvm-cov-target && cargo llvm-cov -p nalufx-cli --all-features --summary-only --fail-under-lines 80
 
-      - name: Workspace at least 80% of lines
-        run: rm -rf target/llvm-cov-target && cargo llvm-cov --workspace --all-features --summary-only --fail-under-lines 80
+      - name: Workspace at least 90% of lines
+        run: rm -rf target/llvm-cov-target && cargo llvm-cov --workspace --all-features --summary-only --fail-under-lines 90
 
   # The API contract: the committed openapi.json is exercised by
   # Schemathesis against a release build (backed by a stub language
   # model), and no generated request may get a 5xx. The drift check that
   # openapi.json matches the code is a test in the Rust CI job.
+
+  # Branch coverage needs nightly (llvm-cov's --branch is unstable) and
+  # cargo-llvm-cov has no --fail-under-branches, so the summary is read
+  # from its JSON. It is its own job so a nightly problem cannot hide the
+  # stable line-coverage gates above.
+  branch-coverage:
+    name: Branch coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      PROPTEST_CASES: "200"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust nightly
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # nightly
+        with:
+          toolchain: nightly
+          components: llvm-tools-preview
+
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-llvm-cov@0.9.1
+
+      - name: Workspace at least 80% of branches
+        run: |
+          cargo llvm-cov --branch --workspace --all-features --summary-only --json --output-path branches.json
+          python3 - <<'PY'
+          import json, sys
+          b = json.load(open("branches.json"))["data"][0]["totals"]["branches"]
+          print(f"branches: {b['covered']}/{b['count']} = {b['percent']:.2f}%")
+          sys.exit(0 if b["percent"] >= 80.0 else 1)
+          PY
   schemathesis:
     name: API contract (Schemathesis)
     runs-on: ubuntu-latest
@@ -409,6 +516,66 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: false
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
+
+  # The manual (docs/book.toml) builds, and no internal link is broken in
+  # it or in the repository's Markdown. External links are not fetched,
+  # so a site being down cannot fail a pull request.
+  manual:
+    name: Manual
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: mdbook@0.4.52
+      - name: Install lychee 0.20.1
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL -o lychee.tar.gz \
+            https://github.com/lycheeverse/lychee/releases/download/lychee-v0.20.1/lychee-x86_64-unknown-linux-gnu.tar.gz
+          echo "1dd08bb064e2114c2c9d0c9009f51577de24e805361d6332162807972d8e9474  lychee.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/lychee" && tar -xzf lychee.tar.gz -C "$RUNNER_TEMP/lychee"
+          echo "$RUNNER_TEMP/lychee" >> "$GITHUB_PATH"
+      - name: Build the manual
+        run: mdbook build docs
+      - name: Check links
+        run: |
+          lychee --offline --no-progress docs/book
+          lychee --offline --no-progress README.md CONTRIBUTING.md GOVERNANCE.md CHANGELOG.md .github/SECURITY.md docs/*.md docs/adr/*.md
+
+  # `make install` honours PREFIX and DESTDIR, installs what it says, the
+  # installed binary runs, and `make uninstall` removes all of it.
+  install:
+    name: Install
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: make install into a staging directory
+        run: |
+          stage="$RUNNER_TEMP/stage"
+          make install DESTDIR="$stage" PREFIX=/usr/local
+          for f in bin/nalufx bin/nalufx-api share/doc/nalufx/README.md \
+                   share/doc/nalufx/CHANGELOG.md share/licenses/nalufx/LICENSE; do
+            test -f "$stage/usr/local/$f" || { echo "::error::missing $f"; exit 1; }
+          done
+          "$stage/usr/local/bin/nalufx" --version
+          make uninstall DESTDIR="$stage" PREFIX=/usr/local
+          test -z "$(find "$stage" -type f)" || { echo "::error::uninstall left files"; exit 1; }
 
   # REUSE: every file states its copyright and licence (SPDX headers in
   # source files, REUSE.toml for the rest), with the texts in LICENSES/.
