@@ -82,7 +82,11 @@ The provider's own key goes in its variable (`ANTHROPIC_API_KEY`,
 
 ## Rotate an API key
 
-Keys are stored only as hashes, so a rotation never exposes one.
+Keys are stored only as hashes, so a rotation never exposes one. Each
+entry in `NALUFX_API_KEY_SHA256` names its algorithm: `sha256:<hex>`
+(or bare hex) from `printf %s "$KEY" | sha256sum`, or `sha512:<hex>`
+from `sha512sum`. Old and new algorithms can sit side by side, so keys
+can be moved to another algorithm one rotation at a time.
 
 1. Give the client its new key, and add the new key's hash to
    `NALUFX_API_KEY_SHA256` beside the old one.

@@ -157,6 +157,23 @@ async fn a_missing_or_wrong_key_is_401() {
 }
 
 #[tokio::test]
+async fn a_key_stored_as_sha512_authenticates() {
+    // Entries carry their algorithm, so keys can move off SHA-256 one at
+    // a time: here an old SHA-256 entry sits beside a SHA-512 one.
+    use sha2::{Digest, Sha512};
+    let entries =
+        format!("{},sha512:{}", hex::encode(hash_key("old-key")), hex::encode(Sha512::digest(KEY)));
+    let config =
+        ApiConfig::from_lookup(|name| (name == "NALUFX_API_KEY_SHA256").then(|| entries.clone()))
+            .expect("both entries parse");
+    let r = service(config, None)
+        .oneshot(post("/v1/forecast", &json!({ "history": history(), "horizon_days": 2 })))
+        .await
+        .unwrap();
+    assert_eq!(r.status(), StatusCode::OK);
+}
+
+#[tokio::test]
 async fn a_valid_key_forecasts_and_allocates() {
     let r = service(config(), None)
         .oneshot(post("/v1/forecast", &json!({ "history": history(), "horizon_days": 3 })))

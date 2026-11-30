@@ -17,6 +17,7 @@ pub mod audit;
 pub mod auth;
 pub mod config;
 pub mod config_file;
+pub mod key_hash;
 pub mod metrics;
 pub mod openapi;
 pub mod problem;

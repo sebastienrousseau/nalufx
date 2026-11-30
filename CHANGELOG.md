@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **API-key hashes name their algorithm.** `NALUFX_API_KEY_SHA256`
+  entries may be `sha256:<hex>` or `sha512:<hex>`; bare hex is still
+  SHA-256, so existing settings work unchanged. Entries of both kinds
+  can sit side by side, so keys can move to another algorithm one
+  rotation at a time. `nalufx_api::key_hash` holds the parsing and the
+  constant-time match; `auth::matches` is replaced by `key_hash::find`.
 - `docs/ARCHITECTURE.md`: the crates, one request end to end, trust
   boundaries and extension points.
 - `GOVERNANCE.md` (roles, decisions, continuity) and `docs/ROADMAP.md`.

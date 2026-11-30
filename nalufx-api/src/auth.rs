@@ -3,14 +3,16 @@
 
 //! Bearer API keys and per-key rate limits.
 //!
-//! Keys are held only as SHA-256 hashes. A presented key is hashed and
-//! compared with every stored hash in constant time, without stopping at
-//! a match, so the comparison does not reveal how much of a key was right
-//! or which stored key it was. Each key has a token bucket, and
+//! Keys are held only as hashes, each tagged with its algorithm
+//! ([`crate::key_hash`]). A presented key is hashed and compared with
+//! every stored hash in constant time, without stopping at a match, so
+//! the comparison does not reveal how much of a key was right or which
+//! stored key it was. Each key has a token bucket, and
 //! `/v1/report` a second, smaller one, because every call costs provider
 //! tokens.
 
 use crate::app::AppState;
+use crate::key_hash::{find, Presented};
 use crate::problem::Problem;
 use axum::extract::{Request, State};
 use axum::http::{header, HeaderValue, StatusCode};
@@ -21,7 +23,6 @@ use governor::{DefaultKeyedRateLimiter, Quota, RateLimiter};
 use sha2::{Digest, Sha256};
 use std::num::NonZeroU32;
 use std::sync::Arc;
-use subtle::{Choice, ConstantTimeEq};
 
 /// The path whose calls also count against the report limit.
 pub const REPORT_PATH: &str = "/v1/report";
@@ -30,13 +31,6 @@ pub const REPORT_PATH: &str = "/v1/report";
 #[must_use]
 pub fn hash_key(key: &str) -> [u8; 32] {
     Sha256::digest(key.as_bytes()).into()
-}
-
-/// Whether `candidate` equals any of `hashes`, in time that depends only
-/// on how many hashes there are.
-#[must_use]
-pub fn matches(hashes: &[[u8; 32]], candidate: &[u8; 32]) -> bool {
-    hashes.iter().fold(Choice::from(0), |found, h| found | h.ct_eq(candidate)).into()
 }
 
 /// The id of the key that made a request, for the handlers: see
@@ -86,11 +80,11 @@ pub async fn authenticate(
     let Some(key) = bearer(&request) else {
         return unauthorized("send an API key as `Authorization: Bearer <key>`");
     };
-    let hash = hash_key(key);
-    if !matches(&state.config.key_hashes, &hash) {
+    let presented = Presented::new(key);
+    let Some(key_id) = find(&state.config.key_hashes, &presented) else {
         return unauthorized("the API key is not valid");
-    }
-    let key_id = crate::telemetry::key_id(&hash);
+    };
+    let hash = *presented.sha256();
     let _ = tracing::Span::current().record("key_id", key_id.as_str());
     let _ = request.extensions_mut().insert(KeyId(key_id));
     if let Some(seconds) = state.limits.check(&hash, request.uri().path() == REPORT_PATH) {
@@ -128,14 +122,6 @@ mod tests {
             hex::encode(hash_key("test")),
             "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
         );
-    }
-
-    #[test]
-    fn a_key_matches_only_its_own_hash() {
-        let stored = [hash_key("alpha"), hash_key("beta")];
-        assert!(matches(&stored, &hash_key("beta")));
-        assert!(!matches(&stored, &hash_key("gamma")));
-        assert!(!matches(&[], &hash_key("alpha")));
     }
 
     #[test]
