@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Bearer API keys and per-key rate limits.
 //!
 //! Keys are held only as SHA-256 hashes. A presented key is hashed and

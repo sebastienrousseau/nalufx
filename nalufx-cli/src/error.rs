@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! What can go wrong, the exit code for each, and what to do about it.
 
 use nalufx_engine::AllocationError;

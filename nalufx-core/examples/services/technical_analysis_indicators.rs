@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! # Technical Analysis Indicators Example
 //!
 //! This example demonstrates how to fetch historical stock data, calculate technical indicators,

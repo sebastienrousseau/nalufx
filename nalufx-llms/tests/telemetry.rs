@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Provider calls leave spans an operator can read: one per attempt, with
 //! the provider, attempt number, status and latency. No span field or
 //! event ever holds the API key, the prompt or the reply.

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Building a provider by name: an API provider with its key from the
 //! environment, or, on this machine only, an AI command-line tool.
 

@@ -28,6 +28,22 @@ curl -s localhost:8080/healthz   # {"status":"ok"} while the process runs
 curl -s localhost:8080/readyz    # 200 when ready; 503 if the language model's endpoint does not answer
 ```
 
+## Terminate TLS in front of it
+
+The server speaks plain HTTP and listens on `127.0.0.1:8080` by default,
+so it is not reachable from other machines until you change
+`NALUFX_ADDR`. Callers send their API key in every request, so never
+expose it without TLS: put a reverse proxy or load balancer that
+terminates TLS 1.2 or later (Caddy, nginx, Envoy, or a cloud load
+balancer) in front of it, and keep the server itself on loopback or a
+private network. For example, with Caddy:
+
+```text
+api.example.com {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
 ## Stop
 
 Send SIGTERM (or Ctrl-C). The server stops accepting connections and

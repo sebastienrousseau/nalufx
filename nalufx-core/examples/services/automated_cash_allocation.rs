@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! # Automated Cash Allocation Example
 //!
 //! This example demonstrates the automation of cash allocation to ETFs and Mutual Funds

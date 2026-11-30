@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The interim allocator: one series, spread over the days of a horizon.
 //!
 //! This weights the days of a single series' forecast by inverse

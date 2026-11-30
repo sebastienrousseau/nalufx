@@ -1,0 +1,29 @@
+# Roadmap
+
+What NaluFX plans to ship next, release by release. Dates are targets,
+not promises; the [CHANGELOG](../CHANGELOG.md) records what shipped.
+Each release is one pull request from `feat/v<version>` into `main`.
+
+| Release | Theme | What it adds | Target |
+| --- | --- | --- | --- |
+| 0.0.16 | Reports through your AI tool | `nalufx report` with Claude Code, Codex or Antigravity, signed in as you, with a recorded trust boundary ([ADR 0006](adr/0006-reports-through-local-ai-tools.md)) | 2026-11 |
+| 0.0.17 | Documentation and contributors | Architecture, governance, contributing and roadmap documents; ADRs for earlier decisions; a user manual with link checking; examples that run offline in CI | 2026-12 |
+| 0.0.18 | Repository standard | Makefile, manpages and shell completions; MSRV and benchmark-regression CI jobs; REUSE compliance; release archives named by version with two more Linux targets; packaging (Homebrew, Nix, container image) | 2026-12 |
+| 0.0.19 | Evidence | Model reports (out-of-sample forecast error, per-method risk and return) attached to every release; independent reference checks for each allocator | 2027-01 |
+| 0.0.20 | Scenarios and agents | Stress scenarios and liquidity buckets; an MCP server for agents | 2027-01 |
+| later | Publication | `nalufx-engine` on crates.io with trusted publishing and semver checks | after the above |
+
+## Open needs
+
+- **A second maintainer.** With one maintainer the project cannot have
+  two-person review, and its bus factor is 1 (see
+  [GOVERNANCE.md](../GOVERNANCE.md)).
+- **An independent security review** of the HTTP API and the AI-tool
+  path.
+- **Windows support for `nalufx tui`**, which waits on a Windows backend
+  in petitcarnets.
+
+## Not planned
+
+A graphical interface, order execution or broker connectivity, and
+anything that reads as investment advice.

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! What an operator sees: the spans of a request and the metrics. Spans
 //! carry ids, routes, statuses and sizes, never a key, a prompt or the
 //! investor's words; `/metrics` is well-formed OpenMetrics text.

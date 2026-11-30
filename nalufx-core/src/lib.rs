@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! # `NaluFx` 🦀
 //!
 //! NaluFX (NFX) forecasts fund cash flows and allocates cash across a forecast horizon. Every number it returns is deterministic, and anything it cannot compute is an explicit error. Its forecasts and allocations are for research and analysis, not financial advice.

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Writing `ai.tool` into a `nalufx.toml` and nothing else of it: the
 //! file's other lines and comments stay as they were.
 

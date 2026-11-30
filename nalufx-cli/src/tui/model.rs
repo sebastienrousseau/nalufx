@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The `nalufx tui` model: which screen is showing, the components on
 //! each, and what each key does.
 //!

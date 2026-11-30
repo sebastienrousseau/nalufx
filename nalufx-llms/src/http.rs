@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The HTTP client every provider shares, with timeouts and retries.
 
 use crate::error::LlmError;

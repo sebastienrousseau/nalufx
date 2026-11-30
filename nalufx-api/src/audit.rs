@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The audit log: one JSON line per allocation and per report.
 //!
 //! An allocation's line holds everything needed to reproduce it: the

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Graceful shutdown: a request in flight when SIGTERM arrives still
 //! completes with 200, and the server then exits cleanly. Its own test
 //! binary, because it signals its own process.

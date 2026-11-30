@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! `nalufx tui`: choose tickers and a method, run `allocate` or
 //! `forecast` as the commands do, and read the result in a table. Built
 //! on petitcarnets, a Rust port of Bubble Tea, whose terminal runs on

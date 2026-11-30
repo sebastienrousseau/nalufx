@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Tests for `calculate_optimal_allocation`: input validation, a golden
 //! fixture, and the properties every allocation must have.
 

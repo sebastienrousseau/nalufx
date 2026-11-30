@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The API, driven in process with `tower::ServiceExt::oneshot`.
 
 use async_trait::async_trait;

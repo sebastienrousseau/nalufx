@@ -1,58 +1,112 @@
-# Contributing to `NaluFX (NFX)`
+# Contributing to NaluFX
 
-Welcome! We're thrilled that you're interested in contributing to the `NaluFX (NFX)` library. Whether you're looking to evangelize, submit feedback, or contribute code, we appreciate your involvement in making `NaluFX (NFX)` a better tool for everyone. Here's how you can get started.
+Thank you for helping. This page says how a change gets into NaluFX and
+what it must meet. Questions and bug reports go to
+[GitHub issues](https://github.com/sebastienrousseau/nalufx/issues);
+security problems go through the private route in
+[SECURITY.md](.github/SECURITY.md), never a public issue.
 
-## Evangelize
+## How a change gets in
 
-One of the simplest ways to help us out is by spreading the word about `NaluFX (NFX)`. We believe that a bigger, more involved community makes for a better framework, and that better frameworks make the world a better place. If you know people who might benefit from using `NaluFX (NFX)`, please let them know!
+1. Open an issue first for anything larger than a small fix, so the
+   approach is agreed before you write it. Issues labelled
+   [`good first issue`](https://github.com/sebastienrousseau/nalufx/labels/good%20first%20issue)
+   are small and self-contained.
+2. Branch from the open release branch, `feat/v<next>` (for example
+   `feat/v0.0.17`), or from `main` if none is open.
+3. Open a pull request against that branch. Every release ships as one
+   pull request from `feat/v<next>` into `main`.
+4. CI must be green: every required check on `main` runs on your pull
+   request. The maintainer reviews it against the standards below.
 
-## How to Contribute
+## Requirements for every change
 
-If you're interested in making a more direct contribution, there are several ways you can help us improve `NaluFX (NFX)`. Here are some guidelines for submitting feedback, bug reports, and code contributions.
+### Sign-off (Developer Certificate of Origin)
 
-### Feedback
+Every commit must carry a `Signed-off-by:` line, added with
+`git commit -s`. It certifies the
+[Developer Certificate of Origin 1.1](https://developercertificate.org/):
+that you wrote the change, or have the right to submit it under the
+project's licence (MIT OR Apache-2.0). A pull request with an unsigned-off
+commit is not merged.
 
-Your feedback is incredibly valuable to us, and we're always looking for ways to make `NaluFX (NFX)` better. If you have ideas, suggestions, or questions about `NaluFX (NFX)`, we'd love to hear them. Here's how you can provide feedback:
+Commits on `main` must also be cryptographically signed (GPG or SSH);
+branch protection enforces it.
 
-- Click [here][02] to submit a new feedback.
-- Use a descriptive title that clearly summarizes your feedback.
-- Provide a detailed description of the issue or suggestion.
-- Be patient while we review and respond to your feedback.
+### Commit messages
 
-### Bug Reports
+[Conventional Commits](https://www.conventionalcommits.org/):
+`feat(engine): …`, `fix(api): …`, `docs: …`, `build(deps): …`. Mark a
+breaking change with `!` and a `BREAKING CHANGE:` footer. The body says
+what changed and why.
 
-If you encounter a bug while using `NaluFX (NFX)`, please let us know so we can fix it. Here's how you can submit a bug report:
+### Coding standards
 
-- Click [here][02] to submit a new issue.
-- Use a descriptive title that clearly summarizes the bug.
-- Provide a detailed description of the issue, including steps to reproduce it.
-- Be patient while we review and respond to your bug report.
+- Format with `cargo fmt` (settings in [`rustfmt.toml`](rustfmt.toml)).
+- `cargo clippy --workspace --all-targets --all-features -- -D warnings`
+  must be clean. Do not add `#[allow(...)]` without a comment that
+  justifies that one case.
+- No `unsafe` code: every crate sets `unsafe_code = "forbid"`.
+- Complexity ceilings per function: cyclomatic 10, cognitive 15,
+  Halstead difficulty 30, 60 lines; at most 500 lines per file.
+  `scripts/complexity-gate.py` enforces them against the committed
+  baseline, which may only shrink.
+- Every public item has rustdoc. Errors are typed, never strings or
+  panics, in library code.
+- Numbers come from the engine; a language model only writes words
+  (see [ADR 0006](docs/adr/0006-reports-through-local-ai-tools.md) for
+  the AI-tool boundary).
 
-### Code Contributions
+### Tests (policy)
 
-If you're interested in contributing code to `NaluFX (NFX)`, we're excited to have your help! Here's what you need to know:
+- **New behaviour comes with tests.** A new function, option, route or
+  command needs a test that exercises it.
+- **A bug fix comes with a regression test** that fails without the fix
+  and passes with it. Say in the pull request that you saw it fail.
+- Tests must be deterministic: fixed seeds, checked-in fixtures, no live
+  network (live provider tests run only in the nightly `LLM live` job).
+- Coverage floors are enforced in CI: `nalufx-engine` and `nalufx-llms`
+  90% of lines, `nalufx-api` 85%, `nalufx-cli` 80%, the workspace 80%.
 
-#### Feature Requests
+### Documentation
 
-If you have an idea for a new feature or improvement, we'd love to hear it. Here's how you can contribute code for a new feature to `NaluFX (NFX)`:
+Update the README, rustdoc and `CHANGELOG.md` (under the open version,
+in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) sections) in
+the same pull request as the change.
 
-- Fork the repo.
-- Clone the [NaluFX (NFX)][01] repo by running:
-  `git clone {repository}`
-- Edit files in the `src/` folder. The `src/` folder contains the source code for `NaluFX (NFX)`.
-- Submit a pull request, and we'll review and merge your changes if they fit with our vision for `NaluFX (NFX)`.
+### Dependencies
 
-#### Submitting Code
+A new dependency needs an entry in
+[`docs/dependencies.md`](docs/dependencies.md) and the maintainer's
+approval, and must pass `cargo deny`, `cargo audit` and `cargo vet`.
 
-If you've identified a bug or have a specific code improvement in mind, we welcome your pull requests. Here's how to submit your code changes:
+## Running the gate locally
 
-- Fork the repo.
-- Clone the `NaluFX (NFX)` repo by running:
-  `git clone {repository}`
-- Edit files in the `src/` folder. The `src/` folder contains the source code for `NaluFX (NFX)`.
-- Submit a pull request, and we'll review and merge your changes if they fit with our vision for `NaluFX (NFX)`.
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --no-deps --all-features -- -D warnings
+cargo test --workspace --all-features
+RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features --workspace
+python3 scripts/complexity-gate.py   # needs rust-code-analysis-cli 0.0.25
+cargo deny check && cargo audit && cargo vet --locked
+```
 
-We hope that this guide has been helpful in explaining how you can contribute to `NaluFX (NFX)`. Thank you for your interest and involvement in our project!
+## Code review standards
 
-[01]: https://github.com/sebastienrousseau/nalufx
-[02]: https://github.com/sebastienrousseau/nalufx/issues/new
+The reviewer checks, in this order:
+
+1. **Correctness:** the change does what it says, and the tests prove it
+   (a regression test was seen to fail first).
+2. **Security:** inputs are validated and bounded, no secret reaches a
+   log or an error message, and no new trust boundary goes unrecorded.
+3. **Determinism:** the same input still gives the same output, bit for
+   bit, for every engine function.
+4. **Compatibility:** a breaking change is marked and listed under
+   Breaking in the CHANGELOG.
+5. **Standards:** the requirements above, and the documentation updated.
+
+## Conduct
+
+Everyone taking part follows the
+[Code of Conduct](.github/CODE-OF-CONDUCT.md). Governance and roles are
+described in [GOVERNANCE.md](GOVERNANCE.md).

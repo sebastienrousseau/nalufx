@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Every method on arbitrary returns and bounds: an error, or weights that
 //! are finite, sum to 1 and respect the bounds; never a panic.
 #![no_main]

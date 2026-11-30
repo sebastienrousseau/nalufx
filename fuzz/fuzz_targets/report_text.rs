@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Any text as the investor's words, and as a model's reply: the cleaned
 //! words carry nothing that could escape the prompt's tags or hide text,
 //! and parsing a reply returns a report or a schema error, never a panic.

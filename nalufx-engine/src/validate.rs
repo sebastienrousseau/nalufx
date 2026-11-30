@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Input validation and feature macros.
 //!
 //! Each `check_*` macro returns early from the calling function with an

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! # Stock Ranking System based on Factor Investing (Yahoo Finance API) Example
 //!
 //! This module demonstrates how to fetch financial data for a list of stocks using the Yahoo Finance API,

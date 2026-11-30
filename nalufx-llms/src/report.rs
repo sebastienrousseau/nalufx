@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Narrative reports about an allocation, as schema-checked JSON.
 //!
 //! The model writes words only. It is given the computed figures and a

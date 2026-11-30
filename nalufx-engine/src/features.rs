@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Feature matrices for clustering.
 
 use crate::horizon::MAX_ABS_DAILY_RETURN;

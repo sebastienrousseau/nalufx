@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Contract tests: each adapter against a local server playing its
 //! provider, from recorded replies. Every adapter is held to the same
 //! cases: the request it sends, a success, a 429 with `Retry-After`, a

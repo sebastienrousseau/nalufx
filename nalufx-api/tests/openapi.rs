@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The committed `openapi.json` is the contract: it must equal the spec
 //! the code generates. After a reviewed change to the API, regenerate it
 //! with `UPDATE_OPENAPI=1 cargo test -p nalufx-api --test openapi`.

@@ -4,7 +4,7 @@
 publish = false
 # Metadata about the package.
 name = "nalufx-core" # The name of the package.
-description = "A Rust library for easy multi-LLM interactions and model selection." # A short description of the package.
+description = "The NaluFX library: cash-flow forecasting and allocation with data models, CSV and live price input, and narrative reports." # A short description of the package.
 include = ["src/**/*", "README.md"] # Files to include when publishing the package.
 
 # The following metadatas are inherited from the workspace.

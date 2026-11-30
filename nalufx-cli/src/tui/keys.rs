@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The keys `nalufx tui` adds to the components' own, and the help bar
 //! for the screens that are not lists.
 

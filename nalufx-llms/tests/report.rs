@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! The M3 exit gate: a report generated through each adapter kind passes
 //! schema validation, and one that does not match is an error, never text.
 

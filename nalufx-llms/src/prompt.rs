@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Prompts as versioned templates.
 //!
 //! Each prompt is a Markdown file in `nalufx-llms/prompts/`, compiled into

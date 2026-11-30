@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! # Performance Measurement Example
 //!
 //! This example demonstrates how to measure the performance of a stock or portfolio using a Gain/Loss Analysis.

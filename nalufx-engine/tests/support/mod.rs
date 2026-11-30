@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Shared synthetic data for the performance tests and benchmarks.
 
 use nalufx_engine::allocate::{AllocationInput, Constraints};

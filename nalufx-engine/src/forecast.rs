@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 //! Time series forecasts with prediction intervals.
 //!
 //! [`forecast_time_series`] fits a non-seasonal AutoETS model;
