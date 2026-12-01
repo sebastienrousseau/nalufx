@@ -37,14 +37,14 @@ NaluFX is not on crates.io yet. Depend on it from Git:
 
 ```toml
 [dependencies]
-nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.17", package = "nalufx-core" }
+nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.18", package = "nalufx-core" }
 ```
 
 Or install the command line and the HTTP server:
 
 ```shell
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.17 nalufx-cli   # the `nalufx` command
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.17 nalufx-api   # the HTTP server
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.18 nalufx-cli   # the `nalufx` command
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.18 nalufx-api   # the HTTP server
 ```
 
 ### Requirements
@@ -194,92 +194,14 @@ curl -s localhost:8080/v1/allocate -H "authorization: Bearer $MY_KEY" -H 'conten
 
 ## Examples
 
-The `nalufx-core/examples/services` directory has small programs that call the library directly, each prompting for its inputs. Run one with:
+Three small programs in `nalufx-engine/examples` show the library calls
+behind the `nalufx` command. They run offline, on the synthetic data in
+`nalufx-cli/data`, and CI runs every one:
 
 ```shell
-cargo run -p nalufx-core --example <example_name>
-```
-
-For day-to-day use, the `nalufx` command above is the interface; these show the library calls behind it.
-
-### Bellwether Stock Analysis
-
-Analyze the performance of a bellwether stock during a significant historical period (e.g., the 1987 market crash).
-
-```shell
-cargo run --example bellwether_stock_analysis
-```
-
-### Diversified ETF Portfolio Optimization
-
-Optimize a portfolio of diversified ETFs based on historical performance and risk factors.
-
-```shell
-cargo run --example diversified_etf_portfolio_optimization
-```
-
-### ESG Portfolio Optimization
-
-Optimize a portfolio with a strong emphasis on environmental, social, and governance (ESG) factors.
-
-```shell
-cargo run --example esg_portfolio_optimization
-```
-
-### Factor Investing Stock Ranking
-
-Rank stocks based on various investing factors such as value, momentum, and quality.
-
-```shell
-cargo run --example factor_investing_stock_ranking
-```
-
-### Fetch Data Example
-
-Demonstrate how to fetch financial data from an API or a data source.
-
-```shell
-cargo run --example fetch_stock_data
-```
-
-### Generate Market Analysis Report
-
-Generate a comprehensive market analysis report based on various financial metrics and indicators.
-
-```shell
-cargo run --example generate_portfolio_report
-```
-
-### Mean Variance Optimization
-
-Implement mean-variance optimization to find the optimal risk-return tradeoff for a portfolio.
-
-```shell
-cargo run --example mean_variance_optimization
-```
-
-### Risk Parity Portfolio Optimization
-
-Optimize a portfolio using the risk parity approach to ensure balanced risk distribution.
-
-```shell
-cargo run --example risk_parity_portfolio_optimization
-```
-
-### Technical Analysis Indicators
-
-Implement and analyze various technical analysis indicators such as moving averages, RSI, MACD, etc.
-
-```shell
-cargo run --example technical_analysis_indicators
-```
-
-### Automate Cash Allocation
-
-Automatically allocate cash to ETFs and mutual funds based on historical performance and market conditions.
-
-```shell
-cargo run --example automate_cash_allocation
+cargo run -p nalufx-engine --example allocate   # every method, no asset over 40%
+cargo run -p nalufx-engine --example forecast   # a week of cash flows, with and without the 5-day cycle
+cargo run -p nalufx-engine --example backtest   # a walk-forward backtest of every method
 ```
 
 ## Semantic Versioning Policy

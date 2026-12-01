@@ -403,6 +403,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "clap_complete"
+version = "4.6.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6a35200383f20018d41c14d1ab19c1727c697f544492143f7d93aa39f0187848"
+dependencies = [
+ "clap",
+]
+
+[[package]]
 name = "clap_derive"
 version = "4.6.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -419,6 +428,16 @@ name = "clap_lex"
 version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
+
+[[package]]
+name = "clap_mangen"
+version = "0.3.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a3b6a8907b1723f211693e27b9af5899b86a9512ef5b08bd4a15b6bceb30da6d"
+dependencies = [
+ "clap",
+ "roff",
+]
 
 [[package]]
 name = "clarabel"
@@ -1793,7 +1812,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-api"
-version = "0.0.17"
+version = "0.0.18"
 dependencies = [
  "async-trait",
  "axum",
@@ -1826,7 +1845,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-cli"
-version = "0.0.17"
+version = "0.0.18"
 dependencies = [
  "clap",
  "comfy-table",
@@ -1846,12 +1865,9 @@ dependencies = [
 
 [[package]]
 name = "nalufx-core"
-version = "0.0.17"
+version = "0.0.18"
 dependencies = [
- "async-trait",
  "csv",
- "dotenvy",
- "nalgebra",
  "nalufx-engine",
  "nalufx-llms",
  "ndarray",
@@ -1870,7 +1886,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-engine"
-version = "0.0.17"
+version = "0.0.18"
 dependencies = [
  "augurs-core",
  "augurs-ets",
@@ -1888,7 +1904,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-llms"
-version = "0.0.17"
+version = "0.0.18"
 dependencies = [
  "async-trait",
  "dotenvy",
@@ -2555,6 +2571,12 @@ dependencies = [
  "rlg",
  "serde_json",
 ]
+
+[[package]]
+name = "roff"
+version = "1.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "323c417e1d9665a65b263ec744ba09030cfb277e9daa0b018a4ab62e57bc8189"
 
 [[package]]
 name = "roots"
@@ -3890,6 +3912,17 @@ name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
+
+[[package]]
+name = "xtask"
+version = "0.0.18"
+dependencies = [
+ "clap",
+ "clap_complete",
+ "clap_mangen",
+ "nalufx-cli",
+ "tempfile",
+]
 
 [[package]]
 name = "yahoo_finance_api"

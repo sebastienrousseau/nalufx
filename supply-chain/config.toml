@@ -134,12 +134,20 @@ criteria = "safe-to-deploy"
 version = "4.6.10"
 criteria = "safe-to-deploy"
 
+[[exemptions.clap_complete]]
+version = "4.6.12"
+criteria = "safe-to-deploy"
+
 [[exemptions.clap_derive]]
 version = "4.6.9"
 criteria = "safe-to-deploy"
 
 [[exemptions.clap_lex]]
 version = "1.1.2"
+criteria = "safe-to-deploy"
+
+[[exemptions.clap_mangen]]
+version = "0.3.4"
 criteria = "safe-to-deploy"
 
 [[exemptions.clarabel]]
@@ -782,6 +790,10 @@ notes = "Added 2026-11-27 for nalufx v0.0.13: RustLogs, the maintainer's own cra
 version = "0.0.20"
 criteria = "safe-to-deploy"
 notes = "Added 2026-11-27 for nalufx v0.0.13: RustLogs, the maintainer's own crate. A deliberate exemption, not an audit."
+
+[[exemptions.roff]]
+version = "1.1.1"
+criteria = "safe-to-deploy"
 
 [[exemptions.roots]]
 version = "0.0.8"
