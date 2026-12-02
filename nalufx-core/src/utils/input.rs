@@ -3,7 +3,7 @@
 
 use crate::errors::NaluFxError;
 use std::io::BufRead;
-use std::io::{stdin, stdout, Write};
+use std::io::{Write, stdin, stdout};
 
 /// Reads a line of user input from the standard input.
 ///

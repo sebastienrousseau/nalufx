@@ -16,17 +16,17 @@ mod schema;
 
 use crate::error::CliError;
 use nalufx_engine::allocate::Allocation;
-use nalufx_engine::backtest::{run, BacktestConfig, BacktestReport};
-use nalufx_engine::forecast::{forecast_seasonal, forecast_time_series, IntervalForecast};
+use nalufx_engine::backtest::{BacktestConfig, BacktestReport, run};
+use nalufx_engine::forecast::{IntervalForecast, forecast_seasonal, forecast_time_series};
 use nalufx_engine::stress::StressReport;
 use params::{
-    capped, method_names, AllocateParams, BacktestParams, ExplainParams, ForecastParams,
-    StressParams, MAX_PERIODS, MAX_SCENARIOS,
+    AllocateParams, BacktestParams, ExplainParams, ForecastParams, MAX_PERIODS, MAX_SCENARIOS,
+    StressParams, capped, method_names,
 };
 use rmcp::handler::server::{router::tool::ToolRouter, wrapper::Parameters};
 use rmcp::model::{Implementation, ServerCapabilities, ServerConfig};
 use rmcp::schemars::{self, JsonSchema};
-use rmcp::{tool, tool_handler, tool_router, Json, ServerHandler, ServiceExt};
+use rmcp::{Json, ServerHandler, ServiceExt, tool, tool_handler, tool_router};
 use serde::Serialize;
 
 /// The disclaimer every NaluFX output carries.

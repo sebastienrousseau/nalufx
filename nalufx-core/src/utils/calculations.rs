@@ -8,7 +8,7 @@
 
 pub use nalufx_engine::clustering::perform_clustering;
 pub use nalufx_engine::features::extract_features;
-pub use nalufx_engine::forecast::{forecast_seasonal, forecast_time_series, FORECAST_LEVEL};
+pub use nalufx_engine::forecast::{FORECAST_LEVEL, forecast_seasonal, forecast_time_series};
 pub use nalufx_engine::horizon::{
-    allocate_over_horizon as calculate_optimal_allocation, inverse_volatility, DEFAULT_HORIZON_DAYS,
+    DEFAULT_HORIZON_DAYS, allocate_over_horizon as calculate_optimal_allocation, inverse_volatility,
 };

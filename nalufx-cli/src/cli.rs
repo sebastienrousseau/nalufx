@@ -399,31 +399,19 @@ pub enum Estimator {
 /// A number in `[0, 1]`.
 fn fraction(s: &str) -> Result<f64, String> {
     let v: f64 = s.parse().map_err(|_| format!("`{s}` is not a number"))?;
-    if (0.0..=1.0).contains(&v) {
-        Ok(v)
-    } else {
-        Err(format!("{v} is not between 0 and 1"))
-    }
+    if (0.0..=1.0).contains(&v) { Ok(v) } else { Err(format!("{v} is not between 0 and 1")) }
 }
 
 /// A finite number above 0.
 fn positive(s: &str) -> Result<f64, String> {
     let v: f64 = s.parse().map_err(|_| format!("`{s}` is not a number"))?;
-    if v.is_finite() && v > 0.0 {
-        Ok(v)
-    } else {
-        Err(format!("{v} must be above 0"))
-    }
+    if v.is_finite() && v > 0.0 { Ok(v) } else { Err(format!("{v} must be above 0")) }
 }
 
 /// A finite number of at least 0.
 fn non_negative(s: &str) -> Result<f64, String> {
     let v: f64 = s.parse().map_err(|_| format!("`{s}` is not a number"))?;
-    if v.is_finite() && v >= 0.0 {
-        Ok(v)
-    } else {
-        Err(format!("{v} must not be negative"))
-    }
+    if v.is_finite() && v >= 0.0 { Ok(v) } else { Err(format!("{v} must not be negative")) }
 }
 
 #[cfg(test)]

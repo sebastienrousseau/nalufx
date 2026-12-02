@@ -11,7 +11,7 @@ mod keys;
 mod model;
 mod view;
 
-pub use job::{run as run_job, Job, Outcome, Request, Source};
+pub use job::{Job, Outcome, Request, Source, run as run_job};
 pub use model::{App, Choice, Msg, Screen, Ticker};
 
 use crate::cli::TuiArgs;

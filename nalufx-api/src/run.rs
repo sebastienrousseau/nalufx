@@ -4,7 +4,7 @@
 //! Running the server from a configuration, as `nalufx-api` and
 //! `nalufx serve` both do.
 
-use crate::app::{app, AppState};
+use crate::app::{AppState, app};
 use crate::audit::FileSink;
 use crate::config::ApiConfig;
 use crate::server::serve_until_signal;

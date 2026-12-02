@@ -11,7 +11,8 @@ Each release is one pull request from `feat/v<version>` into `main`.
 | 0.0.18 | Repository standard | Makefile, manpages and shell completions; MSRV and benchmark-regression CI jobs; REUSE compliance; release archives named by version with two more Linux targets; packaging (Homebrew, Nix, container image) | 2026-12 |
 | 0.0.19 | Evidence | Model reports (out-of-sample forecast error, per-method risk and return) attached to every release; independent reference checks for each allocator | 2027-01 |
 | 0.0.20 | Scenarios and agents | Stress scenarios and liquidity buckets; an MCP server for agents | 2027-01 |
-| later | Publication | `nalufx-engine` on crates.io with trusted publishing and semver checks | after the above |
+| 0.0.21 | Publication | `nalufx-engine` on crates.io with trusted publishing and semver checks ([ADR 0005](adr/0005-publishing-to-crates-io.md)); the manual on GitHub Pages; Rust edition 2024; the paying buyer recorded ([ADR 0007](adr/0007-the-buyer-is-corporate-treasury.md)) | 2026-12 |
+| later | Extension points for a treasury tier | Each extension point a paid tier would use (sign-in and roles, audit sinks, report and stress templates) documented as stable and tested from an outside crate; no paid code in this repository ([ADR 0007](adr/0007-the-buyer-is-corporate-treasury.md)) | 2027-Q1 |
 
 ## Open needs
 

@@ -4,17 +4,17 @@
 //! The engine's guards, each reached through the public interface: what
 //! a malformed input, an extreme value or a faulty custom allocator gets.
 
-use nalufx_engine::allocate::{
-    by_name, AllocationInput, Allocator, Constraints, EqualWeight, GroupMinimum, Hrp, MinVariance,
-    RiskParity, Solution,
-};
-use nalufx_engine::backtest::{run as backtest, BacktestConfig};
-use nalufx_engine::covariance::{CovarianceEstimator, Moments};
-use nalufx_engine::evaluate::{evaluate_forecasts, EvaluationPlan};
-use nalufx_engine::linalg::cholesky;
-use nalufx_engine::stress::{run as stress, Bucket, Outflow, Scenario, StressPlan};
 use nalufx_engine::AllocationError;
-use ndarray::{array, Array1, Array2};
+use nalufx_engine::allocate::{
+    AllocationInput, Allocator, Constraints, EqualWeight, GroupMinimum, Hrp, MinVariance,
+    RiskParity, Solution, by_name,
+};
+use nalufx_engine::backtest::{BacktestConfig, run as backtest};
+use nalufx_engine::covariance::{CovarianceEstimator, Moments};
+use nalufx_engine::evaluate::{EvaluationPlan, evaluate_forecasts};
+use nalufx_engine::linalg::cholesky;
+use nalufx_engine::stress::{Bucket, Outflow, Scenario, StressPlan, run as stress};
+use ndarray::{Array1, Array2, array};
 
 fn moments(covariance: Array2<f64>) -> Moments {
     let n = covariance.nrows();

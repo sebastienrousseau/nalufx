@@ -112,11 +112,7 @@ fn intensity(centred: &Array2<f64>, cross: &Array2<f64>, mu: f64) -> f64 {
     let beta = sampling_variance(centred, cross).min(delta);
     // `beta` is at most `delta`, so a `delta` of 0 (the sample already is
     // the target) makes `beta` 0 too, and no division by it happens.
-    if beta <= 0.0 {
-        0.0
-    } else {
-        beta / delta
-    }
+    if beta <= 0.0 { 0.0 } else { beta / delta }
 }
 
 /// The estimated variance of the sample covariance's entries

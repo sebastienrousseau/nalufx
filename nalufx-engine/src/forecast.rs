@@ -7,9 +7,9 @@
 //! [`forecast_seasonal`] decomposes weekly, monthly or other cycles with
 //! MSTL first. Both are deterministic and always return an interval.
 
-use crate::{check_empty_inputs, check_invalid_data, AllocationError};
+use crate::{AllocationError, check_empty_inputs, check_invalid_data};
 use augurs_core::{Fit, Predict};
-use augurs_ets::{trend::AutoETSTrendModel, AutoETS};
+use augurs_ets::{AutoETS, trend::AutoETSTrendModel};
 use augurs_mstl::MSTLModel;
 use serde::{Deserialize, Serialize};
 

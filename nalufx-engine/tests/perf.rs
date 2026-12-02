@@ -10,7 +10,7 @@
 
 mod support;
 
-use nalufx_engine::allocate::{by_name, METHODS};
+use nalufx_engine::allocate::{METHODS, by_name};
 use std::time::{Duration, Instant};
 
 const BUDGET: Duration = Duration::from_millis(50);

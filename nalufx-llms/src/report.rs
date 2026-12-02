@@ -10,7 +10,7 @@
 //! fallback text.
 
 use crate::error::LlmError;
-use crate::prompt::{Prompt, PromptId, Rendered, ALLOCATION_REPORT};
+use crate::prompt::{ALLOCATION_REPORT, Prompt, PromptId, Rendered};
 use crate::provider::{ChatRequest, LlmProvider, TokenUsage};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -282,10 +282,9 @@ mod tests {
     fn a_report_with_blank_text_or_the_wrong_number_of_items_fails_its_check() {
         assert_eq!(report(vec!["Low volatility."], "Research only.").check(), Ok(()));
         assert!(report(vec!["Low volatility."], "  ").check().unwrap_err().contains("disclaimer"));
-        assert!(report(vec!["ok", " "], "Research only.")
-            .check()
-            .unwrap_err()
-            .contains("rationale"));
+        assert!(
+            report(vec!["ok", " "], "Research only.").check().unwrap_err().contains("rationale")
+        );
         let nine = vec!["a"; MAX_ITEMS + 1];
         assert!(report(nine, "Research only.").check().unwrap_err().contains("rationale"));
         assert!(report(vec![], "Research only.").check().is_err());

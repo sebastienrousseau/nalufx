@@ -6,9 +6,9 @@
 //! investor's words; `/metrics` is well-formed OpenMetrics text.
 
 use async_trait::async_trait;
-use axum::body::{to_bytes, Body};
-use axum::http::{header, Request, StatusCode};
-use nalufx_api::app::{app, AppState};
+use axum::body::{Body, to_bytes};
+use axum::http::{Request, StatusCode, header};
+use nalufx_api::app::{AppState, app};
 use nalufx_api::auth::hash_key;
 use nalufx_api::config::ApiConfig;
 use nalufx_llms::error::LlmError;
@@ -161,10 +161,12 @@ async fn metrics_need_a_key_and_are_well_formed() {
         .unwrap();
     let r = svc.oneshot(get).await.unwrap();
     assert_eq!(r.status(), StatusCode::OK);
-    assert!(r.headers()[header::CONTENT_TYPE]
-        .to_str()
-        .unwrap()
-        .starts_with("application/openmetrics-text"));
+    assert!(
+        r.headers()[header::CONTENT_TYPE]
+            .to_str()
+            .unwrap()
+            .starts_with("application/openmetrics-text")
+    );
     let text = String::from_utf8(to_bytes(r.into_body(), 1 << 20).await.unwrap().to_vec()).unwrap();
     if let Ok(path) = std::env::var("NALUFX_METRICS_DUMP") {
         // CI checks this file with Prometheus's own `promtool check metrics`.

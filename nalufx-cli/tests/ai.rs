@@ -104,7 +104,9 @@ fn claude_reply(result: &str) -> String {
 
 fn codex_reply(message: &str) -> String {
     let item = serde_json::json!({"type": "item.completed", "item": {"type": "agent_message", "text": message}});
-    format!("{{\"type\":\"thread.started\"}}\n{item}\n{{\"type\":\"turn.completed\",\"usage\":{{\"input_tokens\":5,\"output_tokens\":6}}}}\n")
+    format!(
+        "{{\"type\":\"thread.started\"}}\n{item}\n{{\"type\":\"turn.completed\",\"usage\":{{\"input_tokens\":5,\"output_tokens\":6}}}}\n"
+    )
 }
 
 #[test]

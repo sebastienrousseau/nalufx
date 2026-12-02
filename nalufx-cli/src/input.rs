@@ -219,11 +219,13 @@ mod tests {
     fn a_ragged_or_empty_file_is_an_input_error() {
         assert!(read_returns(file("A,B\n0.01\n").path()).is_err());
         assert!(read_returns(file("A,B\n").path()).is_err());
-        assert!(read_returns(Path::new("/no/such/file.csv"))
-            .unwrap_err()
-            .hint()
-            .unwrap()
-            .contains("sample"));
+        assert!(
+            read_returns(Path::new("/no/such/file.csv"))
+                .unwrap_err()
+                .hint()
+                .unwrap()
+                .contains("sample")
+        );
     }
 
     #[test]

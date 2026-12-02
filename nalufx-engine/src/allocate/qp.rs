@@ -4,9 +4,9 @@
 //! Minimum variance and mean-variance, as quadratic programmes solved
 //! with clarabel, a pure-Rust interior-point solver.
 
-use super::{project, Allocator, Constraints, GroupMinimum, Solution};
-use crate::covariance::Moments;
+use super::{Allocator, Constraints, GroupMinimum, Solution, project};
 use crate::AllocationError;
+use crate::covariance::Moments;
 use clarabel::algebra::CscMatrix;
 use clarabel::solver::{DefaultSettings, DefaultSolver, IPSolver, SolverStatus, SupportedConeT};
 use ndarray::Array2;
@@ -248,7 +248,7 @@ fn upper_triangle(p: &Array2<f64>) -> CscMatrix<f64> {
 #[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
-    use ndarray::{array, Array1};
+    use ndarray::{Array1, array};
 
     fn moments(mean: Array1<f64>, covariance: Array2<f64>) -> Moments {
         Moments { mean, covariance, shrinkage: None }

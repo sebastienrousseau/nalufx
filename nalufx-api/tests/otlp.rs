@@ -6,12 +6,12 @@
 //! OTLP, with their parent links and attributes, scrubbed and keyless.
 
 use axum::body::Body;
-use axum::http::{header, Request, StatusCode};
-use nalufx_api::app::{app, AppState};
+use axum::http::{Request, StatusCode, header};
+use nalufx_api::app::{AppState, app};
 use nalufx_api::auth::hash_key;
 use nalufx_api::config::ApiConfig;
-use nalufx_api::telemetry::{layer, span_exporter, LogFormat};
-use serde_json::{json, Value};
+use nalufx_api::telemetry::{LogFormat, layer, span_exporter};
+use serde_json::{Value, json};
 use std::time::Duration;
 use tower::ServiceExt;
 use tracing_subscriber::layer::SubscriberExt;

@@ -13,7 +13,7 @@
 use super::job::{self, Job, Outcome, Request, Source};
 use super::keys;
 use crate::cli::{Bounds, Method};
-use crate::commands::{kebab, METHODS};
+use crate::commands::{METHODS, kebab};
 use crate::error::CliError;
 use petitcarnets as tea;
 use std::sync::Arc;
@@ -397,36 +397,20 @@ fn forward<N>(
 }
 
 fn pick_tickers(m: &Msg) -> Option<list::Msg> {
-    if let Msg::Tickers(x) = m {
-        Some(*x)
-    } else {
-        None
-    }
+    if let Msg::Tickers(x) = m { Some(*x) } else { None }
 }
 
 fn pick_methods(m: &Msg) -> Option<list::Msg> {
-    if let Msg::Methods(x) = m {
-        Some(*x)
-    } else {
-        None
-    }
+    if let Msg::Methods(x) = m { Some(*x) } else { None }
 }
 
 fn pick_days(m: &Msg) -> Option<textinput::Msg> {
-    if let Msg::Days(x) = m {
-        Some(*x)
-    } else {
-        None
-    }
+    if let Msg::Days(x) = m { Some(*x) } else { None }
 }
 
 /// q quits; nothing else does anything.
 fn quit_on(key: &tea::Key) -> tea::Cmd<Msg> {
-    if *key == "q" {
-        tea::quit()
-    } else {
-        tea::Cmd::none()
-    }
+    if *key == "q" { tea::quit() } else { tea::Cmd::none() }
 }
 
 /// The days typed, as `nalufx forecast --days` takes them.

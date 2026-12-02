@@ -27,15 +27,15 @@ mod qp;
 mod risk_parity;
 
 pub use equal::EqualWeight;
-pub use groups::{GroupMinimum, GROUP_TOLERANCE};
+pub use groups::{GROUP_TOLERANCE, GroupMinimum};
 pub use hrp::Hrp;
 pub use project::project;
 pub use qp::{MeanVariance, MinVariance};
 pub use risk_parity::RiskParity;
 
+use crate::AllocationError;
 use crate::covariance::{CovarianceEstimator, Moments};
 use crate::linalg::condition_number;
-use crate::AllocationError;
 use ndarray::Array2;
 use serde::{Deserialize, Serialize};
 

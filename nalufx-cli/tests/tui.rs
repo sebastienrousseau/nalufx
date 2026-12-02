@@ -13,7 +13,7 @@ use petitcarnets as tea;
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::Duration;
-use tea::testing::{assert_golden, TestProgram, TestTerminal};
+use tea::testing::{TestProgram, TestTerminal, assert_golden};
 use tea::{Key, KeyCode};
 
 const WITHIN: Duration = Duration::from_secs(5);

@@ -35,18 +35,27 @@ A Rust library and HTTP service that forecasts fund cash flows and allocates cas
 
 ## Installation
 
-NaluFX is not on crates.io yet. Depend on it from Git:
+The engine, the deterministic maths alone with no I/O, is published on
+crates.io as [`nalufx-engine`](https://crates.io/crates/nalufx-engine)
+([ADR 0005](docs/adr/0005-publishing-to-crates-io.md)):
 
 ```toml
 [dependencies]
-nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.20", package = "nalufx-core" }
+nalufx-engine = "0.0.21"
 ```
 
-Or install the command line and the HTTP server:
+The rest of the library, with price fetching and reports, comes from Git:
+
+```toml
+[dependencies]
+nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.21", package = "nalufx-core" }
+```
+
+Install the command line and the HTTP server:
 
 ```shell
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.20 nalufx-cli   # the `nalufx` command
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.20 nalufx-api   # the HTTP server
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.21 nalufx-cli   # the `nalufx` command
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.21 nalufx-api   # the HTTP server
 ```
 
 ### Requirements
@@ -57,7 +66,7 @@ cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.20 na
 
 Build the API documentation locally with `cargo doc --open -p nalufx-core`. More is on the [website][00].
 
-- The manual, in `docs/src/` (build it with `mdbook build docs`): quick start, methods with their formulas, configuration, the HTTP API, operations, and what NaluFX does not do.
+- [The manual](https://sebastienrousseau.com/nalufx/), published from `docs/src/` with each release (or build it with `mdbook build docs`): quick start, methods with their formulas, configuration, the HTTP API, agents (MCP), operations, and what NaluFX does not do.
 - [Architecture](docs/ARCHITECTURE.md): the crates, one request end to end, trust boundaries.
 - [Roadmap](docs/ROADMAP.md) and [decision records](docs/adr/).
 - [Operations runbook](docs/runbook.md), [security policy](.github/SECURITY.md) (including how to verify a release) and the [assurance case](docs/assurance-case.md).

@@ -11,7 +11,7 @@
 
 use axum::body::to_bytes;
 use axum::extract::Request;
-use axum::http::{header, HeaderValue, StatusCode};
+use axum::http::{HeaderValue, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
@@ -163,11 +163,7 @@ async fn as_problem(response: Response, request_id: Option<&str>) -> Response {
 /// A plain body as a detail, or the reason phrase if it is empty.
 fn detail_from(bytes: &[u8], status: StatusCode) -> String {
     let text = String::from_utf8_lossy(bytes).trim().to_string();
-    if text.is_empty() {
-        status.canonical_reason().unwrap_or("Error").to_string()
-    } else {
-        text
-    }
+    if text.is_empty() { status.canonical_reason().unwrap_or("Error").to_string() } else { text }
 }
 
 #[cfg(test)]

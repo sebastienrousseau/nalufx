@@ -7,7 +7,7 @@
 use crate::cli::ServeArgs;
 use crate::error::CliError;
 use nalufx_api::config::ApiConfig;
-use nalufx_api::config_file::{ConfigFile, Source, SETTINGS};
+use nalufx_api::config_file::{ConfigFile, SETTINGS, Source};
 use nalufx_llms::http::Http;
 use nalufx_llms::provider::{ClientConfig, LlmConfig};
 use nalufx_llms::registry::from_env;

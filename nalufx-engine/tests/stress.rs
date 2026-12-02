@@ -4,12 +4,12 @@
 //! Stress scenarios and liquidity buckets: known answers for each
 //! stress, bucket minimums for every method, and a golden report.
 
+use nalufx_engine::AllocationError;
 use nalufx_engine::allocate::{
-    by_name, AllocationInput, Allocator, Constraints, GroupMinimum, METHODS,
+    AllocationInput, Allocator, Constraints, GroupMinimum, METHODS, by_name,
 };
 use nalufx_engine::covariance::CovarianceEstimator;
-use nalufx_engine::stress::{run, Bucket, Outflow, Scenario, StressPlan, StressReport};
-use nalufx_engine::AllocationError;
+use nalufx_engine::stress::{Bucket, Outflow, Scenario, StressPlan, StressReport, run};
 use ndarray::Array2;
 
 const FIXTURE: &str = include_str!("fixtures/assets_500.csv");

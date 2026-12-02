@@ -4,15 +4,15 @@
 //! Unusable input is an error, never a substitute value: each public
 //! entry point refuses what it cannot compute from, and says why.
 
-use nalufx_engine::allocate::{by_name, AllocationInput, Constraints};
-use nalufx_engine::backtest::{run, BacktestConfig};
+use nalufx_engine::AllocationError;
+use nalufx_engine::allocate::{AllocationInput, Constraints, by_name};
+use nalufx_engine::backtest::{BacktestConfig, run};
 use nalufx_engine::covariance::CovarianceEstimator;
 use nalufx_engine::forecast::forecast_seasonal;
 use nalufx_engine::horizon::inverse_volatility;
 use nalufx_engine::linalg::{cholesky, solve_spd, symmetric_eigenvalues};
 use nalufx_engine::screening::screen;
-use nalufx_engine::AllocationError;
-use ndarray::{array, Array2};
+use ndarray::{Array2, array};
 
 fn returns() -> Array2<f64> {
     array![[0.01, 0.02], [0.03, -0.01], [-0.02, 0.01], [0.00, 0.02], [0.01, -0.02]]

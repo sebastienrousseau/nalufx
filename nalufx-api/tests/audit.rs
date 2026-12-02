@@ -6,14 +6,14 @@
 //! line cannot be written.
 
 use async_trait::async_trait;
-use axum::body::{to_bytes, Body};
-use axum::http::{header, Request, StatusCode};
-use nalufx_api::app::{app, AppState};
+use axum::body::{Body, to_bytes};
+use axum::http::{Request, StatusCode, header};
+use nalufx_api::app::{AppState, app};
 use nalufx_api::audit::{AuditEntry, AuditSink, FileSink};
 use nalufx_api::auth::hash_key;
 use nalufx_api::config::ApiConfig;
 use nalufx_api::routes::AllocateRequest;
-use nalufx_engine::allocate::{by_name, AllocationInput};
+use nalufx_engine::allocate::{AllocationInput, by_name};
 use nalufx_llms::error::LlmError;
 use nalufx_llms::provider::{ChatRequest, ChatResponse, LlmProvider, TokenUsage};
 use ndarray::Array2;

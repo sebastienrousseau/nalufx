@@ -169,10 +169,12 @@ mod tests {
 
     #[test]
     fn infeasible_bounds_and_a_missing_key_say_what_to_do() {
-        assert!(CliError::from(AllocationError::Infeasible("x".into()))
-            .hint()
-            .unwrap()
-            .contains("--max-weight"));
+        assert!(
+            CliError::from(AllocationError::Infeasible("x".into()))
+                .hint()
+                .unwrap()
+                .contains("--max-weight")
+        );
         let key = CliError::from(LlmError::MissingApiKey {
             provider: "anthropic",
             variable: "ANTHROPIC_API_KEY",

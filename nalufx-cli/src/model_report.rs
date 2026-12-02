@@ -15,7 +15,7 @@ use nalufx_engine::allocate::Constraints;
 use nalufx_engine::backtest::BacktestReport;
 use nalufx_engine::covariance::CovarianceEstimator;
 use nalufx_engine::evaluate::{
-    evaluate_forecasts, EvaluationPlan, ForecastError, ForecastEvaluation,
+    EvaluationPlan, ForecastError, ForecastEvaluation, evaluate_forecasts,
 };
 use ndarray::Array2;
 use serde::Serialize;

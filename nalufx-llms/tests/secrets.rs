@@ -5,7 +5,7 @@
 
 use nalufx_llms::adapters::anthropic::Anthropic;
 use nalufx_llms::adapters::gemini::Gemini;
-use nalufx_llms::adapters::openai_compatible::{OpenAiCompatible, OPENAI};
+use nalufx_llms::adapters::openai_compatible::{OPENAI, OpenAiCompatible};
 use nalufx_llms::http::Http;
 use nalufx_llms::provider::{ClientConfig, LlmConfig};
 

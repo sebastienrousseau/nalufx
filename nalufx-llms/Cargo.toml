@@ -6,7 +6,7 @@ publish = false
 name = "nalufx-llms" # The name of the package.
 categories = ["web-programming"] # Categories for the package.
 description = "One provider trait, native Anthropic and Gemini adapters and an OpenAI-compatible one, with retries and schema-checked reports, for NaluFX." # A short description of the package.
-edition = "2021" # The edition of the Rust language to use.
+edition = "2024" # The edition of the Rust language to use.
 keywords=["llms","claude","gemini","agy","llama","mistral","ollama","openai"]
 include = ["src/**/*", "prompts/**/*", "README.md"] # Files to include when publishing the package.
 

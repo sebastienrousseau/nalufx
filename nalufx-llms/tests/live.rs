@@ -13,7 +13,7 @@
 use nalufx_llms::http::Http;
 use nalufx_llms::provider::{ClientConfig, LlmConfig};
 use nalufx_llms::registry::from_env;
-use nalufx_llms::report::{generate, ReportInput};
+use nalufx_llms::report::{ReportInput, generate};
 use serde_json::json;
 
 /// The variable's value, or `None` when it is unset or empty. GitHub

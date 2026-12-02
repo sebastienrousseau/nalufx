@@ -11,7 +11,7 @@ use crate::input;
 use crate::model_report;
 use comfy_table::{Cell, CellAlignment};
 use nalufx_engine::allocate::by_name;
-use nalufx_engine::backtest::{run, BacktestConfig, BacktestReport};
+use nalufx_engine::backtest::{BacktestConfig, BacktestReport, run};
 
 /// `nalufx backtest`.
 pub(crate) async fn backtest(args: &BacktestArgs) -> Result<String, CliError> {

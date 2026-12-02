@@ -4,8 +4,8 @@
 //! Out-of-sample forecast error (`nalufx_engine::evaluate`), through its
 //! public interface.
 
-use nalufx_engine::evaluate::{evaluate_forecasts, EvaluationPlan};
 use nalufx_engine::AllocationError;
+use nalufx_engine::evaluate::{EvaluationPlan, evaluate_forecasts};
 
 /// A 5-day cycle on a gentle trend, with deterministic noise.
 fn weekly(len: usize) -> Vec<f64> {
@@ -48,8 +48,8 @@ fn the_seasonal_naive_forecast_repeats_the_last_cycle() {
     let plan = EvaluationPlan { horizon: 3, first_origin: 24, step: 3, seasonal: vec![3] };
     let e = evaluate_forecasts(&series, &plan).unwrap();
     assert_eq!(e.origins, 2); // 24 and 27
-                              // In sample the 3-lag naive error is 0.3 (the trend over a cycle).
-                              // Origin 24: 10.3 each day; origin 27: 0.3 each day.
+    // In sample the 3-lag naive error is 0.3 (the trend over a cycle).
+    // Origin 24: 10.3 each day; origin 27: 0.3 each day.
     assert!((e.naive.mae - 5.3).abs() < 1e-9, "{:?}", e.naive);
 }
 

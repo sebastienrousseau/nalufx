@@ -154,10 +154,10 @@ impl Telemetry {
     /// Sends the spans still queued (waiting up to five seconds) and
     /// writes the log lines still buffered.
     pub fn shutdown(self) {
-        if let Some(spans) = &self.spans {
-            if !spans.flush(Duration::from_secs(5)) {
-                tracing::warn!("some spans were not exported before shutdown");
-            }
+        if let Some(spans) = &self.spans
+            && !spans.flush(Duration::from_secs(5))
+        {
+            tracing::warn!("some spans were not exported before shutdown");
         }
         rlg::engine::ENGINE.shutdown();
     }

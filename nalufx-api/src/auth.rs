@@ -12,10 +12,10 @@
 //! tokens.
 
 use crate::app::AppState;
-use crate::key_hash::{find, Presented};
+use crate::key_hash::{Presented, find};
 use crate::problem::Problem;
 use axum::extract::{Request, State};
-use axum::http::{header, HeaderValue, StatusCode};
+use axum::http::{HeaderValue, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use governor::clock::{Clock, DefaultClock};

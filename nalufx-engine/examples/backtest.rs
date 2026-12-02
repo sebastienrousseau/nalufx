@@ -7,8 +7,8 @@
 //! Offline, on the synthetic returns in `nalufx-cli/data`:
 //! `cargo run -p nalufx-engine --example backtest`.
 
-use nalufx_engine::allocate::{by_name, Constraints, METHODS};
-use nalufx_engine::backtest::{run, BacktestConfig};
+use nalufx_engine::allocate::{Constraints, METHODS, by_name};
+use nalufx_engine::backtest::{BacktestConfig, run};
 use nalufx_engine::covariance::CovarianceEstimator;
 use ndarray::Array2;
 

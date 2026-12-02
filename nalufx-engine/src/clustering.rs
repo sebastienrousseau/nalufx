@@ -98,7 +98,7 @@ fn update_centroids(features: &Array2<f64>, labels: &[usize], centroids: &mut [A
     for (k, centroid) in centroids.iter_mut().enumerate() {
         let mut sum = Array1::<f64>::zeros(features.ncols());
         let mut count = 0usize;
-        for (row, _) in features.rows().into_iter().zip(labels).filter(|(_, &l)| l == k) {
+        for (row, _) in features.rows().into_iter().zip(labels).filter(|&(_, &l)| l == k) {
             sum += &row;
             count += 1;
         }
