@@ -33,6 +33,7 @@ pub mod allocate;
 pub mod backtest;
 pub mod clustering;
 pub mod covariance;
+pub mod evaluate;
 pub mod features;
 pub mod forecast;
 pub mod horizon;

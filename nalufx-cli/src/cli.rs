@@ -205,7 +205,7 @@ pub struct ForecastArgs {
 /// `nalufx backtest`.
 #[derive(Debug, Args)]
 #[command(
-    after_help = "Example:\n  nalufx backtest --file nalufx-cli/data/sample-returns.csv --method all --max-weight 0.4"
+    after_help = "Example:\n  nalufx backtest --file nalufx-cli/data/sample-returns.csv --method all --max-weight 0.4\n\nWith a model report, including the forecast's out-of-sample error:\n  nalufx backtest --file nalufx-cli/data/sample-returns.csv --max-weight 0.4 \\\n    --report out/ --cash nalufx-cli/data/sample-cash.csv --seasonal 5"
 )]
 pub struct BacktestArgs {
     /// Where the returns come from.
@@ -226,9 +226,35 @@ pub struct BacktestArgs {
     /// The bounds and estimator.
     #[command(flatten)]
     pub bounds: Bounds,
+    /// The model report, if one is asked for.
+    #[command(flatten)]
+    pub report: ModelReportArgs,
     /// Print JSON instead of a table.
     #[arg(long)]
     pub json: bool,
+}
+
+/// `nalufx backtest --report`: the evidence, written to files.
+#[derive(Debug, Args)]
+pub struct ModelReportArgs {
+    /// Also write a model report, model-report.md and model-report.json, into this directory.
+    #[arg(long = "report", value_name = "DIR")]
+    pub dir: Option<PathBuf>,
+    /// The report's title; say there what the data is, such as "on synthetic data".
+    #[arg(long = "report-title", value_name = "TEXT", requires = "dir")]
+    pub title: Option<String>,
+    /// A cash-flow CSV whose forecast the report checks out of sample.
+    #[arg(long, value_name = "PATH", requires = "dir")]
+    pub cash: Option<PathBuf>,
+    /// The cash-flow column; the last column by default.
+    #[arg(long, requires = "cash")]
+    pub cash_column: Option<String>,
+    /// A cycle length in the cash flows, such as 5 for a business week; repeat for several.
+    #[arg(long, value_name = "PERIOD", requires = "cash", value_parser = clap::value_parser!(u16).range(2..))]
+    pub seasonal: Vec<u16>,
+    /// Days forecast from each origin when checking the forecast.
+    #[arg(long, default_value_t = 5, value_parser = clap::value_parser!(u16).range(1..=366))]
+    pub horizon: u16,
 }
 
 /// `nalufx report`.

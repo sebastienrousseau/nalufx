@@ -233,6 +233,26 @@ jobs:
           path: dist
           merge-multiple: true
 
+      # The model report: every method's walk-forward results against
+      # equal weight and the forecast's out-of-sample error, computed by
+      # the released Linux binary itself on the synthetic sample data.
+      # README claims link to it; its title says the data is synthetic.
+      - name: Build the model report
+        env:
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          tar xzf "dist/nalufx-${VERSION}-x86_64-unknown-linux-gnu.tar.gz" -C "$work" ./nalufx
+          "$work/nalufx" backtest --file nalufx-cli/data/sample-returns.csv --max-weight 0.4 \
+            --report "$work/report" \
+            --report-title "NaluFX model report on synthetic sample data" \
+            --cash nalufx-cli/data/sample-cash.csv --cash-column net_cash_flow --seasonal 5
+          cp "$work/report/model-report.md" dist/nalufx-model-report.md
+          cp "$work/report/model-report.json" dist/nalufx-model-report.json
+          grep -qF "Computed by nalufx ${VERSION}." dist/nalufx-model-report.md
+          cat dist/nalufx-model-report.md
+
       # A CycloneDX SBOM for each binary: every crate it is built from,
       # with its version, package URL and licence.
       - name: Install cargo-cyclonedx
@@ -250,7 +270,7 @@ jobs:
       - name: Generate checksums
         run: |
           cd dist
-          sha256sum ./*.tar.gz ./*.cdx.json > SHA256SUMS
+          sha256sum ./*.tar.gz ./*.cdx.json ./nalufx-model-report.* > SHA256SUMS
           cat SHA256SUMS
 
       # SLSA build provenance for every archive and SBOM: a signed
@@ -263,6 +283,7 @@ jobs:
           subject-path: |
             dist/*.tar.gz
             dist/*.cdx.json
+            dist/nalufx-model-report.*
 
       # The signed attestation is also attached to the release, so it can
       # be checked offline and OpenSSF Scorecard finds it: the Sigstore
@@ -283,7 +304,7 @@ jobs:
           VERSION: ${{ needs.guard.outputs.version }}
         run: |
           set -euo pipefail
-          for f in dist/*.tar.gz dist/*.cdx.json; do
+          for f in dist/*.tar.gz dist/*.cdx.json dist/nalufx-model-report.*; do
             gh attestation verify "$f" --repo "$GITHUB_REPOSITORY"
             gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" \
               --bundle "dist/nalufx-v${VERSION}.intoto.jsonl"
@@ -304,4 +325,5 @@ jobs:
             --title "nalufx ${VERSION}" \
             --generate-notes \
             --draft \
-            dist/*.tar.gz dist/*.cdx.json dist/*.intoto.jsonl dist/SHA256SUMS
+            dist/*.tar.gz dist/*.cdx.json dist/nalufx-model-report.* \
+            dist/*.intoto.jsonl dist/SHA256SUMS

@@ -20,15 +20,15 @@ A Rust library and HTTP service that forecasts fund cash flows and allocates cas
 - **Allocation across assets** (`nalufx-engine`), each method long-only with a budget of 1, a per-asset cap and an optional floor, and each result recording its method, parameters and solver diagnostics:
   - `equal_weight`: the baseline every other method must beat.
   - `min_variance`: the least-variance portfolio, a quadratic programme solved with [clarabel][11].
-  - `mean_variance`: Markowitz, `mu' w - (lambda / 2) w' S w`, with the risk aversion as a parameter. It leans on estimated mean returns, which are noisy, so out of sample it often trails equal weight (DeMiguel, Garlappi and Uppal, 2009); on NaluFX's backtest fixture its Sharpe ratio is 1.49 against equal weight's 1.52, and the report shows that rather than tuning it away.
+  - `mean_variance`: Markowitz, `mu' w - (lambda / 2) w' S w`, with the risk aversion as a parameter. It leans on estimated mean returns, which are noisy, so out of sample it often trails equal weight (DeMiguel, Garlappi and Uppal, 2009); on the sample data its Sharpe ratio is 1.49 against equal weight's 1.52 ([model report][12]), and the report shows that rather than tuning it away.
   - `risk_parity`: equal risk contribution, by Newton's method on the convex log-barrier formulation.
   - `hrp`: hierarchical risk parity, with no matrix inversion, for near-singular covariances.
 - **Covariance:** sample, or Ledoit-Wolf shrinkage towards a scaled identity (the default).
-- **Backtests:** walk-forward, rebalancing on a schedule, net of a cost in basis points, reporting annualised return, volatility, Sharpe, maximum drawdown and turnover.
-- **Cash flow forecasting:** AutoETS (via [augurs][10]) for a plain series, or MSTL for weekly, monthly or other cycles; every forecast carries its 95% prediction interval.
+- **Backtests:** walk-forward, rebalancing on a schedule, net of a cost in basis points, reporting annualised return, volatility, Sharpe, maximum drawdown and turnover. `nalufx backtest --report DIR` writes them as a model report, each method against equal weight, with the forecast's out-of-sample error; every release attaches the [report on the synthetic sample data][12].
+- **Cash flow forecasting:** AutoETS (via [augurs][10]) for a plain series, or MSTL for weekly, monthly or other cycles; every forecast carries its 95% prediction interval. The model report measures the forecast out of sample (MASE against a seasonal naive forecast) and how often the interval held ([latest][12]).
 - **Screening:** keep the assets whose score (an ESG rating you supply, for example) meets a threshold. NaluFX has no rating data of its own.
 - **HTTP API** (`nalufx-api`, on axum and tower): `POST /v1/forecast`, `POST /v1/allocate` and `POST /v1/report` behind bearer API keys (stored as SHA-256 hashes, compared in constant time) and per-key rate limits, with open `GET /`, `GET /openapi.json`, `GET /healthz` and `GET /readyz`. A 30 s timeout, a concurrency limit, a 1 MiB body limit, compression, CORS denied by default, graceful shutdown on SIGTERM, and RFC 9457 problem details with a stable type URI and the request id on every error. The contract is OpenAPI 3.1, generated from the code and committed as [`nalufx-api/openapi.json`](nalufx-api/openapi.json).
-- **Deterministic throughout:** the same input gives the same output, bit for bit, and anything that cannot be computed is an explicit error. A 20-asset, 250-day allocation takes well under a millisecond.
+- **Deterministic throughout:** the same input gives the same output, bit for bit, and anything that cannot be computed is an explicit error. A 20-asset, 250-day allocation takes well under a millisecond ([performance test](nalufx-engine/tests/perf.rs)). Every allocator is checked against an independent implementation ([reference test](nalufx-engine/tests/reference.rs)).
 - **Narrative reports** (`nalufx-llms`): written by the AI tool you already use, Claude Code, Codex or Antigravity, signed in as you, with its own default model and no API key; or by an API provider: one `LlmProvider` trait with native Anthropic (Messages API) and Gemini (`generateContent`) adapters and one OpenAI-compatible adapter for OpenAI, Mistral, Ollama, Agy's API and Llama servers, whose model is yours to name. Requests share one client with 5 s connect and 60 s request timeouts, and a timeout, `429` or `5xx` is retried up to 3 times with exponential backoff and jitter, honouring `Retry-After`. The model is given the computed figures and a JSON Schema, writes words only, and a reply that does not match the schema is an error, never text. Prompts are versioned templates in `nalufx-llms/prompts/`, and every report records the prompt, provider and model that wrote it.
 
 ## Installation
@@ -37,14 +37,14 @@ NaluFX is not on crates.io yet. Depend on it from Git:
 
 ```toml
 [dependencies]
-nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.18", package = "nalufx-core" }
+nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.19", package = "nalufx-core" }
 ```
 
 Or install the command line and the HTTP server:
 
 ```shell
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.18 nalufx-cli   # the `nalufx` command
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.18 nalufx-api   # the HTTP server
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.19 nalufx-cli   # the `nalufx` command
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.19 nalufx-api   # the HTTP server
 ```
 
 ### Requirements
@@ -230,6 +230,7 @@ A special thank you goes to the [Rust Reddit](https://www.reddit.com/r/rust/) co
 [06]: http://semver.org/
 [10]: https://github.com/grafana/augurs
 [11]: https://clarabel.org
+[12]: https://github.com/sebastienrousseau/nalufx/releases/latest/download/nalufx-model-report.md
 
 [bestpractices]: https://www.bestpractices.dev/projects/17319
 [bestpractices-badge]: https://www.bestpractices.dev/projects/17319/badge 'OpenSSF Best Practices'

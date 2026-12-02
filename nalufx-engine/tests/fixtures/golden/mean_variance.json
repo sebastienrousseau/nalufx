@@ -11,9 +11,9 @@
   },
   "periods": 380,
   "rebalances": 19,
-  "annualised_return": 0.15944923988144044,
-  "annualised_volatility": 0.10270771838787197,
-  "sharpe": 1.4921217570589718,
-  "max_drawdown": 0.09312790943472049,
-  "annual_turnover": 6.019873288004241
+  "annualised_return": 0.15942442669266033,
+  "annualised_volatility": 0.10270738001516332,
+  "sharpe": 1.491917838777214,
+  "max_drawdown": 0.0931278862117878,
+  "annual_turnover": 6.020339685641342
 }

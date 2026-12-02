@@ -7,8 +7,8 @@
 
 use crate::ai;
 use crate::cli::{
-    AiArgs, AiCommand, AllocateArgs, BacktestArgs, Bounds, Cli, Command, ConfigArgs, ConfigCommand,
-    Estimator, ForecastArgs, Method, ReportArgs, ServeArgs, TuiArgs,
+    AiArgs, AiCommand, AllocateArgs, Bounds, Cli, Command, ConfigArgs, ConfigCommand, Estimator,
+    ForecastArgs, Method, ReportArgs, ServeArgs, TuiArgs,
 };
 use crate::error::CliError;
 use crate::input;
@@ -16,7 +16,6 @@ use crate::settings;
 use comfy_table::{presets::UTF8_FULL_CONDENSED, Cell, CellAlignment, Table};
 use nalufx_api::config_file::ConfigFile;
 use nalufx_engine::allocate::{by_name, Allocation, AllocationInput, Constraints};
-use nalufx_engine::backtest::{run, BacktestConfig, BacktestReport};
 use nalufx_engine::covariance::CovarianceEstimator;
 use nalufx_engine::forecast::{forecast_seasonal, forecast_time_series, IntervalForecast};
 use nalufx_llms::adapters::cli::AiTool;
@@ -48,7 +47,7 @@ async fn dispatch(command: Command, config: Option<&Path>) -> Result<String, Cli
     match command {
         Command::Allocate(args) => allocate(&args).await,
         Command::Forecast(args) => forecast(&args),
-        Command::Backtest(args) => backtest(&args).await,
+        Command::Backtest(args) => crate::backtest::backtest(&args).await,
         Command::Report(args) => report(&args, config).await,
         Command::Ai(args) => ai_command(args, config),
         Command::Methods | Command::Providers => Ok(listing(&command)),
@@ -136,31 +135,6 @@ fn history(args: &ForecastArgs) -> Result<Vec<f64>, CliError> {
             Err(CliError::input("no series given", "pass --file PATH or --history 1,2,3,..."))
         },
     }
-}
-
-/// `nalufx backtest`.
-async fn backtest(args: &BacktestArgs) -> Result<String, CliError> {
-    check_bounds(&args.bounds, args.source.assets.len())?;
-    let (assets, returns) = input::returns(&args.source).await?;
-    let config = BacktestConfig {
-        lookback: usize::from(args.lookback),
-        rebalance_every: usize::from(args.rebalance),
-        cost_bps: args.cost_bps,
-        periods_per_year: 252.0,
-    };
-    let mut reports = Vec::new();
-    for method in args.method.methods() {
-        let allocator = by_name(method.engine_name(), None)?;
-        reports.push(run(
-            allocator.as_ref(),
-            &assets,
-            &returns,
-            constraints(&args.bounds),
-            estimator(args.bounds.estimator),
-            config,
-        )?);
-    }
-    Ok(if args.json { json(&reports)? } else { backtest_table(&reports) })
 }
 
 /// `nalufx serve`; prints nothing, since the server logs instead.
@@ -338,7 +312,7 @@ pub(crate) fn key_variable(provider: &str) -> Option<&'static str> {
 /// Rejects bounds no weights can meet, before any price is fetched. With a
 /// file the asset count is only known after reading it, so the engine
 /// checks again then.
-fn check_bounds(bounds: &Bounds, tickers: usize) -> Result<(), CliError> {
+pub(crate) fn check_bounds(bounds: &Bounds, tickers: usize) -> Result<(), CliError> {
     let c = constraints(bounds);
     if bounds.min_weight > bounds.max_weight {
         return Err(CliError::input(
@@ -352,11 +326,11 @@ fn check_bounds(bounds: &Bounds, tickers: usize) -> Result<(), CliError> {
     Ok(())
 }
 
-fn constraints(b: &Bounds) -> Constraints {
+pub(crate) fn constraints(b: &Bounds) -> Constraints {
     Constraints { max_weight: b.max_weight, min_weight: b.min_weight }
 }
 
-const fn estimator(e: Estimator) -> CovarianceEstimator {
+pub(crate) const fn estimator(e: Estimator) -> CovarianceEstimator {
     match e {
         Estimator::LedoitWolf => CovarianceEstimator::LedoitWolf,
         Estimator::Sample => CovarianceEstimator::Sample,
@@ -364,7 +338,7 @@ const fn estimator(e: Estimator) -> CovarianceEstimator {
 }
 
 /// Pretty JSON.
-fn json(value: &impl serde::Serialize) -> Result<String, CliError> {
+pub(crate) fn json(value: &impl serde::Serialize) -> Result<String, CliError> {
     serde_json::to_string_pretty(value)
         .map_err(|e| CliError::input(format!("cannot write JSON: {e}"), "report this as a bug"))
 }
@@ -413,30 +387,6 @@ fn forecast_table(f: &IntervalForecast) -> String {
             t.add_row(vec![Cell::new(day + 1), n(f.point[day]), n(f.lower[day]), n(f.upper[day])]);
     }
     t.to_string()
-}
-
-/// Backtest reports side by side.
-fn backtest_table(reports: &[BacktestReport]) -> String {
-    let mut t =
-        table(&["Method", "Return/yr", "Volatility/yr", "Sharpe", "Max drawdown", "Turnover/yr"]);
-    for r in reports {
-        let pct =
-            |v: f64| Cell::new(format!("{:.2}%", v * 100.0)).set_alignment(CellAlignment::Right);
-        let num = |v: f64| Cell::new(format!("{v:.2}")).set_alignment(CellAlignment::Right);
-        let _ = t.add_row(vec![
-            Cell::new(kebab(&r.method)),
-            pct(r.annualised_return),
-            pct(r.annualised_volatility),
-            num(r.sharpe),
-            pct(r.max_drawdown),
-            num(r.annual_turnover),
-        ]);
-    }
-    let c = reports.first().map(|r| r.config);
-    let summary = c.map_or_else(String::new, |c| {
-        format!("\n{} days after a {}-day lookback, rebalancing every {} days, {} bps per trade; past results only.", reports[0].periods, c.lookback, c.rebalance_every, c.cost_bps)
-    });
-    format!("{t}{summary}")
 }
 
 /// A report as plain text.

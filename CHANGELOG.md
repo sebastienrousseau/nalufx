@@ -5,6 +5,62 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.19] - 2026-12-02
+
+### Added
+
+- **Model reports**, the evidence behind NaluFX's claims. `nalufx
+  backtest --report DIR` writes `model-report.md` and
+  `model-report.json`: every method's walk-forward return, volatility,
+  Sharpe ratio, maximum drawdown and turnover, against equal weight;
+  and, given `--cash` (with `--cash-column` and `--seasonal`), the
+  forecast's out-of-sample error by rolling origin: mean absolute
+  error, MASE and 95% interval coverage, next to a seasonal naive
+  benchmark. The engine's new `evaluate` module computes the forecast
+  check. Every release now attaches the report on the synthetic
+  sample data (`nalufx-model-report.md` and `.json`), computed by the
+  released Linux binary, checksummed and attested like the archives;
+  the README links its claims to it. On the sample cash flows, MSTL's
+  MASE is 0.710 against the seasonal naive forecast's 1.006, and its
+  95% interval held for 90% of the 60 out-of-sample days.
+- **Independent reference checks for every allocator**
+  (`nalufx-engine/tests/reference.rs`). `allocator_reference.py`
+  computes each method's weights with algorithms the engine does not
+  use (an exact KKT enumeration for minimum variance, mean-variance
+  and the projection onto the bounds; cyclical coordinate descent for
+  risk parity; scipy's clustering in López de Prado's published HRP
+  procedure), on two datasets, with and without binding bounds. The
+  test fails if any weight strays past a stated tolerance.
+
+### Fixed
+
+- **Minimum variance and mean-variance stopped short of their
+  optimum**, by up to 0.5 percentage points of weight. Daily
+  covariances are about 1e-4, which made the objective so small that
+  clarabel's absolute tolerances ended the solve early, leaving small
+  weights on assets that the optimum excludes (0.08% and 0.10% in
+  the TUI's sample allocation). The problem is now rescaled before
+  solving, which leaves the optimum unchanged; the weights now agree
+  with the exact optimum to within 2.4e-7. Reaching it takes two more
+  interior-point iterations, so clarabel's iterative refinement, which
+  did not change the answer beyond the reference tolerance, is turned
+  off: a 20-asset mean-variance allocation takes 131 µs, against 162 µs
+  with refinement and about 134 µs before the fix.
+- **HRP ordered its dendrogram differently from the published
+  procedure.** When a single asset joined a merged cluster, the
+  cluster with the lower-numbered asset went first rather than the
+  one formed earlier, which the code's own documentation promised and
+  López de Prado's procedure uses. Recursive bisection then split the
+  assets in different places. On the 5-asset reference data, two
+  weights moved by 4 percentage points.
+
+### Changed
+
+- Computed output changes for `min_variance`, `mean_variance` and
+  `hrp` as a result of the two fixes. On the backtest fixture,
+  minimum variance's Sharpe ratio moves from 2.632 to 2.643, HRP's
+  from 2.070 to 2.068, and mean-variance's stays at 1.49.
+
 ## [0.0.18] - 2026-12-01
 
 ### Added
