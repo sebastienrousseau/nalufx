@@ -4,6 +4,7 @@
 //! The router and its middleware.
 
 use crate::audit::AuditSink;
+use crate::auth::Authenticator;
 use crate::auth::{Limits, authenticate};
 use crate::config::{ApiConfig, MAX_BODY_BYTES};
 use crate::metrics::{self, Metrics};
@@ -39,6 +40,8 @@ pub struct AppState {
     pub metrics: Metrics,
     /// Where audit lines go, if anywhere.
     pub audit: Option<Arc<dyn AuditSink>>,
+    /// Who may call the API, if not the configured API keys.
+    pub authenticator: Option<Arc<dyn Authenticator>>,
 }
 
 impl std::fmt::Debug for AppState {
@@ -62,6 +65,7 @@ impl AppState {
             probe: reqwest::Client::new(),
             metrics: Metrics::new(),
             audit: None,
+            authenticator: None,
         }
     }
 
@@ -69,6 +73,14 @@ impl AppState {
     #[must_use]
     pub fn with_audit(mut self, sink: Arc<dyn AuditSink>) -> Self {
         self.audit = Some(sink);
+        self
+    }
+
+    /// The same state, deciding who may call it with `authenticator`
+    /// instead of the configured API keys.
+    #[must_use]
+    pub fn with_authenticator(mut self, authenticator: Arc<dyn Authenticator>) -> Self {
+        self.authenticator = Some(authenticator);
         self
     }
 }

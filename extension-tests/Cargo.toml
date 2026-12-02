@@ -1,0 +1,36 @@
+[package]
+# Never published: it exists to compile against the other crates' public
+# API only, as a crate outside this repository would (ADR 0008).
+publish = false
+name = "nalufx-extension-tests"
+description = "Tests that each NaluFX extension point can be implemented from outside the crates that define it."
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+nalufx-engine = { path = "../nalufx-engine", version = "0.0.22" }
+nalufx-llms = { path = "../nalufx-llms", version = "0.0.22" }
+nalufx-api = { path = "../nalufx-api", version = "0.0.22" }
+async-trait = "0.1.80"
+axum = "0.8"
+http-body-util = "0.1"
+ndarray = "0.17.2"
+serde_json = "1.0.120"
+tokio = { version = "1.44", features = ["macros", "rt-multi-thread"] }
+toml = { version = "1.2.3", default-features = false, features = ["std", "parse", "serde"] }
+tower = { version = "0.5", features = ["util"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "forbid"
+unreachable_pub = "forbid"
+rust_2018_idioms = { level = "deny", priority = -1 }
+unused = { level = "deny", priority = -1 }
+unused_results = "warn"

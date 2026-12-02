@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Extension points for code outside this repository**
+  ([ADR 0008](docs/adr/0008-extension-points.md)), the seams a treasury
+  tier would build on (ADR 0007):
+  - `nalufx_api::auth::Authenticator`: who may call the server, set with
+    `AppState::with_authenticator`. It sees the request's headers and
+    returns a `Principal` or a `Refusal` (the 401's detail); the
+    principal's id keys the rate limits and is recorded in traces and
+    audit lines. API keys stay the default.
+  - `nalufx_llms::report::generate_with`: a report from a prompt template
+    of one's own, held to the same schema and checks, recording the
+    template's name and version.
+  - A new, unpublished `extension-tests` crate implements all six
+    extension points (also `Allocator`, `StressPlan`, `LlmProvider` and
+    `AuditSink`) using only the public API: an inverse-volatility
+    allocator, a treasury evidence-pack template, a sign-on proxy with a
+    SIEM-style audit sink driving the real HTTP app, and a treasury
+    stress policy read from TOML.
+- `AGENTS.md` (instructions for AI coding agents), a pre-commit
+  configuration (rustfmt, codespell, markdownlint, the version check and
+  REUSE, all local hooks), and a devcontainer in which `make check` runs.
 - **The API reference of every library crate** (`nalufx-engine`,
   `nalufx-llms`, `nalufx`, `nalufx_api`, `nalufx_cli`) is published with
   the manual at each release, at
@@ -23,6 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The API's rate limits are keyed by the caller's id (an API key's id,
+  or an authenticator's principal) instead of the raw key's hash; each
+  key still has its own buckets.
 - `parse_ymd` is split into scanning and calendar conversion, so the
   complexity baseline is empty: no function is over a ceiling (#92).
 - The CI `Docs` step denies rustdoc warnings (#93); two doc errors that

@@ -1941,6 +1941,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "nalufx-extension-tests"
+version = "0.0.22"
+dependencies = [
+ "async-trait",
+ "axum",
+ "http-body-util",
+ "nalufx-api",
+ "nalufx-engine",
+ "nalufx-llms",
+ "ndarray",
+ "serde_json",
+ "tokio",
+ "toml",
+ "tower",
+]
+
+[[package]]
 name = "nalufx-llms"
 version = "0.0.22"
 dependencies = [

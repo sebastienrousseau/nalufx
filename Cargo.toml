@@ -1,7 +1,7 @@
 [workspace]
 # Workspace configuration.
 resolver = "2"
-members = ["nalufx-api", "nalufx-cli", "nalufx-core", "nalufx-engine", "nalufx-llms", "xtask"]
+members = ["extension-tests", "nalufx-api", "nalufx-cli", "nalufx-core", "nalufx-engine", "nalufx-llms", "xtask"]
 
 # default-members = ["nalufx-core", "nalufx-llms"]
 

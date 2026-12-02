@@ -1,7 +1,13 @@
 // SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-//! Bearer API keys and per-key rate limits.
+//! Who may call the API, and how often.
+//!
+//! By default a caller presents a bearer API key. An embedding crate can
+//! replace that check with its own [`Authenticator`] (single sign-on,
+//! for example), through [`crate::app::AppState::with_authenticator`];
+//! rate limits, tracing and the audit trail then use the [`Principal`]
+//! it returns.
 //!
 //! Keys are held only as hashes, each tagged with its algorithm
 //! ([`crate::key_hash`]). A presented key is hashed and compared with
@@ -15,13 +21,16 @@ use crate::app::AppState;
 use crate::key_hash::{Presented, find};
 use crate::problem::Problem;
 use axum::extract::{Request, State};
+use axum::http::HeaderMap;
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use governor::clock::{Clock, DefaultClock};
 use governor::{DefaultKeyedRateLimiter, Quota, RateLimiter};
 use sha2::{Digest, Sha256};
+use std::future::Future;
 use std::num::NonZeroU32;
+use std::pin::Pin;
 use std::sync::Arc;
 
 /// The path whose calls also count against the report limit.
@@ -33,10 +42,47 @@ pub fn hash_key(key: &str) -> [u8; 32] {
     Sha256::digest(key.as_bytes()).into()
 }
 
-/// The id of the key that made a request, for the handlers: see
-/// [`crate::telemetry::key_id`].
+/// The id of the caller that made a request, for the handlers: an API
+/// key's id (see [`crate::telemetry::key_id`]) or an [`Authenticator`]'s
+/// [`Principal::id`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KeyId(pub String);
+
+/// A caller an [`Authenticator`] accepted.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Principal {
+    /// A stable id for the caller, such as a user or service account. It
+    /// keys the rate limits and is recorded in traces and audit lines, so
+    /// it should not be a secret.
+    pub id: String,
+}
+
+impl Principal {
+    /// A caller with this id.
+    #[must_use]
+    pub fn new(id: impl Into<String>) -> Self {
+        Self { id: id.into() }
+    }
+}
+
+/// Why an [`Authenticator`] refused a request: the detail of the 401
+/// problem the caller receives, so it must not reveal a secret.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Refusal(pub String);
+
+/// What [`Authenticator::authenticate`] returns.
+pub type AuthFuture<'a> = Pin<Box<dyn Future<Output = Result<Principal, Refusal>> + Send + 'a>>;
+
+/// Decides who a request comes from. An extension point: the default is
+/// the bearer API keys in [`crate::config::ApiConfig::key_hashes`].
+///
+/// It sees only the request's headers, before the body is read, and runs
+/// for every protected route (`/v1/*` and `/metrics`).
+pub trait Authenticator: Send + Sync + std::fmt::Debug {
+    /// The caller, or why the request is refused (answered with 401).
+    fn authenticate<'a>(&'a self, headers: &'a HeaderMap) -> AuthFuture<'a>;
+}
 
 /// The per-key token buckets.
 #[derive(Debug)]
@@ -70,24 +116,25 @@ impl Limits {
     }
 }
 
-/// Middleware: rejects a request without a valid key (401) or over its
-/// key's rate (429 with `Retry-After`).
+/// Middleware: rejects a request whose caller is not accepted (401) or
+/// over its caller's rate (429 with `Retry-After`).
 pub async fn authenticate(
     State(state): State<Arc<AppState>>,
     mut request: Request,
     next: Next,
 ) -> Response {
-    let Some(key) = bearer(&request) else {
-        return unauthorized("send an API key as `Authorization: Bearer <key>`");
+    let principal = match &state.authenticator {
+        Some(custom) => custom.authenticate(request.headers()).await,
+        None => api_key(&state, request.headers()),
     };
-    let presented = Presented::new(key);
-    let Some(key_id) = find(&state.config.key_hashes, &presented) else {
-        return unauthorized("the API key is not valid");
+    let principal = match principal {
+        Ok(principal) => principal,
+        Err(Refusal(detail)) => return unauthorized(&detail),
     };
-    let hash = *presented.sha256();
-    let _ = tracing::Span::current().record("key_id", key_id.as_str());
-    let _ = request.extensions_mut().insert(KeyId(key_id));
-    if let Some(seconds) = state.limits.check(&hash, request.uri().path() == REPORT_PATH) {
+    let bucket = hash_key(&principal.id);
+    let _ = tracing::Span::current().record("key_id", principal.id.as_str());
+    let _ = request.extensions_mut().insert(KeyId(principal.id));
+    if let Some(seconds) = state.limits.check(&bucket, request.uri().path() == REPORT_PATH) {
         let detail = format!("this key is over its rate limit; retry in {seconds} s");
         return Problem::new(StatusCode::TOO_MANY_REQUESTS, detail)
             .retry_after(seconds)
@@ -96,9 +143,19 @@ pub async fn authenticate(
     next.run(request).await
 }
 
+/// The default check: a bearer API key matching a stored hash, named by
+/// the key's id.
+fn api_key(state: &AppState, headers: &HeaderMap) -> Result<Principal, Refusal> {
+    let key = bearer(headers)
+        .ok_or_else(|| Refusal("send an API key as `Authorization: Bearer <key>`".into()))?;
+    find(&state.config.key_hashes, &Presented::new(key))
+        .map(Principal::new)
+        .ok_or_else(|| Refusal("the API key is not valid".into()))
+}
+
 /// The bearer token, if the request has one.
-fn bearer(request: &Request) -> Option<&str> {
-    let value = request.headers().get(header::AUTHORIZATION)?.to_str().ok()?;
+fn bearer(headers: &HeaderMap) -> Option<&str> {
+    let value = headers.get(header::AUTHORIZATION)?.to_str().ok()?;
     let (scheme, token) = value.split_once(' ')?;
     (scheme.eq_ignore_ascii_case("bearer") && !token.trim().is_empty()).then(|| token.trim())
 }
