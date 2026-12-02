@@ -12,7 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The API reference of every library crate** (`nalufx-engine`,
   `nalufx-llms`, `nalufx`, `nalufx_api`, `nalufx_cli`) is published with
   the manual at each release, at
-  https://sebastienrousseau.com/nalufx/api/.
+  <https://sebastienrousseau.com/nalufx/api/>.
+
+- **A `Docs lint` CI job**: spelling (codespell 2.4.1, `.codespellrc`),
+  Markdown (markdownlint-cli2 0.18.1, `.markdownlint-cli2.jsonc`), and
+  `scripts/check-versions.py`, which fails when an install line in the
+  README, the quick start, the packaging guide or the engine README names
+  a version older than the workspace's. It found and fixed two bare URLs,
+  two bold lines standing in for headings, and stray blank lines.
 
 ### Changed
 
@@ -82,7 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (nalufx-engine)`, runs `cargo-semver-checks` 0.51.0 against the last
   published version. The CLI, the API and `nalufx-core` stay
   unpublished.
-- **The manual is published** at https://sebastienrousseau.com/nalufx/,
+- **The manual is published** at <https://sebastienrousseau.com/nalufx/>,
   by a new workflow (`pages.yml`) when a release is published, so it
   describes the released version; it can also be run by hand.
 - **`registry::from_lookup`** in nalufx-llms builds a provider reading

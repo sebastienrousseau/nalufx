@@ -783,6 +783,26 @@ jobs:
               nix flake check
             '
 
+  # Spelling (codespell, .codespellrc), Markdown (markdownlint-cli2,
+  # .markdownlint-cli2.jsonc), and install lines that name an older
+  # version than the workspace (scripts/check-versions.py).
+  docs-lint:
+    name: Docs lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Spelling
+        run: pipx run codespell==2.4.1
+      - name: Markdown
+        run: npx --yes markdownlint-cli2@0.18.1 '**/*.md'
+      - name: Install lines name the current version
+        run: python3 scripts/check-versions.py
+
   # REUSE: every file states its copyright and licence (SPDX headers in
   # source files, REUSE.toml for the rest), with the texts in LICENSES/.
   reuse:

@@ -111,4 +111,3 @@ portfolio's daily volatility `σ` over `T` days, `sqrt(π/2)·σ·sqrt(T)`
 (Magdon-Ismail, Atiya, Pratap and Abu-Mostafa, 2004). It ignores the
 mean return and fat tails: use it to compare scenarios, not to predict
 a loss.
-
