@@ -742,7 +742,6 @@ jobs:
       - name: Install, test and audit
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_FROM_API: "1"
         run: |
           set -euo pipefail
           eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv 2>/dev/null || brew shellenv)"
@@ -752,7 +751,7 @@ jobs:
           brew test local/nalufx/nalufx
           brew audit --strict local/nalufx/nalufx
           nalufx --version
-          test -f "$(brew --prefix)/share/man/man1/nalufx-allocate.1"
+          ls "$(brew --prefix)/share/man/man1/nalufx-allocate.1"*
 
   # The Nix flake builds both binaries from source with the locked
   # dependencies and installs the manpages and completions. Nix runs in
