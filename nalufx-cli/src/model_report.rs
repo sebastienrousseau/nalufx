@@ -311,3 +311,66 @@ fn forecast_row(name: &str, f: &ForecastError) -> String {
 fn pct(v: f64) -> String {
     format!("{:.2}%", v * 100.0)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use nalufx_engine::backtest::BacktestConfig;
+
+    fn backtest(method: &str, sharpe: f64) -> BacktestReport {
+        BacktestReport {
+            method: method.to_string(),
+            params: serde_json::json!({}),
+            config: BacktestConfig::default(),
+            periods: 100,
+            rebalances: 5,
+            annualised_return: 0.1,
+            annualised_volatility: 0.05,
+            sharpe,
+            max_drawdown: 0.02,
+            annual_turnover: 1.0,
+        }
+    }
+
+    fn data(file: &str, column: Option<&str>, assets: &[&str]) -> DataSet {
+        DataSet {
+            file: file.to_string(),
+            column: column.map(str::to_string),
+            rows: 40,
+            assets: assets.iter().map(|a| (*a).to_string()).collect(),
+        }
+    }
+
+    /// A forecast check without cycles names AutoETS and the plain naive
+    /// forecast, and a series with no column named says nothing of one.
+    #[test]
+    fn a_plain_forecast_check_names_autoets_and_the_last_value() {
+        let evaluation = ForecastEvaluation {
+            plan: EvaluationPlan::halfway(40, 4, vec![]),
+            origins: 5,
+            forecasts: 20,
+            level: 0.95,
+            model: ForecastError { mae: 1.0, mase: 0.5, coverage: Some(1.0) },
+            naive: ForecastError { mae: 2.0, mase: 1.0, coverage: None },
+        };
+        let report = ModelReport::new(
+            "Test",
+            (data("r.csv", None, &["A", "B"]), Constraints::default(), CovarianceEstimator::Sample),
+            vec![backtest("equal_weight", 1.0), backtest("hrp", 1.5)],
+            Some(ForecastSection { data: data("c.csv", None, &[]), evaluation }),
+        );
+        let md = report.markdown();
+        assert!(md.contains("| AutoETS | 1.00 | 0.500 | 100.00% |"), "{md}");
+        assert!(md.contains("| Naive (last value) | 2.00 | 1.000 | n/a |"), "{md}");
+        assert!(md.contains("- Cash flows: `c.csv`, 40 days.\n"), "{md}");
+        assert!(md.contains("covariances are sample covariances"), "{md}");
+        assert!(md.contains("| hrp |") && md.contains("| +0.50 |"), "{md}");
+    }
+
+    #[test]
+    fn without_methods_there_is_no_assumptions_line() {
+        let setup = (data("r.csv", None, &[]), Constraints::default(), CovarianceEstimator::Sample);
+        let md = ModelReport::new("Empty", setup, vec![], None).markdown();
+        assert!(!md.contains("re-estimated"), "{md}");
+    }
+}

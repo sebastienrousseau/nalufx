@@ -249,4 +249,13 @@ mod tests {
         assert_eq!((a.m, a.n), (5, 2));
         assert_eq!(b, vec![1.0, 0.7, 0.7, -0.1, -0.1]);
     }
+
+    /// The scale is the average variance, and 1 where there is none to
+    /// divide by, so an all-zero or broken covariance is left as it is.
+    #[test]
+    fn the_problem_scale_is_the_average_variance_or_one() {
+        assert_eq!(problem_scale(&array![[2.0, 0.5], [0.5, 4.0]]), 3.0);
+        assert_eq!(problem_scale(&Array2::zeros((2, 2))), 1.0);
+        assert_eq!(problem_scale(&array![[f64::NAN, 0.0], [0.0, 1.0]]), 1.0);
+    }
 }
