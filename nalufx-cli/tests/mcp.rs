@@ -11,7 +11,7 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
 struct Session {
     child: Child,
-    stdin: ChildStdin,
+    stdin: Option<ChildStdin>,
     stdout: BufReader<ChildStdout>,
     next_id: u64,
 }
@@ -32,7 +32,7 @@ impl Session {
             .expect("nalufx mcp starts");
         let stdin = child.stdin.take().unwrap();
         let stdout = BufReader::new(child.stdout.take().unwrap());
-        let mut s = Self { child, stdin, stdout, next_id: 1 };
+        let mut s = Self { child, stdin: Some(stdin), stdout, next_id: 1 };
         let info = s.request(
             "initialize",
             json!({
@@ -46,8 +46,9 @@ impl Session {
     }
 
     fn send(&mut self, message: &Value) {
-        writeln!(self.stdin, "{message}").unwrap();
-        self.stdin.flush().unwrap();
+        let stdin = self.stdin.as_mut().expect("the session is open");
+        writeln!(stdin, "{message}").unwrap();
+        stdin.flush().unwrap();
     }
 
     /// Sends a request and returns its response; every line the server
@@ -74,7 +75,18 @@ impl Session {
 }
 
 impl Drop for Session {
+    /// Ends the session as a client does, by closing the server's input,
+    /// and waits for it to exit on its own (which also lets it write its
+    /// coverage profile); kills it only if it has not gone in 10 seconds.
     fn drop(&mut self) {
+        drop(self.stdin.take());
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while std::time::Instant::now() < deadline {
+            if let Ok(Some(_)) = self.child.try_wait() {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
         let _ = self.child.kill();
         let _ = self.child.wait();
     }
