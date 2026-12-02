@@ -696,6 +696,90 @@ jobs:
           make uninstall DESTDIR="$stage" PREFIX=/usr/local
           test -z "$(find "$stage" -type f)" || { echo "::error::uninstall left files"; exit 1; }
 
+  # The nalufx-api container image (pkg/container/Containerfile) builds,
+  # serves on its published port, enforces keys, and runs as a non-root
+  # user with no shell. `container.yml` publishes it with each release.
+  container:
+    name: Container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker build -f pkg/container/Containerfile --build-arg VERSION=ci -t nalufx-api:ci .
+      - name: Smoke test
+        run: ENGINE=docker scripts/container-smoke.sh nalufx-api:ci ci
+
+  # The Homebrew formula that scripts/homebrew-formula.py writes installs
+  # the latest published release on macOS and Linux and passes its test.
+  # release.yml attaches the formula for each new release.
+  homebrew:
+    name: Homebrew formula (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Write the formula for the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir "$RUNNER_TEMP"
+          python3 scripts/homebrew-formula.py "$tag" "$RUNNER_TEMP/SHA256SUMS" > "$RUNNER_TEMP/nalufx.rb"
+      - name: Install, test and audit
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          set -euo pipefail
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv 2>/dev/null || brew shellenv)"
+          brew tap-new --no-git local/nalufx
+          cp "$RUNNER_TEMP/nalufx.rb" "$(brew --repository local/nalufx)/Formula/nalufx.rb"
+          brew install local/nalufx/nalufx
+          brew test local/nalufx/nalufx
+          brew audit --strict local/nalufx/nalufx
+          nalufx --version
+          ls "$(brew --prefix)/share/man/man1/nalufx-allocate.1"*
+
+  # The Nix flake builds both binaries from source with the locked
+  # dependencies and installs the manpages and completions. Nix runs in
+  # its official image, pinned by digest, rather than through an action.
+  nix:
+    name: Nix flake
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and check the flake
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e NIX_CONFIG="$(printf 'experimental-features = nix-command flakes\nsandbox = false\nfilter-syscalls = false')" \
+            docker.io/nixos/nix@sha256:746280551ddc1c72177d1a597c05eacac86dfaa18d5d649bf86411278bcd5470 \
+            sh -euc '
+              git config --global --add safe.directory /src
+              nix build -L .#nalufx
+              ./result/bin/nalufx --version
+              ls result/share/man/man1/nalufx-allocate.1*
+              test -f result/share/zsh/site-functions/_nalufx
+              nix flake check
+            '
+
   # REUSE: every file states its copyright and licence (SPDX headers in
   # source files, REUSE.toml for the rest), with the texts in LICENSES/.
   reuse:

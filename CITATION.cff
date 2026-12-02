@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: MIT OR Apache-2.0
+cff-version: 1.2.0
+message: "If you use NaluFX in research, please cite it as below."
+title: "NaluFX: cash-flow forecasts and constrained, deterministic allocations"
+type: software
+authors:
+  - family-names: Rousseau
+    given-names: Sebastien
+repository-code: "https://github.com/sebastienrousseau/nalufx"
+url: "https://sebastienrousseau.com/nalufx/"
+license:
+  - MIT
+  - Apache-2.0
+keywords:
+  - portfolio allocation
+  - cash-flow forecasting
+  - treasury
+  - risk
+  - Rust

@@ -35,27 +35,41 @@ A Rust library and HTTP service that forecasts fund cash flows and allocates cas
 
 ## Installation
 
+Install the `nalufx` command and the `nalufx-api` server with Homebrew
+(macOS and Linux), or run the server as a container image:
+
+```shell
+brew install sebastienrousseau/tap/nalufx
+podman run --rm -p 8080:8080 -e NALUFX_API_KEY_SHA256=sha256:<hex> ghcr.io/sebastienrousseau/nalufx-api:0.0.22
+```
+
+With Nix, `nix profile install github:sebastienrousseau/nalufx/v0.0.22`. Signed,
+attested archives for seven targets are on the
+[releases page](https://github.com/sebastienrousseau/nalufx/releases);
+[docs/packaging.md](docs/packaging.md) covers every format and how to verify
+each one.
+
 The engine, the deterministic maths alone with no I/O, is published on
 crates.io as [`nalufx-engine`](https://crates.io/crates/nalufx-engine)
 ([ADR 0005](docs/adr/0005-publishing-to-crates-io.md)):
 
 ```toml
 [dependencies]
-nalufx-engine = "0.0.21"
+nalufx-engine = "0.0.22"
 ```
 
 The rest of the library, with price fetching and reports, comes from Git:
 
 ```toml
 [dependencies]
-nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.21", package = "nalufx-core" }
+nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.22", package = "nalufx-core" }
 ```
 
-Install the command line and the HTTP server:
+Or build the command line and the HTTP server from source:
 
 ```shell
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.21 nalufx-cli   # the `nalufx` command
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.21 nalufx-api   # the HTTP server
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.22 nalufx-cli   # the `nalufx` command
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.22 nalufx-api   # the HTTP server
 ```
 
 ### Requirements
@@ -69,8 +83,9 @@ Build the API documentation locally with `cargo doc --open -p nalufx-core`. More
 - [The manual](https://sebastienrousseau.com/nalufx/), published from `docs/src/` with each release (or build it with `mdbook build docs`): quick start, methods with their formulas, configuration, the HTTP API, agents (MCP), operations, and what NaluFX does not do.
 - [Architecture](docs/ARCHITECTURE.md): the crates, one request end to end, trust boundaries.
 - [Roadmap](docs/ROADMAP.md) and [decision records](docs/adr/).
+- [Packaging](docs/packaging.md): Homebrew, the container image, Nix, and what is not packaged.
 - [Operations runbook](docs/runbook.md), [security policy](.github/SECURITY.md) (including how to verify a release) and the [assurance case](docs/assurance-case.md).
-- [Contributing](CONTRIBUTING.md) and [governance](GOVERNANCE.md).
+- [Contributing](CONTRIBUTING.md), [governance](GOVERNANCE.md), [getting help](.github/SUPPORT.md) and [how to cite NaluFX](CITATION.cff).
 
 ## Usage
 

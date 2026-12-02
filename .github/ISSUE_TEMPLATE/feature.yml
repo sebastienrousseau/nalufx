@@ -1,0 +1,22 @@
+name: Feature request
+description: Something NaluFX should do that it does not.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, and what stops you today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would solve it
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This is not order execution, broker connectivity or investment advice, which NaluFX does not do (see the roadmap).
+          required: true

@@ -273,6 +273,16 @@ jobs:
           sha256sum ./*.tar.gz ./*.cdx.json ./nalufx-model-report.* > SHA256SUMS
           cat SHA256SUMS
 
+      # The Homebrew formula for this release, from the checksums above, for
+      # the sebastienrousseau/tap tap (Formula/nalufx.rb).
+      - name: Write the Homebrew formula
+        env:
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/homebrew-formula.py "$VERSION" dist/SHA256SUMS > dist/nalufx.rb
+          grep -c 'sha256 "' dist/nalufx.rb | grep -qx 4
+
       # SLSA build provenance for every archive and SBOM: a signed
       # statement of the workflow, commit and runner that produced each
       # one. Anyone can check it with `gh attestation verify`.
@@ -326,4 +336,4 @@ jobs:
             --generate-notes \
             --draft \
             dist/*.tar.gz dist/*.cdx.json dist/nalufx-model-report.* \
-            dist/*.intoto.jsonl dist/SHA256SUMS
+            dist/*.intoto.jsonl dist/SHA256SUMS dist/nalufx.rb

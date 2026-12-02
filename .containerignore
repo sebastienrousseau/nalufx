@@ -1,0 +1,6 @@
+# Kept out of the container build context.
+target/
+fuzz/target/
+docs/book/
+.git/
+env
