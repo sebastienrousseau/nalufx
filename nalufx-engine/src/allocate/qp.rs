@@ -103,6 +103,12 @@ impl Allocator for MeanVariance {
 /// Minimises `0.5 w' P w + q' w` subject to `sum(w) = 1` and
 /// `min <= w <= max`.
 ///
+/// The problem is first divided by the average of `P`'s diagonal, which
+/// leaves the optimum where it is. Daily covariances are about 1e-4, and
+/// unscaled the objective was so small that the solver's absolute
+/// tolerances stopped it up to 5e-3 away from the optimum (found by the
+/// independent reference in `tests/reference.rs`).
+///
 /// The solver's answer meets the constraints to its tolerance (about
 /// 1e-8); it is then projected onto them exactly, which moves it by no
 /// more than that tolerance.
@@ -112,10 +118,13 @@ fn solve_qp(
     constraints: &Constraints,
 ) -> Result<Solution, AllocationError> {
     let n = q.len();
+    let scale = problem_scale(p);
+    let p = p / scale;
+    let q: Vec<f64> = q.iter().map(|v| v / scale).collect();
     let (a, b) = constraint_matrix(n, constraints);
     let cones = [SupportedConeT::ZeroConeT(1), SupportedConeT::NonnegativeConeT(2 * n)];
     let settings = DefaultSettings { verbose: false, ..DefaultSettings::default() };
-    let mut solver = DefaultSolver::new(&upper_triangle(p), q, &a, &b, &cones, settings)
+    let mut solver = DefaultSolver::new(&upper_triangle(&p), &q, &a, &b, &cones, settings)
         .map_err(|e| AllocationError::SolverFailed(e.to_string()))?;
     solver.solve();
     let status = solver.solution.status;
@@ -131,6 +140,12 @@ fn solve_qp(
         ),
         other => Err(AllocationError::SolverFailed(other.to_string())),
     }
+}
+
+/// The average of `P`'s diagonal, or 1 if that is not a positive finite
+/// number (an all-zero covariance), where scaling would not help.
+fn problem_scale(p: &Array2<f64>) -> f64 {
+    p.diag().mean().filter(|m| m.is_finite() && *m > 0.0).unwrap_or(1.0)
 }
 
 /// The constraints as `A w + s = b` with `s` in the cones: the first row

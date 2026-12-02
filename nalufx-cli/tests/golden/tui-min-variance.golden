@@ -6,11 +6,11 @@ keyboard flags 1, modifyOtherKeys 2
 min-variance allocation
 
  Asset         Weight
- BOND            75.91%
- CREDIT          17.76%
- EQUITY           0.08%
- SMALL            0.10%
- GOLD             6.15%
+ BOND            75.94%
+ CREDIT          17.94%
+ EQUITY           0.00%
+ SMALL            0.00%
+ GOLD             6.12%
 
 
 
@@ -22,6 +22,6 @@ min-variance allocation
 
 
 
-solver Solved in 8 iterations, covariance condition number 66.1, shrinkage 0.010
+solver Solved in 9 iterations, covariance condition number 66.1, shrinkage 0.010
 
 ↑/k up • ↓/j down • esc back • q quit

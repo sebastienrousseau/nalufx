@@ -75,23 +75,31 @@ fn profile_distances(s: &Array2<f64>) -> Array2<f64> {
 /// The leaf order of the single-linkage dendrogram over `n` items.
 ///
 /// Each merge joins the two closest clusters (lowest indices first on a
-/// tie) and places the one formed earlier on the left.
+/// tie) and places the one formed earlier on the left, as scipy numbers
+/// them: every single asset before any merged cluster, assets by index,
+/// merged clusters by when they formed. That is the order López de
+/// Prado's published procedure uses (`tests/reference.rs` checks it).
 fn leaf_order(distances: &Array2<f64>, n: usize) -> Vec<usize> {
-    let mut clusters: Vec<Vec<usize>> = (0..n).map(|i| vec![i]).collect();
-    while clusters.len() > 1 {
+    // (when the cluster formed, its members); asset i forms at i.
+    let mut clusters: Vec<(usize, Vec<usize>)> = (0..n).map(|i| (i, vec![i])).collect();
+    for formed in n.. {
+        if clusters.len() < 2 {
+            break;
+        }
         let (a, b) = closest_pair(distances, &clusters);
-        let right = clusters.remove(b);
-        clusters[a].extend(right);
+        let (second, first) = (clusters.remove(b), clusters.remove(a));
+        let (left, right) = if first.0 < second.0 { (first, second) } else { (second, first) };
+        clusters.push((formed, [left.1, right.1].concat()));
     }
-    clusters.pop().unwrap_or_default()
+    clusters.pop().map(|(_, m)| m).unwrap_or_default()
 }
 
 /// The two clusters (`a < b`) with the smallest single-linkage distance.
-fn closest_pair(distances: &Array2<f64>, clusters: &[Vec<usize>]) -> (usize, usize) {
+fn closest_pair(distances: &Array2<f64>, clusters: &[(usize, Vec<usize>)]) -> (usize, usize) {
     let mut best = (0, 1, f64::INFINITY);
     for a in 0..clusters.len() {
         for b in (a + 1)..clusters.len() {
-            let d = linkage(distances, &clusters[a], &clusters[b]);
+            let d = linkage(distances, &clusters[a].1, &clusters[b].1);
             if d < best.2 {
                 best = (a, b, d);
             }
