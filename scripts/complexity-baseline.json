@@ -7,13 +7,6 @@
     "sloc": 60
   },
   "files": {},
-  "functions": {
-    "nalufx-core/src/utils/date.rs::parse_ymd": {
-      "cognitive": 2.0,
-      "cyclomatic": 12.0,
-      "halstead": 19.0,
-      "sloc": 10.0
-    }
-  },
+  "functions": {},
   "notes": {}
 }

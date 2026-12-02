@@ -1,0 +1,18 @@
+// SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Markdown lint (markdownlint-cli2), run by the Docs lint CI job and pre-commit.
+{
+  "config": {
+    // Prose and tables wrap where they read best; no fixed line length.
+    "MD013": false,
+    // The CHANGELOG repeats Added, Changed and Fixed under each release.
+    "MD024": { "siblings_only": true },
+    // The README's badges and the manual's details blocks are HTML.
+    // The README opens with its logo, and some pages are included or templated.
+    "MD041": false,
+    "MD033": { "allowed_elements": ["a", "img", "p", "br", "details", "summary", "picture", "source", "sup"] }
+  },
+  // reports/: model output kept as generated in 2024; prompts: templates
+  // whose XML-style tags are read by the model.
+  "ignores": ["reports/**", "nalufx-llms/prompts/**", "target/**", "fuzz/target/**", "fuzz/corpus/**", "docs/book/**", "node_modules/**", "LICENSES/**"]
+}

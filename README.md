@@ -40,10 +40,10 @@ Install the `nalufx` command and the `nalufx-api` server with Homebrew
 
 ```shell
 brew install sebastienrousseau/tap/nalufx
-podman run --rm -p 8080:8080 -e NALUFX_API_KEY_SHA256=sha256:<hex> ghcr.io/sebastienrousseau/nalufx-api:0.0.22
+podman run --rm -p 8080:8080 -e NALUFX_API_KEY_SHA256=sha256:<hex> ghcr.io/sebastienrousseau/nalufx-api:0.0.23
 ```
 
-With Nix, `nix profile install github:sebastienrousseau/nalufx/v0.0.22`. Signed,
+With Nix, `nix profile install github:sebastienrousseau/nalufx/v0.0.23`. Signed,
 attested archives for seven targets are on the
 [releases page](https://github.com/sebastienrousseau/nalufx/releases);
 [docs/packaging.md](docs/packaging.md) covers every format and how to verify
@@ -55,21 +55,21 @@ crates.io as [`nalufx-engine`](https://crates.io/crates/nalufx-engine)
 
 ```toml
 [dependencies]
-nalufx-engine = "0.0.22"
+nalufx-engine = "0.0.23"
 ```
 
 The rest of the library, with price fetching and reports, comes from Git:
 
 ```toml
 [dependencies]
-nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.22", package = "nalufx-core" }
+nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.23", package = "nalufx-core" }
 ```
 
 Or build the command line and the HTTP server from source:
 
 ```shell
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.22 nalufx-cli   # the `nalufx` command
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.22 nalufx-api   # the HTTP server
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.23 nalufx-cli   # the `nalufx` command
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.23 nalufx-api   # the HTTP server
 ```
 
 ### Requirements
@@ -78,7 +78,7 @@ cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.22 na
 
 ### Documentation
 
-Build the API documentation locally with `cargo doc --open -p nalufx-core`. More is on the [website][00].
+The [API reference](https://sebastienrousseau.com/nalufx/api/) of every library crate is published with the manual at each release ([`nalufx-engine`](https://docs.rs/nalufx-engine) is also on docs.rs); build it locally with `cargo doc --open --workspace --lib`. More is on the [website][00].
 
 - [The manual](https://sebastienrousseau.com/nalufx/), published from `docs/src/` with each release (or build it with `mdbook build docs`): quick start, methods with their formulas, configuration, the HTTP API, agents (MCP), operations, and what NaluFX does not do.
 - [Architecture](docs/ARCHITECTURE.md): the crates, one request end to end, trust boundaries.
@@ -125,7 +125,6 @@ nalufx tui --assets SPY,TLT,GLD --max-weight 0.6
 ```
 
 It is built on [petitcarnets](https://crates.io/crates/petitcarnets), a dependency-free Rust port of Bubble Tea, and runs on Linux and macOS; on Windows it exits with an error, and the other commands work as usual.
-
 
 ### Allocating across assets
 

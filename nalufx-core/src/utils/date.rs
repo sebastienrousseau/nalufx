@@ -88,10 +88,23 @@ pub fn format_date(datetime: OffsetDateTime) -> String {
 
 /// Parses `YYYY-MM-DD` with the rules listed in the module documentation.
 fn parse_ymd(input: &str) -> Option<Date> {
+    let (year, month, day) = scan_ymd(input)?;
+    calendar_date(year, month, day)
+}
+
+/// Reads the year, month and day numbers of `YYYY-MM-DD`, with nothing
+/// after the day; it does not check that they form a date.
+fn scan_ymd(input: &str) -> Option<(i64, i64, i64)> {
     let (year, rest) = scan_year(input.trim_start())?;
     let (month, rest) = scan_digits(rest.strip_prefix('-')?.trim_start(), 2)?;
     let (day, rest) = scan_digits(rest.strip_prefix('-')?.trim_start(), 2)?;
-    if !rest.is_empty() || !(MIN_YEAR..=MAX_YEAR).contains(&year) {
+    rest.is_empty().then_some((year, month, day))
+}
+
+/// The calendar date with these numbers, if the year is in range and
+/// the date exists.
+fn calendar_date(year: i64, month: i64, day: i64) -> Option<Date> {
+    if !(MIN_YEAR..=MAX_YEAR).contains(&year) {
         return None;
     }
     let month = Month::try_from(u8::try_from(month).ok()?).ok()?;

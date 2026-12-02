@@ -99,7 +99,9 @@ impl Tally {
 ///
 /// # Errors
 ///
-/// - As [`validate_series`] for the series and the horizon.
+/// - [`AllocationError::EmptyInput`] if the series is empty,
+///   [`AllocationError::InvalidData`] if a value is NaN or infinite, and
+///   [`AllocationError::InvalidHorizon`] if the horizon is 0.
 /// - [`AllocationError::InvalidParameter`] if the step is 0, or no origin
 ///   leaves a full horizon after it.
 /// - [`AllocationError::InvalidData`] if a training window repeats its

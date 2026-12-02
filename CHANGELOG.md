@@ -5,6 +5,60 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.23] - 2026-12-02
+
+### Added
+
+- **Extension points for code outside this repository**
+  ([ADR 0008](docs/adr/0008-extension-points.md)), the seams a treasury
+  tier would build on (ADR 0007):
+  - `nalufx_api::auth::Authenticator`: who may call the server, set with
+    `AppState::with_authenticator`. It sees the request's headers and
+    returns a `Principal` or a `Refusal` (the 401's detail); the
+    principal's id keys the rate limits and is recorded in traces and
+    audit lines. API keys stay the default.
+  - `nalufx_llms::report::generate_with`: a report from a prompt template
+    of one's own, held to the same schema and checks, recording the
+    template's name and version.
+  - A new, unpublished `extension-tests` crate implements all six
+    extension points (also `Allocator`, `StressPlan`, `LlmProvider` and
+    `AuditSink`) using only the public API: an inverse-volatility
+    allocator, a treasury evidence-pack template, a sign-on proxy with a
+    SIEM-style audit sink driving the real HTTP app, and a treasury
+    stress policy read from TOML.
+- `AGENTS.md` (instructions for AI coding agents), a pre-commit
+  configuration (rustfmt, codespell, markdownlint, the version check and
+  REUSE, all local hooks), and a devcontainer in which `make check` runs.
+- **The API reference of every library crate** (`nalufx-engine`,
+  `nalufx-llms`, `nalufx`, `nalufx_api`, `nalufx_cli`) is published with
+  the manual at each release, at
+  <https://sebastienrousseau.com/nalufx/api/>.
+
+- **A `Docs lint` CI job**: spelling (codespell 2.4.1, `.codespellrc`),
+  Markdown (markdownlint-cli2 0.18.1, `.markdownlint-cli2.jsonc`), and
+  `scripts/check-versions.py`, which fails when an install line in the
+  README, the quick start, the packaging guide or the engine README names
+  a version older than the workspace's. It found and fixed two bare URLs,
+  two bold lines standing in for headings, and stray blank lines.
+
+### Changed
+
+- The API's rate limits are keyed by the caller's id (an API key's id,
+  or an authenticator's principal) instead of a hash of the key; each
+  key still has its own buckets, and no identifier is hashed for them.
+- `parse_ymd` is split into scanning and calendar conversion, so the
+  complexity baseline is empty: no function is over a ceiling (#92).
+- The CI `Docs` step denies rustdoc warnings (#93); two doc errors that
+  it found are fixed.
+
+### Removed
+
+- `.github/workflows/document.yml`, a leftover that could never run and
+  would have published to another project's domain (#94). The API
+  reference is built with warnings denied on every push to `main` and
+  every pull request (the `Docs` step), and published from the release
+  tag by `pages.yml`.
+
 ## [0.0.22] - 2026-12-02
 
 ### Added
@@ -58,7 +112,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (nalufx-engine)`, runs `cargo-semver-checks` 0.51.0 against the last
   published version. The CLI, the API and `nalufx-core` stay
   unpublished.
-- **The manual is published** at https://sebastienrousseau.com/nalufx/,
+- **The manual is published** at <https://sebastienrousseau.com/nalufx/>,
   by a new workflow (`pages.yml`) when a release is published, so it
   describes the released version; it can also be run by hand.
 - **`registry::from_lookup`** in nalufx-llms builds a provider reading

@@ -13,7 +13,7 @@ Where an argument is weaker, it says so.
 
 ## 1. Threat model
 
-**What is protected**
+### What is protected
 
 | Asset | Why it matters |
 | --- | --- |
@@ -23,7 +23,7 @@ Where an argument is weaker, it says so.
 | Service availability | The API serves many callers. |
 | The release artefacts | Users run them. |
 
-**Who might attack, and how**
+### Who might attack, and how
 
 | Attacker | Capability | Goal |
 | --- | --- | --- |

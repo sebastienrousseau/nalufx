@@ -66,10 +66,20 @@ local AI tool ([ADR 0006](adr/0006-reports-through-local-ai-tools.md)).
 
 ## Extension points
 
-These traits are the seams for code outside this repository:
-`Allocator` (a new allocation method), `LlmProvider` (a new model
-provider), and `AuditSink` (sending audit records elsewhere, for
-example to a SIEM).
+Code outside this repository extends NaluFX at six points, recorded in
+[ADR 0008](adr/0008-extension-points.md) and each implemented from the
+separate `extension-tests` crate, which uses only the public API:
+
+- `Allocator` (nalufx-engine): a new allocation method, run through the
+  engine's checks, estimation and stress testing;
+- `StressPlan` (nalufx-engine): a stress policy as data, read from TOML
+  or JSON;
+- `LlmProvider` (nalufx-llms): another model provider;
+- `report::generate_with` (nalufx-llms): a report from a prompt template
+  of one's own, held to the same schema;
+- `AuditSink` (nalufx-api): where audit records go, for example a SIEM;
+- `Authenticator` (nalufx-api): who may call the server, for example a
+  single sign-on proxy; API keys are the default.
 
 ## Decisions
 

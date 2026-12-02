@@ -13,7 +13,7 @@ Each release is one pull request from `feat/v<version>` into `main`.
 | 0.0.20 | Scenarios and agents | Stress scenarios and liquidity buckets; an MCP server for agents | 2027-01 |
 | 0.0.21 | Publication | `nalufx-engine` on crates.io with trusted publishing and semver checks ([ADR 0005](adr/0005-publishing-to-crates-io.md)); the manual on GitHub Pages; Rust edition 2024; the paying buyer recorded ([ADR 0007](adr/0007-the-buyer-is-corporate-treasury.md)) | 2026-12 |
 | 0.0.22 | Packaging | A container image for `nalufx-api` on ghcr.io, a Homebrew formula and a Nix flake, each built and checked in CI ([docs/packaging.md](packaging.md)); deb, rpm and AUR not packaged, with the reasons | 2026-12 |
-| later | Extension points for a treasury tier | Each extension point a paid tier would use (sign-in and roles, audit sinks, report and stress templates) documented as stable and tested from an outside crate; no paid code in this repository ([ADR 0007](adr/0007-the-buyer-is-corporate-treasury.md)) | 2027-Q1 |
+| 0.0.23 | Extension points | Sign-in (`Authenticator`) and report templates (`generate_with`) join the allocator, provider, stress-plan and audit-sink seams; all six documented and implemented from an outside crate ([ADR 0008](adr/0008-extension-points.md)); the docs lint, the API reference on the website, AGENTS.md, pre-commit and a devcontainer | 2026-12 |
 
 ## Open needs
 

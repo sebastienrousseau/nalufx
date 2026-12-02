@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Spelling check (codespell), run by the Docs lint CI job and pre-commit.
+[codespell]
+skip = ./target,./fuzz/target,./fuzz/corpus,*.lock,./docs/book,*.json,./supply-chain,./reports,*.csv,./LICENSES,./.git
+# intoto: the in-toto attestation file name; adress: a test that a
+# misspelled setting is refused.
+ignore-words-list = intoto,adress

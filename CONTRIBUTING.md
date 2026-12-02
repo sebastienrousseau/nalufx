@@ -86,7 +86,11 @@ approval, and must pass `cargo deny`, `cargo audit` and `cargo vet`.
 
 ## Running the gate locally
 
-`make check` runs the core of it (`make help` lists every target). In
+`make check` runs the core of it (`make help` lists every target);
+the devcontainer in `.devcontainer/` has every tool it needs. For quick
+checks before each commit, `pre-commit install` uses
+`.pre-commit-config.yaml` (rustfmt, spelling, Markdown, the version
+check, REUSE). Agents should read [AGENTS.md](AGENTS.md). In
 full:
 
 ```sh

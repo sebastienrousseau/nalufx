@@ -94,7 +94,8 @@ pub const MAX_CONTEXT_CHARS: usize = 2_000;
 /// The most characters the portfolio name may have.
 pub const MAX_PORTFOLIO_CHARS: usize = 200;
 
-/// Asks the provider for a report and validates the reply.
+/// Asks the provider for a report, with the built-in prompt, and
+/// validates the reply.
 ///
 /// # Errors
 ///
@@ -102,7 +103,29 @@ pub const MAX_PORTFOLIO_CHARS: usize = 200;
 ///   [`AllocationReport`], or fails [`AllocationReport::check`].
 /// - Any error from the provider.
 pub async fn generate(provider: &dyn LlmProvider, input: &ReportInput) -> Result<Report, LlmError> {
-    let rendered = render(input)?;
+    generate_with(provider, input, &Prompt::parse(ALLOCATION_REPORT)?).await
+}
+
+/// As [`generate`], with another prompt template. An extension point: a
+/// template written for one audience (a treasury committee's evidence
+/// pack, say) asks for the same report in its own words.
+///
+/// The template may use the placeholders `{{schema}}` (the
+/// [`AllocationReport`] JSON Schema), `{{portfolio}}`, `{{facts}}` and
+/// `{{context}}`, filled exactly as for the built-in prompt; the reply is
+/// held to the same schema and checks, whatever the template asks, and
+/// the report records the template's name and version.
+///
+/// # Errors
+///
+/// As [`generate`], and [`LlmError::Config`] if the template uses another
+/// placeholder.
+pub async fn generate_with(
+    provider: &dyn LlmProvider,
+    input: &ReportInput,
+    prompt: &Prompt,
+) -> Result<Report, LlmError> {
+    let rendered = render(prompt, input)?;
     let mut request = ChatRequest::user(Some(&rendered.system), rendered.user);
     request.json = true;
     let response = provider.complete(&request).await?;
@@ -116,9 +139,8 @@ pub async fn generate(provider: &dyn LlmProvider, input: &ReportInput) -> Result
     })
 }
 
-/// The report prompt with the input's checked words and figures.
-fn render(input: &ReportInput) -> Result<Rendered, LlmError> {
-    let prompt = Prompt::parse(ALLOCATION_REPORT)?;
+/// A report prompt with the input's checked words and figures.
+fn render(prompt: &Prompt, input: &ReportInput) -> Result<Rendered, LlmError> {
     let schema = serde_json::to_string_pretty(&schemars::schema_for!(AllocationReport))
         .map_err(|e| LlmError::Config(format!("the report schema did not serialise: {e}")))?;
     let facts = serde_json::to_string_pretty(&readable(&input.facts))
@@ -326,7 +348,7 @@ mod tests {
             facts: serde_json::json!({"weights": [0.7591050069355844, 0.2408949930644156]}),
             context: String::new(),
         };
-        let user = render(&input).unwrap().user;
+        let user = render(&Prompt::parse(ALLOCATION_REPORT).unwrap(), &input).unwrap().user;
         assert!(user.contains("75.91%") && user.contains("24.09%"), "{user}");
         assert!(!user.contains("0.75910500"), "{user}");
     }
