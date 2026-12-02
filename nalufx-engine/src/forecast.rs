@@ -36,6 +36,7 @@ pub const FORECAST_LEVEL: f64 = 0.95;
 /// ```
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct IntervalForecast {
     /// The probability the interval covers, such as `0.95`.
     pub level: f64,

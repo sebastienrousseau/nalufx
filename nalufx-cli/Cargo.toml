@@ -28,7 +28,7 @@ doc = false
 
 [dependencies]
 nalufx-core = { path = "../nalufx-core", version = "0.0.19" }
-nalufx-engine = { path = "../nalufx-engine", version = "0.0.19" }
+nalufx-engine = { path = "../nalufx-engine", version = "0.0.19", features = ["schema"] }
 nalufx-llms = { path = "../nalufx-llms", version = "0.0.19" }
 clap = { version = "4.6", features = ["derive", "env"] }
 comfy-table = "8"
@@ -40,6 +40,7 @@ tokio = { version = "1.44", features = ["macros", "rt-multi-thread"] }
 toml = { version = "1.2.3", default-features = false, features = ["std", "parse", "serde"] }
 nalufx-api = { path = "../nalufx-api", version = "0.0.19" }
 petitcarnets = "=0.0.9"
+rmcp = { version = "=3.12.0", default-features = false, features = ["server", "macros", "transport-io"] }
 
 [dev-dependencies]
 tempfile = "3"

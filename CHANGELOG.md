@@ -19,6 +19,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drawdown (a driftless random walk's, over 21 days by default) and
   the liquidity shortfall. `nalufx-cli/data/sample-scenarios.toml` runs
   on the sample returns; a golden report covers every method.
+- **An MCP server for agents** (`nalufx mcp`, on the official Rust SDK
+  `rmcp` 3.12.0). Tools `allocate`, `forecast`, `backtest`, `stress` and
+  `explain`, each read-only with input and output JSON Schemas and
+  structured results that validate against them. Data travels inline
+  (the server reads no path it is given), one call is capped at 500
+  assets, 10,000 periods and 50 scenarios, and unusable input is a tool
+  error naming the problem. The schemas are compacted for clients'
+  context budgets (about 3,700 tokens for the catalogue, from 5,700).
+  A new CI job, `MCP (passmcp)`, runs passmcp 0.0.10 (pinned by
+  SHA-256, provenance verified) against the server on every change; it
+  scores 99 of 100. The engine's public types gain an optional `schema`
+  feature that derives their JSON Schemas.
 - **Group minimums for every allocation method**
   (`allocate::GroupMinimum`, `Allocator::solve_with_groups`). Minimum
   variance and mean-variance solve them as constraints in their own

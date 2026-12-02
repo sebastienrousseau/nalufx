@@ -50,6 +50,9 @@ pub enum Command {
     Providers,
     /// The HTTP API server, until SIGTERM or Ctrl-C.
     Serve(ServeArgs),
+    /// A Model Context Protocol server on standard input and output, for
+    /// agents: tools allocate, forecast, backtest, stress and explain.
+    Mcp,
     /// The configuration: `nalufx config check`.
     Config(ConfigArgs),
     /// An interactive allocate and forecast: choose tickers and a method,

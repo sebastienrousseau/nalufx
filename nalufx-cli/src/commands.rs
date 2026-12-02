@@ -51,6 +51,7 @@ async fn dispatch(command: Command, config: Option<&Path>) -> Result<String, Cli
         Command::Stress(args) => crate::stress::stress(&args).await,
         Command::Report(args) => report(&args, config).await,
         Command::Serve(args) => serve(&args, config).await,
+        Command::Mcp => crate::mcp::serve().await.map(|()| String::new()),
         other => run_local(other, config),
     }
 }

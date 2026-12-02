@@ -33,6 +33,7 @@ use serde::{Deserialize, Serialize};
 /// A liquidity bucket.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Bucket {
     /// The bucket's name, such as `operating`.
     pub name: String,
@@ -48,6 +49,7 @@ pub struct Bucket {
 /// An outflow: a share of the portfolio that must be paid out in cash.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Outflow {
     /// The share of the portfolio, in `(0, 1]`.
     pub share: f64,
@@ -58,6 +60,7 @@ pub struct Outflow {
 /// A stress scenario; every stress is optional and they combine.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Scenario {
     /// The scenario's name.
     pub name: String,
@@ -75,6 +78,7 @@ pub struct Scenario {
 /// Buckets, scenarios and the drawdown horizon.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct StressPlan {
     /// The liquidity buckets; none means liquidity is not assessed.
     #[serde(default)]
@@ -95,6 +99,7 @@ const PERIODS_PER_YEAR: f64 = 252.0;
 
 /// One portfolio under one scenario.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Exposure {
     /// One weight per asset.
     pub weights: Vec<f64>,
@@ -113,6 +118,7 @@ pub struct Exposure {
 
 /// What one scenario does to the held and the rebalanced portfolio.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct ScenarioResult {
     /// The scenario as given.
     pub scenario: Scenario,
@@ -127,6 +133,7 @@ pub struct ScenarioResult {
 
 /// Every scenario's results.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct StressReport {
     /// The method's name.
     pub method: String,

@@ -14,6 +14,7 @@ pub mod cli;
 pub mod commands;
 pub mod error;
 pub mod input;
+pub mod mcp;
 pub mod model_report;
 pub mod settings;
 mod stress;
