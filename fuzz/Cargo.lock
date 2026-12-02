@@ -2277,9 +2277,9 @@ dependencies = [
 
 [[package]]
 name = "rlg"
-version = "0.0.20"
+version = "0.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3482001e738f73ae51a801eac9116d707de0845ead7d80885595e4fd3d21b857"
+checksum = "0d079b5abcff8e5be8b4841f465b2313fb799926d9de14acd27e3969177a0207"
 dependencies = [
  "crossbeam-queue",
  "euxis-commons",
@@ -2287,6 +2287,7 @@ dependencies = [
  "itoa",
  "log",
  "regex",
+ "rlg-core",
  "ryu",
  "serde",
  "serde_json",
@@ -2297,10 +2298,20 @@ dependencies = [
 ]
 
 [[package]]
-name = "rlg-otlp"
-version = "0.0.20"
+name = "rlg-core"
+version = "0.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5fd5ab28d5ab8c88c5b3ee59e683cb33045cc864679413d9a460ccc4cf352c4"
+checksum = "5a6eabb29d7e610c45e84ab7c59ae7e21d69997525849e838d5af963c93b8ac8"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rlg-otlp"
+version = "0.0.23"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b47a36858d998b6bebae047de44fb3dd2d990b28fd8456da2a074b9957b3df42"
 dependencies = [
  "rlg",
  "serde",
@@ -2310,9 +2321,9 @@ dependencies = [
 
 [[package]]
 name = "rlg-redact"
-version = "0.0.20"
+version = "0.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a011d2ce34d9a238798392f3dabae7597a20ab7da90a0abd02a62acddb4212ac"
+checksum = "b9389b3c175f1adaf399a662e54cfd03d96c1b10f6224cf9748dd1719349f246"
 dependencies = [
  "regex",
  "rlg",
