@@ -6,8 +6,8 @@
 #[path = "../tests/support/mod.rs"]
 mod support;
 
-use criterion::{criterion_group, criterion_main, Criterion};
-use nalufx_engine::allocate::{by_name, METHODS};
+use criterion::{Criterion, criterion_group, criterion_main};
+use nalufx_engine::allocate::{METHODS, by_name};
 use std::hint::black_box;
 
 /// Times each method on the same synthetic input.

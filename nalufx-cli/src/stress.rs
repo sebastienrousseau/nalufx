@@ -9,8 +9,8 @@ use crate::commands::{check_allocation, constraints, estimator, json, kebab, tab
 use crate::error::CliError;
 use crate::input;
 use comfy_table::{Cell, CellAlignment};
-use nalufx_engine::allocate::{by_name, AllocationInput};
-use nalufx_engine::stress::{run, Exposure, StressPlan, StressReport};
+use nalufx_engine::allocate::{AllocationInput, by_name};
+use nalufx_engine::stress::{Exposure, StressPlan, StressReport, run};
 use std::path::Path;
 
 /// `nalufx stress`.

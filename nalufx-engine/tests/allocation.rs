@@ -5,11 +5,11 @@
 //! random input, typed errors on infeasible bounds, determinism, and a
 //! golden backtest on the checked-in fixture.
 
-use nalufx_engine::allocate::{by_name, AllocationInput, Allocator, Constraints, METHODS};
-use nalufx_engine::backtest::{run, BacktestConfig};
-use nalufx_engine::covariance::CovarianceEstimator;
-use nalufx_engine::forecast::{forecast_seasonal, forecast_time_series, IntervalForecast};
 use nalufx_engine::AllocationError;
+use nalufx_engine::allocate::{AllocationInput, Allocator, Constraints, METHODS, by_name};
+use nalufx_engine::backtest::{BacktestConfig, run};
+use nalufx_engine::covariance::CovarianceEstimator;
+use nalufx_engine::forecast::{IntervalForecast, forecast_seasonal, forecast_time_series};
 use ndarray::Array2;
 use proptest::prelude::*;
 
@@ -122,12 +122,14 @@ fn a_weekly_cycle_is_forecast_as_a_cycle() {
     let peak = forecast.point.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1)).unwrap().0;
     // Day 60 is position 0 of the cycle, so the peak (position 4) is the 5th day.
     assert_eq!(peak, 4, "{:?}", forecast.point);
-    assert!(forecast
-        .lower
-        .iter()
-        .zip(&forecast.point)
-        .zip(&forecast.upper)
-        .all(|((l, p), u)| l <= p && p <= u));
+    assert!(
+        forecast
+            .lower
+            .iter()
+            .zip(&forecast.point)
+            .zip(&forecast.upper)
+            .all(|((l, p), u)| l <= p && p <= u)
+    );
 }
 
 #[test]

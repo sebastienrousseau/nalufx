@@ -4,20 +4,20 @@
 //! The router and its middleware.
 
 use crate::audit::AuditSink;
-use crate::auth::{authenticate, Limits};
+use crate::auth::{Limits, authenticate};
 use crate::config::{ApiConfig, MAX_BODY_BYTES};
 use crate::metrics::{self, Metrics};
-use crate::problem::{normalise, Problem, REQUEST_ID};
+use crate::problem::{Problem, REQUEST_ID, normalise};
 use crate::routes;
 use crate::telemetry;
+use axum::Router;
 use axum::http::{HeaderName, HeaderValue, Method, StatusCode};
 use axum::middleware::{from_fn, from_fn_with_state};
 use axum::routing::{get, post};
-use axum::Router;
 use nalufx_llms::provider::LlmProvider;
 use std::sync::Arc;
-use tower::limit::GlobalConcurrencyLimitLayer;
 use tower::ServiceBuilder;
+use tower::limit::GlobalConcurrencyLimitLayer;
 use tower_http::compression::CompressionLayer;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::limit::RequestBodyLimitLayer;

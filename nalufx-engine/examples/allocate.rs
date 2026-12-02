@@ -6,7 +6,7 @@
 //! Offline, on the synthetic returns in `nalufx-cli/data`:
 //! `cargo run -p nalufx-engine --example allocate`.
 
-use nalufx_engine::allocate::{by_name, AllocationInput, Constraints, METHODS};
+use nalufx_engine::allocate::{AllocationInput, Constraints, METHODS, by_name};
 use nalufx_engine::covariance::CovarianceEstimator;
 use ndarray::Array2;
 

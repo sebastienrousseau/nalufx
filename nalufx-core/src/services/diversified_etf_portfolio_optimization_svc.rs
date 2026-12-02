@@ -9,7 +9,7 @@ use crate::{
     errors::NaluFxError,
     services::{fetch_data_svc::fetch_data, processing_svc::calculate_daily_returns},
     utils::{
-        calculations::{calculate_optimal_allocation, DEFAULT_HORIZON_DAYS},
+        calculations::{DEFAULT_HORIZON_DAYS, calculate_optimal_allocation},
         currency::format_currency,
         date::format_date,
     },
@@ -106,9 +106,22 @@ fn write_report(
     investment: f64,
     today: OffsetDateTime,
 ) -> Result<(), NaluFxError> {
-    emit(file, "# Diversified ETF Allocation Report\n\n## Introduction\nExchange-Traded Funds (ETFs) are investment funds that trade like stocks. They hold assets such as stocks, commodities or bonds, and an arbitrage mechanism keeps their price close to their net asset value.")?;
-    emit(file, &format!("\n## ETF Selection\n**{etf}** was selected: of the ETFs compared, its daily returns have the highest ratio of mean to standard deviation, {ratio:.4} (an unannualised Sharpe ratio with a zero risk-free rate). No other criterion was used."))?;
-    emit(file, &format!("\n## Allocation Method\nThe daily returns of {etf} are forecast {DEFAULT_HORIZON_DAYS} days ahead with an exponential smoothing model (AutoETS). Each day is weighted by the inverse of its 95% forecast interval's width, so days the model is surer about get more. The weights sum to 100%; they reflect the forecast's uncertainty, not its expected return.\n\n- Allocation: {allocation:?}"))?;
+    emit(
+        file,
+        "# Diversified ETF Allocation Report\n\n## Introduction\nExchange-Traded Funds (ETFs) are investment funds that trade like stocks. They hold assets such as stocks, commodities or bonds, and an arbitrage mechanism keeps their price close to their net asset value.",
+    )?;
+    emit(
+        file,
+        &format!(
+            "\n## ETF Selection\n**{etf}** was selected: of the ETFs compared, its daily returns have the highest ratio of mean to standard deviation, {ratio:.4} (an unannualised Sharpe ratio with a zero risk-free rate). No other criterion was used."
+        ),
+    )?;
+    emit(
+        file,
+        &format!(
+            "\n## Allocation Method\nThe daily returns of {etf} are forecast {DEFAULT_HORIZON_DAYS} days ahead with an exponential smoothing model (AutoETS). Each day is weighted by the inverse of its 95% forecast interval's width, so days the model is surer about get more. The weights sum to 100%; they reflect the forecast's uncertainty, not its expected return.\n\n- Allocation: {allocation:?}"
+        ),
+    )?;
     plot(allocation);
     emit(
         file,
@@ -129,8 +142,14 @@ fn write_report(
             ),
         )?;
     }
-    emit(file, "\n## Risks and Limitations\n- **Market risk**: investments can lose value, and past performance is not indicative of future results.\n- **Concentration risk**: the whole amount goes to one ETF.\n- **Model risk**: the forecast is fitted to past prices only and does not anticipate news or regime changes.")?;
-    emit(file, "\n## Disclaimer\nThis report is for research and information only and is not financial advice. Consult a financial professional before making any investment decision.\n")
+    emit(
+        file,
+        "\n## Risks and Limitations\n- **Market risk**: investments can lose value, and past performance is not indicative of future results.\n- **Concentration risk**: the whole amount goes to one ETF.\n- **Model risk**: the forecast is fitted to past prices only and does not anticipate news or regime changes.",
+    )?;
+    emit(
+        file,
+        "\n## Disclaimer\nThis report is for research and information only and is not financial advice. Consult a financial professional before making any investment decision.\n",
+    )
 }
 
 /// Draws the allocation as a terminal line chart.

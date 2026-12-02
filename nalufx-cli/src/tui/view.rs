@@ -9,7 +9,7 @@ use super::model::{App, Screen};
 use crate::commands::{kebab, solver_line};
 use crate::error::CliError;
 use petitcarnets::bubbles::table::{Column, Row};
-use petitcarnets::style::{wrap, Color, Style};
+use petitcarnets::style::{Color, Style, wrap};
 
 const TITLE: Style = Style::new().bold(true);
 const ERROR: Style = Style::new().foreground(Color::Palette(9));

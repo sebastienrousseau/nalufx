@@ -5,7 +5,7 @@
 //! the provider, attempt number, status and latency. No span field or
 //! event ever holds the API key, the prompt or the reply.
 
-use nalufx_llms::adapters::openai_compatible::{OpenAiCompatible, OPENAI};
+use nalufx_llms::adapters::openai_compatible::{OPENAI, OpenAiCompatible};
 use nalufx_llms::http::Http;
 use nalufx_llms::provider::{ChatRequest, ClientConfig, LlmConfig, LlmProvider};
 use std::fmt::Write as _;

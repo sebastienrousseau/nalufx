@@ -4,8 +4,8 @@
 //! Equal weight: the baseline every other method must beat.
 
 use super::{Allocator, Constraints, Solution};
-use crate::covariance::Moments;
 use crate::AllocationError;
+use crate::covariance::Moments;
 
 /// `1 / n` to every asset. It ignores the moments entirely, and it is
 /// within any bounds that pass [`Constraints::check`], since `n * max >= 1`

@@ -6,9 +6,9 @@
 //! No matrix is inverted, so it stays stable on a near-singular
 //! covariance where minimum variance would load onto noise.
 
-use super::{project, Allocator, Constraints, Solution};
-use crate::covariance::Moments;
+use super::{Allocator, Constraints, Solution, project};
 use crate::AllocationError;
+use crate::covariance::Moments;
 use ndarray::Array2;
 
 /// Hierarchical risk parity:
@@ -171,7 +171,7 @@ fn cluster_variance(s: &Array2<f64>, members: &[usize]) -> f64 {
 #[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
-    use ndarray::{array, Array1};
+    use ndarray::{Array1, array};
 
     fn moments(covariance: Array2<f64>) -> Moments {
         let n = covariance.nrows();

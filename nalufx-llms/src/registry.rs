@@ -8,7 +8,7 @@ use crate::adapters::anthropic::{self, Anthropic};
 use crate::adapters::cli::{AiCli, AiTool};
 use crate::adapters::gemini::{self, Gemini};
 use crate::adapters::openai_compatible::{
-    Endpoint, OpenAiCompatible, AGY, CUSTOM, MISTRAL, OLLAMA, OPENAI,
+    AGY, CUSTOM, Endpoint, MISTRAL, OLLAMA, OPENAI, OpenAiCompatible,
 };
 use crate::error::LlmError;
 use crate::http::Http;
@@ -231,14 +231,16 @@ mod tests {
         let err =
             openai_compatible("openai_compatible", None, config(), http(), &|_| None).unwrap_err();
         assert!(matches!(&err, LlmError::Config(m) if m.contains(BASE_URL_VAR)), "{err}");
-        assert!(openai_compatible(
-            "openai_compatible",
-            Some("http://gpu:8000/v1".into()),
-            config(),
-            http(),
-            &|_| None
-        )
-        .is_ok());
+        assert!(
+            openai_compatible(
+                "openai_compatible",
+                Some("http://gpu:8000/v1".into()),
+                config(),
+                http(),
+                &|_| None
+            )
+            .is_ok()
+        );
     }
 
     #[test]

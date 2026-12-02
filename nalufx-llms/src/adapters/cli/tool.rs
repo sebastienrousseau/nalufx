@@ -99,11 +99,7 @@ impl AiTool {
     /// says whether a variable is set.
     #[must_use]
     pub fn cloud_vars(self, is_set: impl Fn(&str) -> bool) -> &'static [&'static str] {
-        if self == Self::Claude && is_set(BEDROCK_SWITCH) {
-            &BEDROCK_VARS
-        } else {
-            &[]
-        }
+        if self == Self::Claude && is_set(BEDROCK_SWITCH) { &BEDROCK_VARS } else { &[] }
     }
 
     /// The tool with this provider name.

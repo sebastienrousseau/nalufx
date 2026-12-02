@@ -7,7 +7,7 @@
 #![cfg(unix)]
 
 use async_trait::async_trait;
-use nalufx_api::app::{app, AppState};
+use nalufx_api::app::{AppState, app};
 use nalufx_api::auth::hash_key;
 use nalufx_api::config::ApiConfig;
 use nalufx_api::server::serve_until_signal;

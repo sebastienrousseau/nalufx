@@ -22,11 +22,11 @@
 //! return and fat tails, so it compares scenarios rather than predicting
 //! a loss.
 
+use crate::AllocationError;
 use crate::allocate::{
-    usable_variances, AllocationInput, Allocator, Constraints, GroupMinimum, GROUP_TOLERANCE,
+    AllocationInput, Allocator, Constraints, GROUP_TOLERANCE, GroupMinimum, usable_variances,
 };
 use crate::covariance::Moments;
-use crate::AllocationError;
 use ndarray::{Array1, Array2};
 use serde::{Deserialize, Serialize};
 

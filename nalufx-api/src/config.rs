@@ -22,7 +22,7 @@
 //! `printf %s "$KEY" | sha256sum` (or `sha512sum`, then prefix the entry
 //! with `sha512:`).
 
-use crate::config_file::{ConfigFile, CONFIG_VAR};
+use crate::config_file::{CONFIG_VAR, ConfigFile};
 use crate::key_hash::KeyHash;
 use crate::telemetry::{LogFormat, LogSink};
 use std::net::SocketAddr;

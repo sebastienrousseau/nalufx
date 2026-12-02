@@ -8,7 +8,7 @@
 use async_trait::async_trait;
 use nalufx_llms::error::LlmError;
 use nalufx_llms::provider::{ChatRequest, ChatResponse, LlmProvider, TokenUsage};
-use nalufx_llms::report::{generate, ReportInput, MAX_CONTEXT_CHARS};
+use nalufx_llms::report::{MAX_CONTEXT_CHARS, ReportInput, generate};
 use std::sync::Mutex;
 
 /// Records each request and answers with a fixed reply.

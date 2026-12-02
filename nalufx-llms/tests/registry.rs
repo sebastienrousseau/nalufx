@@ -9,7 +9,7 @@
 use nalufx_llms::error::LlmError;
 use nalufx_llms::http::Http;
 use nalufx_llms::provider::{ChatRequest, ClientConfig, LlmConfig};
-use nalufx_llms::registry::{from_lookup, BASE_URL_VAR, PROVIDERS};
+use nalufx_llms::registry::{BASE_URL_VAR, PROVIDERS, from_lookup};
 use serde_json::json;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};

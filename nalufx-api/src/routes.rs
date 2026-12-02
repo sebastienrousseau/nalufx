@@ -4,19 +4,19 @@
 //! The routes, their request bodies and their errors.
 
 use crate::app::AppState;
-use crate::audit::{audit_allocation, audit_report, Caller};
+use crate::audit::{Caller, audit_allocation, audit_report};
 use crate::auth::KeyId;
 use crate::metrics::LlmCall;
 use crate::problem::Problem;
-use axum::extract::{Extension, State};
-use axum::http::{header, HeaderMap, StatusCode};
-use axum::response::{IntoResponse, Response};
 use axum::Json;
-use nalufx_engine::allocate::{by_name, Allocation, AllocationInput, Constraints};
-use nalufx_engine::covariance::CovarianceEstimator;
-use nalufx_engine::forecast::{forecast_seasonal, forecast_time_series, IntervalForecast};
-use nalufx_engine::horizon::DEFAULT_HORIZON_DAYS;
+use axum::extract::{Extension, State};
+use axum::http::{HeaderMap, StatusCode, header};
+use axum::response::{IntoResponse, Response};
 use nalufx_engine::AllocationError;
+use nalufx_engine::allocate::{Allocation, AllocationInput, Constraints, by_name};
+use nalufx_engine::covariance::CovarianceEstimator;
+use nalufx_engine::forecast::{IntervalForecast, forecast_seasonal, forecast_time_series};
+use nalufx_engine::horizon::DEFAULT_HORIZON_DAYS;
 use nalufx_llms::error::LlmError;
 use nalufx_llms::report::{self, Report, ReportInput};
 use ndarray::Array2;

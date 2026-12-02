@@ -14,10 +14,10 @@
 //! naive forecast on the same training window. A MASE under 1 is better
 //! than that naive forecast was in sample.
 
-use crate::forecast::{
-    forecast_seasonal, forecast_time_series, validate_series, IntervalForecast, FORECAST_LEVEL,
-};
 use crate::AllocationError;
+use crate::forecast::{
+    FORECAST_LEVEL, IntervalForecast, forecast_seasonal, forecast_time_series, validate_series,
+};
 use serde::{Deserialize, Serialize};
 
 /// How the origin rolls through the series.
@@ -204,9 +204,5 @@ fn naive_scale(train: &[f64], cycle: usize) -> Result<f64, AllocationError> {
     }
     let n = (train.len() - cycle) as f64;
     let scale = train.windows(cycle + 1).map(|w| (w[cycle] - w[0]).abs()).sum::<f64>() / n;
-    if scale > 0.0 && scale.is_finite() {
-        Ok(scale)
-    } else {
-        Err(AllocationError::InvalidData)
-    }
+    if scale > 0.0 && scale.is_finite() { Ok(scale) } else { Err(AllocationError::InvalidData) }
 }

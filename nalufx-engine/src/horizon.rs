@@ -6,8 +6,8 @@
 //! This weights the days of a single series' forecast by inverse
 //! volatility. To allocate across assets, use [`crate::allocate`].
 
-use crate::forecast::{forecast_time_series, validate_series, IntervalForecast};
-use crate::{check_outliers, AllocationError};
+use crate::forecast::{IntervalForecast, forecast_time_series, validate_series};
+use crate::{AllocationError, check_outliers};
 
 /// The horizon, in days, of the allocations and forecasts NaluFX reports
 /// when a caller does not choose one.
@@ -138,11 +138,7 @@ fn resolved_widths(forecast: &IntervalForecast) -> Vec<f64> {
         .zip(forecast.lower.iter().zip(&forecast.upper))
         .map(|(width, (lo, hi))| {
             let floor = NOISE_ULPS * f64::EPSILON * lo.abs().max(hi.abs()).max(f64::MIN_POSITIVE);
-            if width <= floor {
-                0.0
-            } else {
-                width
-            }
+            if width <= floor { 0.0 } else { width }
         })
         .collect()
 }

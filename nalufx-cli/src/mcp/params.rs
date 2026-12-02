@@ -5,7 +5,7 @@
 //! path, and every size is capped, so an agent cannot make the server
 //! read a file or run without bound.
 
-use nalufx_engine::allocate::{by_name, AllocationInput, Allocator, Constraints};
+use nalufx_engine::allocate::{AllocationInput, Allocator, Constraints, by_name};
 use nalufx_engine::covariance::CovarianceEstimator;
 use nalufx_engine::stress::StressPlan;
 use ndarray::Array2;

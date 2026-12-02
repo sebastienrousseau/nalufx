@@ -5,8 +5,8 @@
 
 use crate::horizon::MAX_ABS_DAILY_RETURN;
 use crate::{
-    check_empty_inputs, check_input_lengths, check_invalid_data, check_outliers,
-    fill_feature_matrix, normalize_features, AllocationError,
+    AllocationError, check_empty_inputs, check_input_lengths, check_invalid_data, check_outliers,
+    fill_feature_matrix, normalize_features,
 };
 use ndarray::Array2;
 

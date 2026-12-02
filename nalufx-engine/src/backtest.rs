@@ -8,9 +8,9 @@
 //! rebalances the weights drift with the assets' returns, and each
 //! rebalance pays its turnover times the cost.
 
+use crate::AllocationError;
 use crate::allocate::{AllocationInput, Allocator, Constraints};
 use crate::covariance::CovarianceEstimator;
-use crate::AllocationError;
 use ndarray::{Array2, ArrayView1, Axis, Slice};
 use serde::{Deserialize, Serialize};
 

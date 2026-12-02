@@ -9,7 +9,7 @@
 //! cyclical coordinate descent for risk parity, scipy's clustering for
 //! HRP), on returns both sides build bit for bit from the same LCG.
 
-use nalufx_engine::allocate::{by_name, AllocationInput, Constraints, METHODS};
+use nalufx_engine::allocate::{AllocationInput, Constraints, METHODS, by_name};
 use nalufx_engine::covariance::CovarianceEstimator;
 use ndarray::Array2;
 use serde_json::Value;

@@ -9,7 +9,7 @@ members = ["nalufx-api", "nalufx-cli", "nalufx-core", "nalufx-engine", "nalufx-l
 # Workspace package metadata.
 authors = ["NaluFX Contributors"]
 categories = ["finance", "command-line-utilities", "data-structures"]
-edition = "2021"
+edition = "2024"
 exclude = ["/.git/*", "/.github/*", "/.gitignore", "/.vscode/*"]
 homepage = "https://nalufx.com/"
 license = "MIT OR Apache-2.0"

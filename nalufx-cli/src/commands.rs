@@ -13,16 +13,16 @@ use crate::cli::{
 use crate::error::CliError;
 use crate::input;
 use crate::settings;
-use comfy_table::{presets::UTF8_FULL_CONDENSED, Cell, CellAlignment, Table};
+use comfy_table::{Cell, CellAlignment, Table, presets::UTF8_FULL_CONDENSED};
 use nalufx_api::config_file::ConfigFile;
-use nalufx_engine::allocate::{by_name, Allocation, AllocationInput, Constraints};
+use nalufx_engine::allocate::{Allocation, AllocationInput, Constraints, by_name};
 use nalufx_engine::covariance::CovarianceEstimator;
-use nalufx_engine::forecast::{forecast_seasonal, forecast_time_series, IntervalForecast};
+use nalufx_engine::forecast::{IntervalForecast, forecast_seasonal, forecast_time_series};
 use nalufx_llms::adapters::cli::AiTool;
 use nalufx_llms::http::Http;
 use nalufx_llms::provider::ClientConfig;
-use nalufx_llms::registry::{local, PROVIDERS};
-use nalufx_llms::report::{generate, Report, ReportInput};
+use nalufx_llms::registry::{PROVIDERS, local};
+use nalufx_llms::report::{Report, ReportInput, generate};
 use std::io::{IsTerminal, Write};
 use std::path::Path;
 
@@ -70,11 +70,7 @@ fn run_local(command: Command, config: Option<&Path>) -> Result<String, CliError
 
 /// `nalufx methods` or `nalufx providers`.
 fn listing(command: &Command) -> String {
-    if matches!(command, Command::Methods) {
-        methods()
-    } else {
-        providers()
-    }
+    if matches!(command, Command::Methods) { methods() } else { providers() }
 }
 
 /// `nalufx allocate`.
@@ -293,11 +289,7 @@ fn providers() -> String {
     for p in PROVIDERS {
         let var = key_variable(p);
         let set = var.map_or("not needed", |v| {
-            if std::env::var(v).is_ok_and(|k| !k.is_empty()) {
-                "yes"
-            } else {
-                "no"
-            }
+            if std::env::var(v).is_ok_and(|k| !k.is_empty()) { "yes" } else { "no" }
         });
         let _ = t.add_row(vec![p, var.unwrap_or("-"), set]);
     }

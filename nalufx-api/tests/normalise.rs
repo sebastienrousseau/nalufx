@@ -5,11 +5,11 @@
 //! the app puts in front of it: what it does with no request id, and
 //! with an informational status.
 
-use axum::body::Body;
-use axum::http::{header, Request, StatusCode};
-use axum::routing::get;
 use axum::Router;
-use nalufx_api::problem::{normalise, REQUEST_ID};
+use axum::body::Body;
+use axum::http::{Request, StatusCode, header};
+use axum::routing::get;
+use nalufx_api::problem::{REQUEST_ID, normalise};
 use tower::ServiceExt;
 
 fn router() -> Router {

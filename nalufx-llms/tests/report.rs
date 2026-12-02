@@ -6,12 +6,12 @@
 
 use nalufx_llms::adapters::anthropic::Anthropic;
 use nalufx_llms::adapters::gemini::Gemini;
-use nalufx_llms::adapters::openai_compatible::{OpenAiCompatible, OLLAMA};
+use nalufx_llms::adapters::openai_compatible::{OLLAMA, OpenAiCompatible};
 use nalufx_llms::error::LlmError;
 use nalufx_llms::http::Http;
 use nalufx_llms::provider::{ClientConfig, LlmConfig, LlmProvider};
-use nalufx_llms::report::{generate, ReportInput, SCHEMA};
-use serde_json::{json, Value};
+use nalufx_llms::report::{ReportInput, SCHEMA, generate};
+use serde_json::{Value, json};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

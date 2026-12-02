@@ -12,7 +12,7 @@ use crate::{
     errors::NaluFxError,
     services::{fetch_data_svc::fetch_data, processing_svc::calculate_daily_returns},
     utils::{
-        calculations::{calculate_optimal_allocation, DEFAULT_HORIZON_DAYS},
+        calculations::{DEFAULT_HORIZON_DAYS, calculate_optimal_allocation},
         date::validate_date,
     },
 };
@@ -66,7 +66,9 @@ pub async fn generate_analysis(
             "horizon_days": DEFAULT_HORIZON_DAYS,
             "daily_weights": allocation,
         }),
-        context: format!("A single-stock allocation of {initial_investment:.2} to {ticker} over the next {DEFAULT_HORIZON_DAYS} trading days."),
+        context: format!(
+            "A single-stock allocation of {initial_investment:.2} to {ticker} over the next {DEFAULT_HORIZON_DAYS} trading days."
+        ),
     };
     let commentary = report::generate(provider, &input).await?;
     let dates = (start_date, end_date);
@@ -111,7 +113,9 @@ fn print_report(r: &Report<'_>) {
     println!("- **Initial Investment:** ${:.2}\n", r.initial_investment);
 
     println!("--- Methodology ---\n");
-    println!("The daily returns of {ticker} over the date range are forecast {DEFAULT_HORIZON_DAYS} trading days ahead with an exponential smoothing model (AutoETS). Each of those days is weighted by the inverse of its 95% forecast interval's width, so the days the model is surer about get more of the investment. The weights sum to 100%. The method uses the uncertainty of the forecast only, not its expected return.\n");
+    println!(
+        "The daily returns of {ticker} over the date range are forecast {DEFAULT_HORIZON_DAYS} trading days ahead with an exponential smoothing model (AutoETS). Each of those days is weighted by the inverse of its 95% forecast interval's width, so the days the model is surer about get more of the investment. The weights sum to 100%. The method uses the uncertainty of the forecast only, not its expected return.\n"
+    );
 
     println!("--- Allocation ---\n");
     for (day, weight) in r.allocation.iter().enumerate() {
@@ -133,10 +137,14 @@ fn print_report(r: &Report<'_>) {
     println!("\n{}\n", r.commentary.disclaimer);
 
     println!("--- Risks ---\n");
-    println!("Investing in {ticker} carries market, economic and company-specific risks. A forecast from past prices does not anticipate news, and its interval is only as good as the model's fit.");
+    println!(
+        "Investing in {ticker} carries market, economic and company-specific risks. A forecast from past prices does not anticipate news, and its interval is only as good as the model's fit."
+    );
 
     println!("\n--- Disclaimer ---\n");
-    println!("This report is for research and information only and is not financial advice. Past performance is not indicative of future results. Consult a financial professional before making any investment decision.");
+    println!(
+        "This report is for research and information only and is not financial advice. Past performance is not indicative of future results. Consult a financial professional before making any investment decision."
+    );
 }
 
 /// The smallest and largest weight; `(0.0, 0.0)` for no weights.

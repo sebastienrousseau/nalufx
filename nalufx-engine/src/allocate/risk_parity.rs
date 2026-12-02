@@ -3,10 +3,10 @@
 
 //! Risk parity: every asset contributes the same share of the variance.
 
-use super::{project, Allocator, Constraints, Solution};
+use super::{Allocator, Constraints, Solution, project};
+use crate::AllocationError;
 use crate::covariance::Moments;
 use crate::linalg::solve_spd;
-use crate::AllocationError;
 use ndarray::{Array1, Array2};
 
 /// Equal risk contribution: `w_i (S w)_i` is the same for every asset.

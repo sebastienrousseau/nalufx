@@ -4,18 +4,18 @@
 //! The API, driven in process with `tower::ServiceExt::oneshot`.
 
 use async_trait::async_trait;
-use axum::body::{to_bytes, Body};
-use axum::http::{header, Request, StatusCode};
 use axum::Router;
-use nalufx_api::app::{app, AppState};
+use axum::body::{Body, to_bytes};
+use axum::http::{Request, StatusCode, header};
+use nalufx_api::app::{AppState, app};
 use nalufx_api::auth::hash_key;
 use nalufx_api::config::ApiConfig;
-use nalufx_api::problem::{Problem, PROBLEM_JSON};
+use nalufx_api::problem::{PROBLEM_JSON, Problem};
 use nalufx_llms::error::LlmError;
 use nalufx_llms::provider::{ChatRequest, ChatResponse, LlmProvider, TokenUsage};
-use serde_json::{json, Value};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use serde_json::{Value, json};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 use tokio::sync::Semaphore;
 use tower::ServiceExt;
@@ -114,9 +114,11 @@ fn returns() -> Value {
 }
 
 fn history() -> Value {
-    json!((0..60)
-        .map(|i| 1000.0 + 25.0 * (f64::from(i) * 0.7).sin() + f64::from(i))
-        .collect::<Vec<_>>())
+    json!(
+        (0..60)
+            .map(|i| 1000.0 + 25.0 * (f64::from(i) * 0.7).sin() + f64::from(i))
+            .collect::<Vec<_>>()
+    )
 }
 
 #[tokio::test]

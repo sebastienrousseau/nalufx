@@ -4,7 +4,7 @@
 //! `nalufx mcp`, end to end: a JSON-RPC client on the binary's standard
 //! input and output, as an agent's MCP client would drive it.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};

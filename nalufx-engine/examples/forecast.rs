@@ -7,7 +7,7 @@
 //! Offline, on the synthetic cash flows in `nalufx-cli/data`:
 //! `cargo run -p nalufx-engine --example forecast`.
 
-use nalufx_engine::forecast::{forecast_seasonal, forecast_time_series, IntervalForecast};
+use nalufx_engine::forecast::{IntervalForecast, forecast_seasonal, forecast_time_series};
 
 /// The sample file: `day,net_cash_flow`, one row per day.
 const CASH: &str = include_str!("../../nalufx-cli/data/sample-cash.csv");
