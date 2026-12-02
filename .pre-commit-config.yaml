@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: MIT OR Apache-2.0
+#
+# Fast checks before each commit, the same tools and versions as CI:
+#   pipx install pre-commit && pre-commit install
+# Every hook is local, so no hook code is fetched from another repository;
+# pre-commit installs the pinned tools (from PyPI and npm) in its own
+# environments. The slower gate (clippy, tests, docs) is `make check`.
+repos:
+  - repo: local
+    hooks:
+      - id: rustfmt
+        name: cargo fmt
+        entry: cargo fmt --all -- --check
+        language: system
+        types: [rust]
+        pass_filenames: false
+      - id: codespell
+        name: codespell
+        entry: codespell
+        language: python
+        additional_dependencies: [codespell==2.4.1]
+        pass_filenames: false
+      - id: markdownlint
+        name: markdownlint-cli2
+        entry: markdownlint-cli2
+        language: node
+        additional_dependencies: [markdownlint-cli2@0.18.1]
+        types: [markdown]
+      - id: check-versions
+        name: install lines name the current version
+        entry: python3 scripts/check-versions.py
+        language: system
+        files: ^(README\.md|docs/src/quick-start\.md|docs/packaging\.md|nalufx-engine/README\.md|Cargo\.toml)$
+        pass_filenames: false
+      - id: reuse
+        name: REUSE
+        entry: reuse lint
+        language: python
+        additional_dependencies: [reuse==6.2.0]
+        pass_filenames: false
