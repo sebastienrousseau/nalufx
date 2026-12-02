@@ -84,11 +84,12 @@ pub trait Authenticator: Send + Sync + std::fmt::Debug {
     fn authenticate<'a>(&'a self, headers: &'a HeaderMap) -> AuthFuture<'a>;
 }
 
-/// The per-key token buckets.
+/// The per-caller token buckets, keyed by the caller's id (an API key's
+/// id or a [`Principal::id`]), which is not a secret.
 #[derive(Debug)]
 pub struct Limits {
-    general: DefaultKeyedRateLimiter<[u8; 32]>,
-    report: DefaultKeyedRateLimiter<[u8; 32]>,
+    general: DefaultKeyedRateLimiter<String>,
+    report: DefaultKeyedRateLimiter<String>,
 }
 
 impl Limits {
@@ -103,11 +104,12 @@ impl Limits {
         }
     }
 
-    /// `None` if the call may go ahead, or the seconds to wait.
+    /// `None` if the caller's call may go ahead, or the seconds to wait.
     #[must_use]
-    pub fn check(&self, key: &[u8; 32], report: bool) -> Option<u64> {
-        let wait = |limiter: &DefaultKeyedRateLimiter<[u8; 32]>| {
-            limiter.check_key(key).err().map(|not_until| {
+    pub fn check(&self, caller: &str, report: bool) -> Option<u64> {
+        let caller = caller.to_owned();
+        let wait = |limiter: &DefaultKeyedRateLimiter<String>| {
+            limiter.check_key(&caller).err().map(|not_until| {
                 let secs = not_until.wait_time_from(DefaultClock::default().now()).as_secs_f64();
                 (secs.ceil() as u64).max(1)
             })
@@ -131,10 +133,10 @@ pub async fn authenticate(
         Ok(principal) => principal,
         Err(Refusal(detail)) => return unauthorized(&detail),
     };
-    let bucket = hash_key(&principal.id);
     let _ = tracing::Span::current().record("key_id", principal.id.as_str());
+    let over = state.limits.check(&principal.id, request.uri().path() == REPORT_PATH);
     let _ = request.extensions_mut().insert(KeyId(principal.id));
-    if let Some(seconds) = state.limits.check(&bucket, request.uri().path() == REPORT_PATH) {
+    if let Some(seconds) = over {
         let detail = format!("this key is over its rate limit; retry in {seconds} s");
         return Problem::new(StatusCode::TOO_MANY_REQUESTS, detail)
             .retry_after(seconds)
@@ -185,20 +187,18 @@ mod tests {
     #[test]
     fn a_key_over_its_rate_is_told_how_long_to_wait() {
         let limits = Limits::per_minute(2, 1);
-        let key = hash_key("k");
-        assert_eq!(limits.check(&key, false), None);
-        assert_eq!(limits.check(&key, false), None);
-        assert!(limits.check(&key, false).is_some_and(|s| (1..=60).contains(&s)));
+        assert_eq!(limits.check("k", false), None);
+        assert_eq!(limits.check("k", false), None);
+        assert!(limits.check("k", false).is_some_and(|s| (1..=60).contains(&s)));
         // Another key has its own bucket.
-        assert_eq!(limits.check(&hash_key("other"), false), None);
+        assert_eq!(limits.check("other", false), None);
     }
 
     #[test]
     fn reports_have_their_own_smaller_bucket() {
         let limits = Limits::per_minute(100, 1);
-        let key = hash_key("k");
-        assert_eq!(limits.check(&key, true), None);
-        assert!(limits.check(&key, true).is_some());
-        assert_eq!(limits.check(&key, false), None, "the general bucket still has room");
+        assert_eq!(limits.check("k", true), None);
+        assert!(limits.check("k", true).is_some());
+        assert_eq!(limits.check("k", false), None, "the general bucket still has room");
     }
 }

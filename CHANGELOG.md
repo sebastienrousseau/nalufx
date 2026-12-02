@@ -44,8 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The API's rate limits are keyed by the caller's id (an API key's id,
-  or an authenticator's principal) instead of the raw key's hash; each
-  key still has its own buckets.
+  or an authenticator's principal) instead of a hash of the key; each
+  key still has its own buckets, and no identifier is hashed for them.
 - `parse_ymd` is split into scanning and calendar conversion, so the
   complexity baseline is empty: no function is over a ceiling (#92).
 - The CI `Docs` step denies rustdoc warnings (#93); two doc errors that
