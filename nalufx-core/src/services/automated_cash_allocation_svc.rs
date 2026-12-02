@@ -105,6 +105,7 @@ fn percent_return(start: f64, end: f64) -> Result<f64, AllocationError> {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

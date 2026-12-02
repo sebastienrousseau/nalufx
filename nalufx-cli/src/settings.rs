@@ -164,9 +164,11 @@ fn check_text(check: &Check) -> String {
         || "No configuration file (pass --config or set NALUFX_CONFIG).".to_string(),
         |f| format!("Configuration file: {f}"),
     );
-    let key = check.provider_key.as_ref().map_or(String::new(), |k| {
-        let state = if k.set { "is set" } else { "is not set" };
-        format!("\nThe provider's key, {}, {state}.", k.variable)
-    });
+    // A missing key has already failed the check (`provider_starts`), so
+    // a key shown here is set.
+    let key = check
+        .provider_key
+        .as_ref()
+        .map_or(String::new(), |k| format!("\nThe provider's key, {}, is set.", k.variable));
     format!("{file}\n{t}{key}\nThe configuration is valid.")
 }

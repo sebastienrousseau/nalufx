@@ -146,6 +146,7 @@ fn env_var(name: &str) -> Option<String> {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
     use crate::provider::ClientConfig;

@@ -101,6 +101,7 @@ pub fn align_returns(series: &[Vec<f64>]) -> Result<Array2<f64>, AllocationError
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

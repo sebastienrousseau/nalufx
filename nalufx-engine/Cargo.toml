@@ -23,6 +23,8 @@ path = "src/lib.rs"
 # OpenAPI schemas for the types the HTTP API exchanges (the `openapi`
 # feature); off by default, so the library has no HTTP-facing dependency.
 utoipa = { version = "6", optional = true }
+# JSON Schemas for the MCP server's tool inputs and outputs (`schema`).
+schemars = { version = "1.2", optional = true }
 # Provides the `Fit` and `Predict` traits AutoETS and MSTL implement.
 augurs-core = "0.10.2"
 augurs-ets = { version = "0.10.2", features = ["mstl"] }
@@ -41,6 +43,7 @@ nalgebra = { version = "0.35", default-features = false, features = ["std"] }
 [features]
 default = []
 openapi = ["dep:utoipa"]
+schema = ["dep:schemars"]
 
 [dev-dependencies]
 criterion = { version = "0.8", default-features = false }
@@ -51,6 +54,9 @@ name = "allocate"
 harness = false
 
 [lints.rust]
+# cargo-llvm-cov sets cfg(coverage_nightly) on nightly, where test modules
+# are left out of the coverage measure.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(coverage_nightly)"] }
 # Linting configuration.
 ## Forbid: no crate in nalufx needs unsafe code.
 unsafe_code = "forbid"

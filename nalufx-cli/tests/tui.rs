@@ -219,3 +219,64 @@ fn accessible_mode_prints_plain_lines() {
     assert!(out.contains("equal-weight allocation"), "{out}");
     assert!(out.contains("20.00%"), "{out}");
 }
+
+/// Typing a filter on the method list sends keys to the list, `q`
+/// included, and Enter then runs the method the filter left.
+#[test]
+fn the_method_list_can_be_filtered_and_chosen_from() {
+    let mut test = start();
+    press(&mut test, KeyCode::Enter, 1);
+    assert_eq!(test.model().screen(), Screen::Methods);
+    test.type_text("/risk");
+    press(&mut test, KeyCode::Enter, 1);
+    test.type_text("q");
+    assert!(!test.wait_finished(Duration::from_millis(10)), "q quit a filtered list");
+    press(&mut test, KeyCode::Enter, 1);
+    shows(&test, "risk-parity allocation");
+}
+
+/// Space on a filter that matched nothing has nothing to toggle.
+#[test]
+fn space_on_an_empty_filter_does_nothing() {
+    let mut test = start();
+    test.type_text("/zzz");
+    press(&mut test, KeyCode::Enter, 1);
+    test.type_text(" ");
+    assert_eq!(test.model().screen(), Screen::Tickers);
+    assert!(!test.wait_finished(Duration::from_millis(10)));
+}
+
+/// The days input keeps its own time (its cursor blinks) while it waits.
+#[test]
+fn the_days_input_keeps_time_while_it_waits() {
+    let mut test = start();
+    choose(&mut test, 5);
+    assert_eq!(test.model().screen(), Screen::Days);
+    test.advance(Duration::from_secs(2));
+    test.type_text("3");
+    press(&mut test, KeyCode::Enter, 1);
+    shows(&test, "Day");
+}
+
+/// The spinner's next tick is still on the clock when a result arrives;
+/// arriving later on another screen, it changes nothing there.
+#[test]
+fn a_late_spinner_tick_is_ignored_on_any_screen() {
+    let mut test = start();
+    choose(&mut test, 1);
+    shows(&test, "min-variance allocation");
+    press(&mut test, KeyCode::Esc, 2);
+    assert_eq!(test.model().screen(), Screen::Tickers);
+    test.advance(Duration::from_secs(1));
+    assert_eq!(test.model().screen(), Screen::Tickers);
+
+    choose(&mut test, 5);
+    test.type_text("3");
+    press(&mut test, KeyCode::Enter, 1);
+    shows(&test, "Day");
+    press(&mut test, KeyCode::Esc, 1);
+    press(&mut test, KeyCode::Enter, 1);
+    assert_eq!(test.model().screen(), Screen::Days);
+    test.advance(Duration::from_secs(1));
+    assert_eq!(test.model().screen(), Screen::Days);
+}

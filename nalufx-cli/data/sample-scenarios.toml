@@ -1,0 +1,48 @@
+# Stress scenarios for sample-returns.csv. Run:
+#   nalufx stress --file nalufx-cli/data/sample-returns.csv \
+#     --scenarios nalufx-cli/data/sample-scenarios.toml --max-weight 0.4
+#
+# Synthetic, like the returns: the buckets and shocks illustrate the
+# format and are not a recommendation.
+
+# Days over which each portfolio's expected drawdown is measured.
+horizon_days = 21
+
+# Liquidity buckets: how many days each asset takes to turn into cash,
+# and the least share of the portfolio each must hold. Every asset is in
+# exactly one bucket.
+[[buckets]]
+name = "operating"
+days = 1
+min_weight = 0.10
+assets = ["BOND"]
+
+[[buckets]]
+name = "reserve"
+days = 5
+assets = ["CREDIT", "GOLD"]
+
+[[buckets]]
+name = "strategic"
+days = 30
+assets = ["EQUITY", "SMALL"]
+
+# Each scenario may combine: volatility (a multiplier), correlation (every
+# pair set to it), frozen (assets that can be neither sold nor bought) and
+# outflow (a share of the portfolio to pay out within some days).
+[[scenarios]]
+name = "redemptions"
+outflow = { share = 0.30, days = 10 }
+
+[[scenarios]]
+name = "volatility doubled"
+volatility = 2.0
+
+[[scenarios]]
+name = "correlations at 0.9"
+correlation = 0.9
+
+[[scenarios]]
+name = "credit frozen"
+frozen = ["CREDIT"]
+outflow = { share = 0.50, days = 5 }

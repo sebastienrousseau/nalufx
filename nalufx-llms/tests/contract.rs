@@ -301,3 +301,33 @@ mod request_shape {
         sends(openai(), &[("authorization", "Bearer test-key")], body, json_mode).await;
     }
 }
+
+/// Gemini calls the model's earlier turns `model`, not `assistant`.
+#[tokio::test]
+async fn gemini_sends_an_earlier_model_turn_as_model() {
+    use nalufx_llms::provider::{Message, Role};
+    let adapter = gemini();
+    let server = MockServer::start().await;
+    let body = json!({ "contents": [
+        { "role": "user", "parts": [{ "text": "Describe it." }] },
+        { "role": "model", "parts": [{ "text": "Bonds lead." }] },
+        { "role": "user", "parts": [{ "text": "Why?" }] }
+    ] });
+    Mock::given(method("POST"))
+        .and(path(adapter.path))
+        .and(body_partial_json(body))
+        .respond_with(ResponseTemplate::new(200).set_body_string(adapter.success))
+        .mount(&server)
+        .await;
+    let turn = |role, content: &str| Message { role, content: content.to_string() };
+    let request = ChatRequest {
+        messages: vec![
+            turn(Role::User, "Describe it."),
+            turn(Role::Assistant, "Bonds lead."),
+            turn(Role::User, "Why?"),
+        ],
+        ..ChatRequest::default()
+    };
+    let provider = (adapter.build)(http(1, Duration::from_secs(5)), &server.uri());
+    assert!(provider.complete(&request).await.is_ok(), "the body had the model turn");
+}

@@ -48,12 +48,23 @@ async fn dispatch(command: Command, config: Option<&Path>) -> Result<String, Cli
         Command::Allocate(args) => allocate(&args).await,
         Command::Forecast(args) => forecast(&args),
         Command::Backtest(args) => crate::backtest::backtest(&args).await,
+        Command::Stress(args) => crate::stress::stress(&args).await,
         Command::Report(args) => report(&args, config).await,
-        Command::Ai(args) => ai_command(args, config),
-        Command::Methods | Command::Providers => Ok(listing(&command)),
         Command::Serve(args) => serve(&args, config).await,
+        Command::Mcp => crate::mcp::serve().await.map(|()| String::new()),
+        other => run_local(other, config),
+    }
+}
+
+/// The commands that compute nothing: listings, settings and the TUI.
+/// `dispatch` handles the others, so they never reach here.
+fn run_local(command: Command, config: Option<&Path>) -> Result<String, CliError> {
+    match command {
+        Command::Ai(args) => ai_command(args, config),
         Command::Config(args) => config_command(args, config),
         Command::Tui(args) => tui(&args),
+        Command::Methods | Command::Providers => Ok(listing(&command)),
+        _ => Ok(String::new()),
     }
 }
 
@@ -414,6 +425,7 @@ fn writer(provider: &str, model: &str) -> String {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

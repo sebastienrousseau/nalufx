@@ -4,7 +4,7 @@
 //! Minimum variance and mean-variance, as quadratic programmes solved
 //! with clarabel, a pure-Rust interior-point solver.
 
-use super::{project, Allocator, Constraints, Solution};
+use super::{project, Allocator, Constraints, GroupMinimum, Solution};
 use crate::covariance::Moments;
 use crate::AllocationError;
 use clarabel::algebra::CscMatrix;
@@ -30,8 +30,17 @@ impl Allocator for MinVariance {
         moments: &Moments,
         constraints: &Constraints,
     ) -> Result<Solution, AllocationError> {
+        self.solve_with_groups(moments, constraints, &[])
+    }
+
+    fn solve_with_groups(
+        &self,
+        moments: &Moments,
+        constraints: &Constraints,
+        groups: &[GroupMinimum],
+    ) -> Result<Solution, AllocationError> {
         let n = moments.mean.len();
-        solve_qp(&moments.covariance, &vec![0.0; n], constraints)
+        solve_qp(&moments.covariance, &vec![0.0; n], constraints, groups)
     }
 }
 
@@ -94,14 +103,35 @@ impl Allocator for MeanVariance {
         moments: &Moments,
         constraints: &Constraints,
     ) -> Result<Solution, AllocationError> {
+        self.solve_with_groups(moments, constraints, &[])
+    }
+
+    fn solve_with_groups(
+        &self,
+        moments: &Moments,
+        constraints: &Constraints,
+        groups: &[GroupMinimum],
+    ) -> Result<Solution, AllocationError> {
         let p = &moments.covariance * self.risk_aversion;
         let q: Vec<f64> = moments.mean.iter().map(|m| -m).collect();
-        solve_qp(&p, &q, constraints)
+        solve_qp(&p, &q, constraints, groups)
     }
 }
 
-/// Minimises `0.5 w' P w + q' w` subject to `sum(w) = 1` and
-/// `min <= w <= max`.
+/// The weights nearest to `weights`, in Euclidean distance, that meet
+/// the bounds, the budget and every group minimum.
+pub(crate) fn nearest(
+    weights: &[f64],
+    constraints: &Constraints,
+    groups: &[GroupMinimum],
+) -> Result<Vec<f64>, AllocationError> {
+    let n = weights.len();
+    let q: Vec<f64> = weights.iter().map(|w| -w).collect();
+    Ok(solve_qp(&Array2::eye(n), &q, constraints, groups)?.weights)
+}
+
+/// Minimises `0.5 w' P w + q' w` subject to `sum(w) = 1`,
+/// `min <= w <= max` and, for each group, `sum(w[members]) >= minimum`.
 ///
 /// The problem is first divided by the average of `P`'s diagonal, which
 /// leaves the optimum where it is. Daily covariances are about 1e-4, and
@@ -116,13 +146,15 @@ fn solve_qp(
     p: &Array2<f64>,
     q: &[f64],
     constraints: &Constraints,
+    groups: &[GroupMinimum],
 ) -> Result<Solution, AllocationError> {
     let n = q.len();
     let scale = problem_scale(p);
     let p = p / scale;
     let q: Vec<f64> = q.iter().map(|v| v / scale).collect();
-    let (a, b) = constraint_matrix(n, constraints);
-    let cones = [SupportedConeT::ZeroConeT(1), SupportedConeT::NonnegativeConeT(2 * n)];
+    let (a, b) = constraint_matrix(n, constraints, groups);
+    let cones =
+        [SupportedConeT::ZeroConeT(1), SupportedConeT::NonnegativeConeT(2 * n + groups.len())];
     // Iterative refinement re-solves each KKT system to polish it. On
     // the scaled problem it does not change the answer beyond the
     // reference test's tolerance, and it cost a fifth of the solve time
@@ -157,8 +189,13 @@ fn problem_scale(p: &Array2<f64>) -> f64 {
 }
 
 /// The constraints as `A w + s = b` with `s` in the cones: the first row
-/// is the budget (`s = 0`), then `w <= max` and `-w <= -min` (`s >= 0`).
-fn constraint_matrix(n: usize, c: &Constraints) -> (CscMatrix<f64>, Vec<f64>) {
+/// is the budget (`s = 0`), then `w <= max`, `-w <= -min` and, per group,
+/// `-sum(w[members]) <= -minimum` (`s >= 0`).
+fn constraint_matrix(
+    n: usize,
+    c: &Constraints,
+    groups: &[GroupMinimum],
+) -> (CscMatrix<f64>, Vec<f64>) {
     let mut colptr = Vec::with_capacity(n + 1);
     let mut rowval = Vec::with_capacity(3 * n);
     let mut nzval = Vec::with_capacity(3 * n);
@@ -166,9 +203,19 @@ fn constraint_matrix(n: usize, c: &Constraints) -> (CscMatrix<f64>, Vec<f64>) {
         colptr.push(rowval.len());
         rowval.extend([0, 1 + j, 1 + n + j]);
         nzval.extend([1.0, 1.0, -1.0]);
+        let rows = group_rows(j, 1 + 2 * n, groups);
+        nzval.extend(std::iter::repeat_n(-1.0, rows.len()));
+        rowval.extend(rows);
     }
     colptr.push(rowval.len());
-    (CscMatrix::new(1 + 2 * n, n, colptr, rowval, nzval), constraint_bounds(n, c))
+    let mut b = constraint_bounds(n, c);
+    b.extend(groups.iter().map(|g| -g.min_weight));
+    (CscMatrix::new(1 + 2 * n + groups.len(), n, colptr, rowval, nzval), b)
+}
+
+/// The rows, from `first`, of the groups asset `j` belongs to.
+fn group_rows(j: usize, first: usize, groups: &[GroupMinimum]) -> Vec<usize> {
+    (0..groups.len()).filter(|&g| groups[g].members.contains(&j)).map(|g| first + g).collect()
 }
 
 /// The right-hand side: the budget, then `n` caps, then `n` negated floors.
@@ -198,6 +245,7 @@ fn upper_triangle(p: &Array2<f64>) -> CscMatrix<f64> {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
     use ndarray::{array, Array1};
@@ -253,7 +301,7 @@ mod tests {
 
     #[test]
     fn the_constraint_matrix_has_the_budget_and_both_bounds() {
-        let (a, b) = constraint_matrix(2, &Constraints { max_weight: 0.7, min_weight: 0.1 });
+        let (a, b) = constraint_matrix(2, &Constraints { max_weight: 0.7, min_weight: 0.1 }, &[]);
         assert_eq!((a.m, a.n), (5, 2));
         assert_eq!(b, vec![1.0, 0.7, 0.7, -0.1, -0.1]);
     }

@@ -6,3 +6,6 @@ pub mod test_date;
 
 /// This module contains the tests for `input.rs`.
 pub mod test_input;
+
+/// This module contains the tests for `processing_svc.rs` and date formatting.
+pub mod test_processing;

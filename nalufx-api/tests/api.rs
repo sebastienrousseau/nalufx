@@ -29,6 +29,7 @@ const REPORT: &str = r#"{"summary":"Mostly bonds.","rationale":["Bonds are calme
 #[derive(Debug)]
 struct Stub {
     text: String,
+    url: String,
     delay: Duration,
     gate: Option<Arc<Semaphore>>,
     entered: Arc<AtomicUsize>,
@@ -36,7 +37,13 @@ struct Stub {
 
 impl Stub {
     fn answering(text: &str) -> Self {
-        Self { text: text.to_string(), delay: Duration::ZERO, gate: None, entered: Arc::default() }
+        Self {
+            text: text.to_string(),
+            url: "http://127.0.0.1:9".to_string(),
+            delay: Duration::ZERO,
+            gate: None,
+            entered: Arc::default(),
+        }
     }
 }
 
@@ -49,7 +56,7 @@ impl LlmProvider for Stub {
         "stub-model"
     }
     fn base_url(&self) -> &str {
-        "http://127.0.0.1:9"
+        &self.url
     }
     async fn complete(&self, _: &ChatRequest) -> Result<ChatResponse, LlmError> {
         let _ = self.entered.fetch_add(1, Ordering::SeqCst);
@@ -134,6 +141,44 @@ async fn readiness_fails_when_the_provider_does_not_answer() {
     // An open route: the provider's address stays in the server's log.
     let detail = problem(r).await.detail;
     assert!(!detail.contains("127.0.0.1"), "{detail}");
+}
+
+#[tokio::test]
+async fn readiness_holds_when_the_provider_answers() {
+    let endpoint = wiremock::MockServer::start().await;
+    wiremock::Mock::given(wiremock::matchers::any())
+        .respond_with(wiremock::ResponseTemplate::new(200))
+        .mount(&endpoint)
+        .await;
+    let stub = Stub { url: endpoint.uri(), ..Stub::answering(REPORT) };
+    let r = service(config(), Some(stub))
+        .oneshot(Request::get("/readyz").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(r.status(), StatusCode::OK);
+}
+
+/// Only a bearer token authenticates: another scheme, or a bearer with
+/// nothing after it, is the same 401 as no key.
+#[tokio::test]
+async fn a_key_under_another_scheme_or_an_empty_bearer_is_401() {
+    for value in ["Basic dXNlcjpwYXNz", "Bearer   "] {
+        let request = Request::post("/v1/forecast")
+            .header(header::AUTHORIZATION, value)
+            .body(Body::from("{}"))
+            .unwrap();
+        let r = service(config(), None).oneshot(request).await.unwrap();
+        assert_eq!(r.status(), StatusCode::UNAUTHORIZED, "{value}");
+    }
+}
+
+#[tokio::test]
+async fn an_allocation_with_no_assets_is_400() {
+    let r = service(config(), None)
+        .oneshot(post("/v1/allocate", &json!({ "assets": [], "returns": [[0.01], [0.02]] })))
+        .await
+        .unwrap();
+    assert_eq!(r.status(), StatusCode::BAD_REQUEST);
 }
 
 #[tokio::test]

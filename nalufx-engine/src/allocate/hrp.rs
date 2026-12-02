@@ -87,20 +87,30 @@ fn leaf_order(distances: &Array2<f64>, n: usize) -> Vec<usize> {
             break;
         }
         let (a, b) = closest_pair(distances, &clusters);
-        let (second, first) = (clusters.remove(b), clusters.remove(a));
-        let (left, right) = if first.0 < second.0 { (first, second) } else { (second, first) };
+        // The list stays in the order the clusters formed (the assets,
+        // then each merge appended as it forms), and `a < b`, so the
+        // cluster at `a` formed first and goes on the left.
+        let (right, left) = (clusters.remove(b), clusters.remove(a));
         clusters.push((formed, [left.1, right.1].concat()));
     }
     clusters.pop().map(|(_, m)| m).unwrap_or_default()
 }
 
-/// The two clusters (`a < b`) with the smallest single-linkage distance.
+/// Distances this close, relative to each other, are a tie. Equal
+/// correlations tie every distance in exact arithmetic, but rounding
+/// leaves them differing in the last bits (about 1e-14 relative), and
+/// that noise, not the documented lowest-index rule, chose the order:
+/// a 1e-15 change in a correlation moved weights by 8 points.
+const TIE: f64 = 1e-9;
+
+/// The two clusters (`a < b`) with the smallest single-linkage distance;
+/// on a tie, the first pair found.
 fn closest_pair(distances: &Array2<f64>, clusters: &[(usize, Vec<usize>)]) -> (usize, usize) {
     let mut best = (0, 1, f64::INFINITY);
     for a in 0..clusters.len() {
         for b in (a + 1)..clusters.len() {
             let d = linkage(distances, &clusters[a].1, &clusters[b].1);
-            if d < best.2 {
+            if d < best.2 * (1.0 - TIE) {
                 best = (a, b, d);
             }
         }
@@ -158,6 +168,7 @@ fn cluster_variance(s: &Array2<f64>, members: &[usize]) -> f64 {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
     use ndarray::{array, Array1};

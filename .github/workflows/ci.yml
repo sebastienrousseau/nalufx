@@ -292,7 +292,10 @@ jobs:
   # Branch coverage needs nightly (llvm-cov's --branch is unstable) and
   # cargo-llvm-cov has no --fail-under-branches, so the summary is read
   # from its JSON. It is its own job so a nightly problem cannot hide the
-  # stable line-coverage gates above.
+  # stable line-coverage gates above. On nightly, cargo-llvm-cov sets
+  # cfg(coverage_nightly), under which every #[cfg(test)] module is
+  # #[coverage(off)]: the measure is of the code that ships, not of the
+  # tests' own assertions, whose failing side never runs.
   branch-coverage:
     name: Branch coverage
     runs-on: ubuntu-latest
@@ -301,6 +304,9 @@ jobs:
       contents: read
     env:
       PROPTEST_CASES: "200"
+      # A fixed seed makes the property tests, and so this measure,
+      # reproducible; every other job keeps drawing fresh inputs.
+      PROPTEST_RNG_SEED: "20261202"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -316,14 +322,14 @@ jobs:
         with:
           tool: cargo-llvm-cov@0.9.1
 
-      - name: Workspace at least 80% of branches
+      - name: Workspace at least 95% of branches
         run: |
           cargo llvm-cov --branch --workspace --exclude xtask --all-features --summary-only --json --output-path branches.json
           python3 - <<'PY'
           import json, sys
           b = json.load(open("branches.json"))["data"][0]["totals"]["branches"]
           print(f"branches: {b['covered']}/{b['count']} = {b['percent']:.2f}%")
-          sys.exit(0 if b["percent"] >= 80.0 else 1)
+          sys.exit(0 if b["percent"] >= 95.0 else 1)
           PY
   schemathesis:
     name: API contract (Schemathesis)
@@ -546,6 +552,51 @@ jobs:
         run: |
           lychee --offline --no-progress docs/book
           lychee --offline --no-progress README.md CONTRIBUTING.md GOVERNANCE.md CHANGELOG.md .github/SECURITY.md docs/*.md docs/adr/*.md
+
+  # The MCP server against passmcp, which starts `nalufx mcp`, runs its
+  # connectivity, protocol, catalogue, execution, performance and
+  # resilience checks, and exits non-zero on any failed finding. The
+  # archive is pinned by SHA-256 and its build provenance verified.
+  mcp:
+    name: MCP (passmcp)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # gh attestation verify reads passmcp's provenance.
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build nalufx
+        run: cargo build --locked -p nalufx-cli
+      - name: Install passmcp 0.0.10
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL -o passmcp.tar.gz \
+            https://github.com/sebastienrousseau/passmcp/releases/download/v0.0.10/passmcp_Linux_x86_64.tar.gz
+          echo "fd9d112681dbf26b2a3a77f7a8a10dc88924363a9c0a168547176da43d1977cf  passmcp.tar.gz" | sha256sum -c -
+          gh attestation verify passmcp.tar.gz --repo sebastienrousseau/passmcp
+          mkdir -p "$RUNNER_TEMP/passmcp" && tar -xzf passmcp.tar.gz -C "$RUNNER_TEMP/passmcp" passmcp
+          echo "$RUNNER_TEMP/passmcp" >> "$GITHUB_PATH"
+      - name: Check nalufx mcp
+        run: passmcp check --stdio --report-dir passmcp-report -- "$PWD/target/debug/nalufx" mcp
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: passmcp-report
+          path: passmcp-report
+          if-no-files-found: ignore
 
   # Every example runs, offline, on the checked-in sample data.
   examples:

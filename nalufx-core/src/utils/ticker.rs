@@ -85,6 +85,7 @@ pub fn get_validation_error_message(input: &str) -> &'static str {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

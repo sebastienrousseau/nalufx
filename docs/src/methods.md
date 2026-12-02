@@ -79,3 +79,36 @@ programmes by enumerating the active bounds, cyclical coordinate
 descent for risk parity, and López de Prado's published HRP procedure
 on scipy's clustering. Minimum variance and mean-variance agree with
 the exact optimum to within 1e-6 per weight; the others to rounding.
+
+## Stress scenarios and liquidity buckets
+
+`nalufx stress --scenarios plan.toml` reads a plan of liquidity buckets
+and scenarios ([sample](https://github.com/sebastienrousseau/nalufx/blob/main/nalufx-cli/data/sample-scenarios.toml)).
+
+- A **bucket** gives its assets the days they take to turn into cash,
+  and may set the least share of the portfolio it must hold. Every
+  asset is in exactly one bucket. The minimums are constraints:
+  minimum variance and mean-variance solve them in their own quadratic
+  programme; the other methods move to the nearest weights that meet
+  them.
+- A **scenario** combines any of: `volatility`, a multiplier on every
+  volatility; `correlation`, the value every pair's correlation is set
+  to (between `-1/(n-1)` and 1, exclusive); `frozen`, assets that can
+  be neither sold nor bought; and `outflow`, a `share` of the portfolio
+  to pay out within `days`.
+
+Each scenario is answered twice: for the portfolio held today (the
+method's allocation without stress) and for the one the method would
+rebalance to under the scenario, with frozen assets at 0. For each it
+reports the annualised volatility, the expected drawdown over
+`horizon_days` (21 by default), and, given an outflow, the share that is
+liquid within its days (frozen assets excluded) and the shortfall. A
+rebalance no weights can meet, such as a bucket minimum when every
+asset in the bucket is frozen, is reported instead of failing the plan.
+
+The expected drawdown is that of a driftless random walk with the
+portfolio's daily volatility `σ` over `T` days, `sqrt(π/2)·σ·sqrt(T)`
+(Magdon-Ismail, Atiya, Pratap and Abu-Mostafa, 2004). It ignores the
+mean return and fat tails: use it to compare scenarios, not to predict
+a loss.
+

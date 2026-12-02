@@ -20,12 +20,16 @@
 //! reports.
 
 mod equal;
+mod groups;
 mod hrp;
+mod project;
 mod qp;
 mod risk_parity;
 
 pub use equal::EqualWeight;
+pub use groups::{GroupMinimum, GROUP_TOLERANCE};
 pub use hrp::Hrp;
+pub use project::project;
 pub use qp::{MeanVariance, MinVariance};
 pub use risk_parity::RiskParity;
 
@@ -40,6 +44,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Constraints {
     /// The largest weight any one asset may have, in `(0, 1]`.
     pub max_weight: f64,
@@ -113,6 +118,7 @@ pub struct AllocationInput {
 /// How the weights were found.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Diagnostics {
     /// The solver's final status, such as `"solved"` or `"closed_form"`.
     pub solver_status: String,
@@ -130,6 +136,7 @@ pub struct Diagnostics {
 /// An allocation and everything needed to reproduce it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Allocation {
     /// The asset names, in the order of `weights`.
     pub assets: Vec<String>,
@@ -197,6 +204,34 @@ pub trait Allocator {
         constraints: &Constraints,
     ) -> Result<Solution, AllocationError>;
 
+    /// The weights with group minimums (liquidity buckets) as well as the
+    /// bounds. The groups have already passed [`GroupMinimum::check`].
+    ///
+    /// By default the method's own weights are kept if they meet every
+    /// group, and otherwise moved to the nearest weights, in Euclidean
+    /// distance, that meet the groups and the bounds (a quadratic
+    /// programme), which [`Solution::projected`] reports. Minimum variance
+    /// and mean-variance solve the groups in their own programme instead.
+    ///
+    /// # Errors
+    ///
+    /// Whatever [`Allocator::solve`] reports, and
+    /// [`AllocationError::Infeasible`] if no weights meet the groups and
+    /// the bounds together.
+    fn solve_with_groups(
+        &self,
+        moments: &Moments,
+        constraints: &Constraints,
+        groups: &[GroupMinimum],
+    ) -> Result<Solution, AllocationError> {
+        let solution = self.solve(moments, constraints)?;
+        if groups.iter().all(|g| g.met_by(&solution.weights, GROUP_TOLERANCE)) {
+            return Ok(solution);
+        }
+        let weights = qp::nearest(&solution.weights, constraints, groups)?;
+        Ok(Solution { weights, projected: true, ..solution })
+    }
+
     /// Estimates the moments of the input and allocates.
     ///
     /// # Errors
@@ -242,8 +277,10 @@ pub trait Allocator {
 /// Each variance is 0 or a normal positive number. A subnormal one is
 /// not 0, but its inverse overflows, which turned inverse-variance
 /// weights into NaN.
-fn usable_variances(moments: &Moments) -> Result<(), AllocationError> {
-    let usable = |v: &f64| v.is_finite() && *v >= 0.0 && !v.is_subnormal();
+pub(crate) fn usable_variances(moments: &Moments) -> Result<(), AllocationError> {
+    // A variance is a sum of squares, or a shrinkage of one towards their
+    // mean, so it is never negative; NaN and infinity fail `is_finite`.
+    let usable = |v: &f64| v.is_finite() && !v.is_subnormal();
     if moments.covariance.diag().iter().all(usable) {
         Ok(())
     } else {
@@ -298,65 +335,8 @@ pub fn by_name(
     })
 }
 
-/// Projects weights onto the bounds while keeping a budget of 1.
-///
-/// The result is the nearest point, in Euclidean distance, whose weights
-/// are within the bounds and sum to 1: `clamp(w_i - tau, min, max)` for
-/// the one shift `tau` that makes them sum to 1, found by bisection.
-/// Weights already within the bounds and summing to 1 come back unchanged.
-///
-/// # Errors
-///
-/// As [`Constraints::check`], and [`AllocationError::InvalidData`] for a
-/// weight that is NaN or infinite.
-///
-/// # Examples
-///
-/// ```
-/// use nalufx_engine::allocate::{project, Constraints};
-///
-/// let c = Constraints { max_weight: 0.5, min_weight: 0.0 };
-/// let w = project(&[0.8, 0.15, 0.05], &c).unwrap();
-/// assert_eq!(w[0], 0.5);
-/// assert!((w[1] - 0.3).abs() < 1e-12 && (w[2] - 0.2).abs() < 1e-12);
-/// ```
-pub fn project(weights: &[f64], constraints: &Constraints) -> Result<Vec<f64>, AllocationError> {
-    constraints.check(weights.len())?;
-    if weights.iter().any(|x| !x.is_finite()) {
-        return Err(AllocationError::InvalidData);
-    }
-    let bounds = (constraints.min_weight, constraints.max_weight);
-    let tau = if total(weights, bounds, 0.0) == 1.0 { 0.0 } else { budget_shift(weights, bounds) };
-    Ok(weights.iter().map(|w| (w - tau).clamp(bounds.0, bounds.1)).collect())
-}
-
-/// The sum of `clamp(w_i - tau, min, max)`; it falls as `tau` rises.
-fn total(weights: &[f64], (lo, hi): (f64, f64), tau: f64) -> f64 {
-    weights.iter().map(|w| (w - tau).clamp(lo, hi)).sum()
-}
-
-/// The shift `tau` at which [`total`] is 1, by bisection between the
-/// shift that puts every weight at the cap (`n * max >= 1`) and the one
-/// that puts every weight at the floor (`n * min <= 1`).
-fn budget_shift(weights: &[f64], (lo, hi): (f64, f64)) -> f64 {
-    /// Bisection steps: each halves the bracket, so 200 reach the limit
-    /// of f64 resolution from any bracket a weight vector can produce.
-    const STEPS: usize = 200;
-    let smallest = weights.iter().copied().fold(f64::INFINITY, f64::min);
-    let largest = weights.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-    let (mut below, mut above) = (smallest - hi, largest - lo);
-    for _ in 0..STEPS {
-        let mid = 0.5 * (below + above);
-        if total(weights, (lo, hi), mid) > 1.0 {
-            below = mid;
-        } else {
-            above = mid;
-        }
-    }
-    0.5 * (below + above)
-}
-
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

@@ -25,10 +25,12 @@ A Rust library and HTTP service that forecasts fund cash flows and allocates cas
   - `hrp`: hierarchical risk parity, with no matrix inversion, for near-singular covariances.
 - **Covariance:** sample, or Ledoit-Wolf shrinkage towards a scaled identity (the default).
 - **Backtests:** walk-forward, rebalancing on a schedule, net of a cost in basis points, reporting annualised return, volatility, Sharpe, maximum drawdown and turnover. `nalufx backtest --report DIR` writes them as a model report, each method against equal weight, with the forecast's out-of-sample error; every release attaches the [report on the synthetic sample data][12].
+- **Stress scenarios and liquidity buckets:** `nalufx stress --scenarios plan.toml` runs scenarios that multiply volatilities, set every correlation, freeze assets or demand an outflow within some days, and reports each one for the portfolio held today and the one the method would rebalance to: volatility, expected drawdown and the liquidity shortfall against the outflow. Buckets (operating, reserve, strategic, or your own) give each asset its days to cash and a minimum share, solved as constraints. A [sample plan](nalufx-cli/data/sample-scenarios.toml) runs on the sample data.
 - **Cash flow forecasting:** AutoETS (via [augurs][10]) for a plain series, or MSTL for weekly, monthly or other cycles; every forecast carries its 95% prediction interval. The model report measures the forecast out of sample (MASE against a seasonal naive forecast) and how often the interval held ([latest][12]).
 - **Screening:** keep the assets whose score (an ESG rating you supply, for example) meets a threshold. NaluFX has no rating data of its own.
 - **HTTP API** (`nalufx-api`, on axum and tower): `POST /v1/forecast`, `POST /v1/allocate` and `POST /v1/report` behind bearer API keys (stored as SHA-256 hashes, compared in constant time) and per-key rate limits, with open `GET /`, `GET /openapi.json`, `GET /healthz` and `GET /readyz`. A 30 s timeout, a concurrency limit, a 1 MiB body limit, compression, CORS denied by default, graceful shutdown on SIGTERM, and RFC 9457 problem details with a stable type URI and the request id on every error. The contract is OpenAPI 3.1, generated from the code and committed as [`nalufx-api/openapi.json`](nalufx-api/openapi.json).
 - **Deterministic throughout:** the same input gives the same output, bit for bit, and anything that cannot be computed is an explicit error. A 20-asset, 250-day allocation takes well under a millisecond ([performance test](nalufx-engine/tests/perf.rs)). Every allocator is checked against an independent implementation ([reference test](nalufx-engine/tests/reference.rs)).
+- **An MCP server for agents:** `nalufx mcp` serves the tools `allocate`, `forecast`, `backtest`, `stress` and `explain` on standard input and output, each with input and output JSON Schemas and structured results; data travels inline, sizes are capped, and every number comes from the engine. CI checks it with [passmcp](https://github.com/sebastienrousseau/passmcp) on every change ([manual](docs/src/agents.md)).
 - **Narrative reports** (`nalufx-llms`): written by the AI tool you already use, Claude Code, Codex or Antigravity, signed in as you, with its own default model and no API key; or by an API provider: one `LlmProvider` trait with native Anthropic (Messages API) and Gemini (`generateContent`) adapters and one OpenAI-compatible adapter for OpenAI, Mistral, Ollama, Agy's API and Llama servers, whose model is yours to name. Requests share one client with 5 s connect and 60 s request timeouts, and a timeout, `429` or `5xx` is retried up to 3 times with exponential backoff and jitter, honouring `Retry-After`. The model is given the computed figures and a JSON Schema, writes words only, and a reply that does not match the schema is an error, never text. Prompts are versioned templates in `nalufx-llms/prompts/`, and every report records the prompt, provider and model that wrote it.
 
 ## Installation
@@ -37,14 +39,14 @@ NaluFX is not on crates.io yet. Depend on it from Git:
 
 ```toml
 [dependencies]
-nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.19", package = "nalufx-core" }
+nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.20", package = "nalufx-core" }
 ```
 
 Or install the command line and the HTTP server:
 
 ```shell
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.19 nalufx-cli   # the `nalufx` command
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.19 nalufx-api   # the HTTP server
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.20 nalufx-cli   # the `nalufx` command
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.20 nalufx-api   # the HTTP server
 ```
 
 ### Requirements

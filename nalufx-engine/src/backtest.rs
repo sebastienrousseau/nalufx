@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 
 /// How a backtest runs.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct BacktestConfig {
     /// Periods of history each allocation is estimated from.
     pub lookback: usize,
@@ -35,6 +36,7 @@ impl Default for BacktestConfig {
 
 /// What a backtest measured, net of costs.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct BacktestReport {
     /// The method's name.
     pub method: String,
@@ -222,6 +224,7 @@ fn mean_and_volatility(r: &[f64], periods_per_year: f64) -> (f64, f64) {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
     use crate::allocate::EqualWeight;

@@ -36,6 +36,7 @@ pub const FORECAST_LEVEL: f64 = 0.95;
 /// ```
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct IntervalForecast {
     /// The probability the interval covers, such as `0.95`.
     pub level: f64,
@@ -112,8 +113,8 @@ fn to_interval_forecast(
         lower: intervals.lower,
         upper: intervals.upper,
     };
-    let finite = |v: &[f64]| v.iter().all(|x| x.is_finite());
-    if !(finite(&result.point) && finite(&result.lower) && finite(&result.upper)) {
+    let values = result.point.iter().chain(&result.lower).chain(&result.upper);
+    if !values.copied().all(f64::is_finite) {
         return Err(failed("the forecast is not finite"));
     }
     Ok(result)

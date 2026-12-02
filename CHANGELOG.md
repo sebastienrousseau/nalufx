@@ -5,6 +5,70 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.20] - 2026-12-02
+
+### Added
+
+- **Stress scenarios and liquidity buckets** (`nalufx stress`, the
+  engine's new `stress` module). A TOML plan names buckets, each with
+  its assets' days to cash and an optional minimum share, and
+  scenarios that combine a volatility multiplier, a correlation for
+  every pair, frozen assets and an outflow within some days. Each
+  scenario is reported for the portfolio held today and the one the
+  method would rebalance to (frozen assets at 0): volatility, expected
+  drawdown (a driftless random walk's, over 21 days by default) and
+  the liquidity shortfall. `nalufx-cli/data/sample-scenarios.toml` runs
+  on the sample returns; a golden report covers every method.
+- **An MCP server for agents** (`nalufx mcp`, on the official Rust SDK
+  `rmcp` 3.12.0). Tools `allocate`, `forecast`, `backtest`, `stress` and
+  `explain`, each read-only with input and output JSON Schemas and
+  structured results that validate against them. Data travels inline
+  (the server reads no path it is given), one call is capped at 500
+  assets, 10,000 periods and 50 scenarios, and unusable input is a tool
+  error naming the problem. The schemas are compacted for clients'
+  context budgets (about 3,700 tokens for the catalogue, from 5,700).
+  A new CI job, `MCP (passmcp)`, runs passmcp 0.0.10 (pinned by
+  SHA-256, provenance verified) against the server on every change; it
+  scores 99 of 100. The engine's public types gain an optional `schema`
+  feature that derives their JSON Schemas.
+- **Group minimums for every allocation method**
+  (`allocate::GroupMinimum`, `Allocator::solve_with_groups`). Minimum
+  variance and mean-variance solve them as constraints in their own
+  programme; the other methods move to the nearest weights that meet
+  them. The existing `Allocator` methods are unchanged.
+
+### Changed
+
+- **Branch coverage is held at 95%, up from 80%.** The nightly job
+  now measures the code that ships: every `#[cfg(test)]` module is
+  `#[coverage(off)]` under `cfg(coverage_nightly)`, so test assertions,
+  whose failing side never runs, no longer count; and the property
+  tests run there with a fixed seed, so the figure is reproducible.
+  New tests reach the engine's guards (no assets, unusable variances,
+  overflowing returns and forecasts, a risk-parity Newton step that
+  must be shortened and one that stalls at the rounding floor, faulty
+  custom allocators in stress plans), the CLI's edges (standard input,
+  files with no rows or no assets, keys in the environment, `serve`
+  failing on its audit log), the API's middleware and readiness, and
+  the TUI's filters. Conditions that could never be false, found on
+  the way, are simplified with the reason in a comment: HRP's merge
+  order, a Ledoit-Wolf test made redundant by `beta <= delta`, a
+  negative-variance check after a sum of squares, a CSV length check
+  the reader already makes, and the stress module's bucket minimum.
+  Branches that only a terminal or a live price feed reaches stay
+  untested and are what the remaining 5% holds.
+
+### Fixed
+
+- **HRP's cluster order no longer depends on rounding noise.** When
+  correlations are equal, every clustering distance ties, but rounding
+  leaves them differing in the last bits, and that noise rather than
+  the documented lowest-index rule chose the order: a 1e-15 change in
+  one correlation moved weights by 8 percentage points, and another
+  platform's rounding could have done the same. Distances within a
+  relative 1e-9 now count as tied. Weights on data without such ties
+  are unchanged (the reference test and golden backtests still pass).
+
 ## [0.0.19] - 2026-12-02
 
 ### Added

@@ -239,3 +239,30 @@ proptest! {
         }
     }
 }
+
+/// Equal correlations tie every HRP distance. Rounding noise in the last
+/// bits must not decide the cluster order: near-ties break towards the
+/// lowest index, as exact ones do.
+#[test]
+fn hrp_is_not_moved_by_rounding_noise_on_tied_correlations() {
+    use nalufx_engine::allocate::Hrp;
+    use nalufx_engine::covariance::Moments;
+    let sd = [0.004, 0.006, 0.011, 0.015, 0.009];
+    let cov = |noise: f64| {
+        Array2::from_shape_fn((5, 5), |(i, j)| {
+            let rho = if i == j { 1.0 } else { 0.9 * (1.0 + noise * ((i * 5 + j) % 7) as f64) };
+            rho * sd[i] * sd[j]
+        })
+    };
+    let weights = |c: Array2<f64>| {
+        let m = Moments { mean: ndarray::Array1::zeros(5), covariance: c, shrinkage: None };
+        Hrp.solve(&m, &Constraints::default()).expect("HRP solves").weights
+    };
+    let exact = weights(cov(0.0));
+    for noise in [1e-15, -1e-15, 3e-16] {
+        let noisy = weights(cov(noise));
+        for (a, b) in exact.iter().zip(&noisy) {
+            assert!((a - b).abs() < 1e-12, "noise {noise}: {noisy:?} against {exact:?}");
+        }
+    }
+}

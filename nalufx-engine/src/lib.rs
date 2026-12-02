@@ -29,6 +29,7 @@
 //! # Ok::<(), nalufx_engine::AllocationError>(())
 //! ```
 
+#![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
 pub mod allocate;
 pub mod backtest;
 pub mod clustering;
@@ -39,6 +40,7 @@ pub mod forecast;
 pub mod horizon;
 pub mod linalg;
 pub mod screening;
+pub mod stress;
 pub mod validate;
 
 mod error;
