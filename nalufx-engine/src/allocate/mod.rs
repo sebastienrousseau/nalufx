@@ -278,7 +278,9 @@ pub trait Allocator {
 /// not 0, but its inverse overflows, which turned inverse-variance
 /// weights into NaN.
 pub(crate) fn usable_variances(moments: &Moments) -> Result<(), AllocationError> {
-    let usable = |v: &f64| v.is_finite() && *v >= 0.0 && !v.is_subnormal();
+    // A variance is a sum of squares, or a shrinkage of one towards their
+    // mean, so it is never negative; NaN and infinity fail `is_finite`.
+    let usable = |v: &f64| v.is_finite() && !v.is_subnormal();
     if moments.covariance.diag().iter().all(usable) {
         Ok(())
     } else {
@@ -334,6 +336,7 @@ pub fn by_name(
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

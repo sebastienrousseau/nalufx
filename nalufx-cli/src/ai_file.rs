@@ -105,11 +105,34 @@ fn is_tool_key(line: &str) -> bool {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 
     fn tool_of(text: &str) -> Option<String> {
         ConfigFile::parse(text).unwrap().get(TOOL_VAR).map(String::from)
+    }
+
+    /// Reading a directory is an error, not a missing file.
+    #[test]
+    fn an_unreadable_file_is_an_error_not_absent() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(read_if_there(dir.path()).is_err());
+        assert_eq!(read_if_there(&dir.path().join("absent.toml")).unwrap(), None);
+    }
+
+    /// A path with no directory part is written where it stands, and an
+    /// empty one cannot be written at all.
+    #[test]
+    fn a_path_without_a_directory_is_written_as_is() {
+        assert!(write(Path::new(""), "x").is_err());
+    }
+
+    /// Text that already ends in a blank line gets no second one.
+    #[test]
+    fn a_new_section_follows_one_blank_line() {
+        assert_eq!(with_section("x = 1\n\n", "tool = \"agy\""), "x = 1\n\n[ai]\ntool = \"agy\"\n");
+        assert_eq!(with_section("x = 1", "tool = \"agy\""), "x = 1\n\n[ai]\ntool = \"agy\"\n");
     }
 
     #[test]

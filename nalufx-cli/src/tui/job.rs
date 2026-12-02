@@ -151,6 +151,7 @@ pub fn run(source: &Source, request: &Request) -> Result<Outcome, CliError> {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

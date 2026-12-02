@@ -67,7 +67,10 @@ what changed and why.
   network (live provider tests run only in the nightly `LLM live` job).
 - Coverage floors are enforced in CI: `nalufx-engine` and `nalufx-llms`
   90% of lines, `nalufx-api` 85%, `nalufx-cli` 80%, the workspace 90% of
-  lines and 80% of branches.
+  lines and 95% of branches. Branches are measured on nightly with test
+  modules left out (`#[cfg_attr(coverage_nightly, coverage(off))]` on
+  every `#[cfg(test)]` module, which new ones need too), so the figure
+  is of the code that ships.
 
 ### Documentation
 

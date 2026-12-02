@@ -276,6 +276,7 @@ fn parse_hashes(value: &str) -> Result<Vec<KeyHash>, String> {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
     use std::collections::HashMap;

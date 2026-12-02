@@ -17,14 +17,10 @@ use std::sync::Arc;
 /// Compacts a tool's input and output schemas.
 pub(super) fn compact(tool: &mut Tool) {
     tool.input_schema = Arc::new(object(compact_value(object_value(&tool.input_schema), true)));
-    if let Some(output) = &tool.output_schema {
-        let mut out = compact_value(object_value(output), false);
-        // The root keeps its description: it says what the result is.
-        if let (Some(root), Some(d)) = (out.as_object_mut(), output.get("description")) {
-            let _ = root.insert("description".into(), d.clone());
-        }
-        tool.output_schema = Some(Arc::new(object(out)));
-    }
+    tool.output_schema = tool
+        .output_schema
+        .as_ref()
+        .map(|o| Arc::new(object(compact_value(object_value(o), false))));
 }
 
 fn object_value(o: &JsonObject) -> Value {
@@ -72,4 +68,36 @@ fn string_constants(one_of: Option<&Value>) -> Option<Vec<Value>> {
             branch.get("const").filter(|c| is_string && c.is_string()).cloned()
         })
         .collect()
+}
+
+#[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    /// Only a `oneOf` of string constants becomes an `enum`; a mixed one,
+    /// or one with a non-string constant, is kept as it is.
+    #[test]
+    fn only_string_constants_become_an_enum() {
+        let strings = json!({ "oneOf": [{ "const": "a", "type": "string" }, { "const": "b", "type": "string" }] });
+        assert_eq!(compact_value(strings, true), json!({ "type": "string", "enum": ["a", "b"] }));
+        let mixed = json!({ "oneOf": [{ "const": "a", "type": "string" }, { "type": "integer" }] });
+        assert_eq!(compact_value(mixed.clone(), true), mixed);
+        let number = json!({ "oneOf": [{ "const": 1, "type": "string" }] });
+        assert_eq!(compact_value(number.clone(), true), number);
+        let typed = json!({ "oneOf": [{ "const": "a", "type": "integer" }] });
+        assert_eq!(compact_value(typed.clone(), true), typed);
+    }
+
+    #[test]
+    fn formats_go_and_descriptions_go_only_from_outputs() {
+        let schema = json!({ "type": "number", "format": "double", "description": "d" });
+        assert_eq!(
+            compact_value(schema.clone(), true),
+            json!({ "type": "number", "description": "d" })
+        );
+        assert_eq!(compact_value(schema, false), json!({ "type": "number" }));
+        assert_eq!(object(json!(1)), JsonObject::new());
+    }
 }

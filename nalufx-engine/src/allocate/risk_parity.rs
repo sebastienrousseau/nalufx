@@ -161,6 +161,7 @@ fn objective(s: &Array2<f64>, y: &Array1<f64>, b: f64) -> f64 {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
     use ndarray::array;

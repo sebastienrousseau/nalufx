@@ -263,6 +263,7 @@ fn agy(stdout: &str) -> Result<Reply, String> {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

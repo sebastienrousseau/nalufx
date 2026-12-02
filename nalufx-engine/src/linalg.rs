@@ -133,6 +133,7 @@ pub fn condition_number(a: &Array2<f64>) -> Result<f64, AllocationError> {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
     use ndarray::array;

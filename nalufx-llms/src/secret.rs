@@ -45,6 +45,7 @@ impl From<&str> for ApiKey {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

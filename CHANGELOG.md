@@ -37,6 +37,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   programme; the other methods move to the nearest weights that meet
   them. The existing `Allocator` methods are unchanged.
 
+### Changed
+
+- **Branch coverage is held at 95%, up from 80%.** The nightly job
+  now measures the code that ships: every `#[cfg(test)]` module is
+  `#[coverage(off)]` under `cfg(coverage_nightly)`, so test assertions,
+  whose failing side never runs, no longer count; and the property
+  tests run there with a fixed seed, so the figure is reproducible.
+  New tests reach the engine's guards (no assets, unusable variances,
+  overflowing returns and forecasts, a risk-parity Newton step that
+  must be shortened and one that stalls at the rounding floor, faulty
+  custom allocators in stress plans), the CLI's edges (standard input,
+  files with no rows or no assets, keys in the environment, `serve`
+  failing on its audit log), the API's middleware and readiness, and
+  the TUI's filters. Conditions that could never be false, found on
+  the way, are simplified with the reason in a comment: HRP's merge
+  order, a Ledoit-Wolf test made redundant by `beta <= delta`, a
+  negative-variance check after a sum of squares, a CSV length check
+  the reader already makes, and the stress module's bucket minimum.
+  Branches that only a terminal or a live price feed reaches stay
+  untested and are what the remaining 5% holds.
+
 ### Fixed
 
 - **HRP's cluster order no longer depends on rounding noise.** When

@@ -201,6 +201,7 @@ pub async fn serve(State(state): State<Arc<AppState>>) -> Response {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

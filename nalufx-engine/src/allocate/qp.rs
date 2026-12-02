@@ -245,6 +245,7 @@ fn upper_triangle(p: &Array2<f64>) -> CscMatrix<f64> {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
     use ndarray::{array, Array1};

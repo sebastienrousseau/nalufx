@@ -224,6 +224,7 @@ fn mean_and_volatility(r: &[f64], periods_per_year: f64) -> (f64, f64) {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
     use crate::allocate::EqualWeight;

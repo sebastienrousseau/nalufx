@@ -113,8 +113,8 @@ fn to_interval_forecast(
         lower: intervals.lower,
         upper: intervals.upper,
     };
-    let finite = |v: &[f64]| v.iter().all(|x| x.is_finite());
-    if !(finite(&result.point) && finite(&result.lower) && finite(&result.upper)) {
+    let values = result.point.iter().chain(&result.lower).chain(&result.upper);
+    if !values.copied().all(f64::is_finite) {
         return Err(failed("the forecast is not finite"));
     }
     Ok(result)

@@ -87,8 +87,10 @@ fn leaf_order(distances: &Array2<f64>, n: usize) -> Vec<usize> {
             break;
         }
         let (a, b) = closest_pair(distances, &clusters);
-        let (second, first) = (clusters.remove(b), clusters.remove(a));
-        let (left, right) = if first.0 < second.0 { (first, second) } else { (second, first) };
+        // The list stays in the order the clusters formed (the assets,
+        // then each merge appended as it forms), and `a < b`, so the
+        // cluster at `a` formed first and goes on the left.
+        let (right, left) = (clusters.remove(b), clusters.remove(a));
         clusters.push((formed, [left.1, right.1].concat()));
     }
     clusters.pop().map(|(_, m)| m).unwrap_or_default()
@@ -166,6 +168,7 @@ fn cluster_variance(s: &Array2<f64>, members: &[usize]) -> f64 {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
     use ndarray::{array, Array1};

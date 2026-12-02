@@ -292,7 +292,10 @@ jobs:
   # Branch coverage needs nightly (llvm-cov's --branch is unstable) and
   # cargo-llvm-cov has no --fail-under-branches, so the summary is read
   # from its JSON. It is its own job so a nightly problem cannot hide the
-  # stable line-coverage gates above.
+  # stable line-coverage gates above. On nightly, cargo-llvm-cov sets
+  # cfg(coverage_nightly), under which every #[cfg(test)] module is
+  # #[coverage(off)]: the measure is of the code that ships, not of the
+  # tests' own assertions, whose failing side never runs.
   branch-coverage:
     name: Branch coverage
     runs-on: ubuntu-latest
@@ -301,6 +304,9 @@ jobs:
       contents: read
     env:
       PROPTEST_CASES: "200"
+      # A fixed seed makes the property tests, and so this measure,
+      # reproducible; every other job keeps drawing fresh inputs.
+      PROPTEST_RNG_SEED: "20261202"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -316,14 +322,14 @@ jobs:
         with:
           tool: cargo-llvm-cov@0.9.1
 
-      - name: Workspace at least 80% of branches
+      - name: Workspace at least 95% of branches
         run: |
           cargo llvm-cov --branch --workspace --exclude xtask --all-features --summary-only --json --output-path branches.json
           python3 - <<'PY'
           import json, sys
           b = json.load(open("branches.json"))["data"][0]["totals"]["branches"]
           print(f"branches: {b['covered']}/{b['count']} = {b['percent']:.2f}%")
-          sys.exit(0 if b["percent"] >= 80.0 else 1)
+          sys.exit(0 if b["percent"] >= 95.0 else 1)
           PY
   schemathesis:
     name: API contract (Schemathesis)

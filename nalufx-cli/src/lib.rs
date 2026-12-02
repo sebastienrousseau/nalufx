@@ -7,6 +7,7 @@
 //! live prices or CSV files, with a table for people and `--json` for
 //! scripts. Run `nalufx --help`.
 
+#![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
 pub mod ai;
 mod ai_file;
 mod backtest;

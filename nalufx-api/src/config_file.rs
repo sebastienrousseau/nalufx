@@ -219,6 +219,7 @@ fn text_of(key: &str, value: &toml::Value) -> Result<String, String> {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

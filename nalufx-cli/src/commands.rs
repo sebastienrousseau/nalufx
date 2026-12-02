@@ -425,6 +425,7 @@ fn writer(provider: &str, model: &str) -> String {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

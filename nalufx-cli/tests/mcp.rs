@@ -185,6 +185,16 @@ fn forecast_backtest_stress_and_explain_answer() {
     assert_eq!(f["point"].as_array().unwrap().len(), 5);
     assert_eq!(f["level"], 0.95);
 
+    let plain = s.call(
+        "forecast",
+        json!({ "history": [100.0, 101.5, 101.0, 102.5, 103.0, 102.0, 104.0, 105.5] }),
+    );
+    assert_eq!(structured(&plain)["point"].as_array().unwrap().len(), 6, "six days by default");
+
+    let all =
+        s.call("backtest", json!({ "data": sample_returns(), "lookback": 250, "rebalance": 63 }));
+    assert_eq!(structured(&all)["reports"].as_array().unwrap().len(), 5, "every method by default");
+
     let b = s.call(
         "backtest",
         json!({ "data": sample_returns(), "methods": ["equal_weight", "hrp"], "setup": { "max_weight": 0.4 } }),

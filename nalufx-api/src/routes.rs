@@ -401,6 +401,7 @@ fn public_detail(err: &LlmError) -> String {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

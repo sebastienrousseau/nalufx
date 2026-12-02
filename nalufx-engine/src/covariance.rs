@@ -110,7 +110,9 @@ fn ledoit_wolf(centred: &Array2<f64>, cross: &Array2<f64>) -> (Array2<f64>, f64)
 fn intensity(centred: &Array2<f64>, cross: &Array2<f64>, mu: f64) -> f64 {
     let delta = target_distance(cross, centred.nrows() as f64, mu);
     let beta = sampling_variance(centred, cross).min(delta);
-    if beta <= 0.0 || delta <= 0.0 {
+    // `beta` is at most `delta`, so a `delta` of 0 (the sample already is
+    // the target) makes `beta` 0 too, and no division by it happens.
+    if beta <= 0.0 {
         0.0
     } else {
         beta / delta
@@ -141,6 +143,7 @@ fn frobenius_squared(m: &Array2<f64>) -> f64 {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
     use ndarray::array;

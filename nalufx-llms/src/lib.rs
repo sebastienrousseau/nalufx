@@ -22,6 +22,7 @@
 //! Language models write words only. [`report::generate`] hands one the
 //! computed figures and a JSON Schema, and rejects any reply that does not
 //! match it.
+#![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
 #![doc(
     html_favicon_url = "https://kura.pro/nalufx/images/favicon.ico",
     html_logo_url = "https://kura.pro/nalufx/images/logos/nalufx.svg",

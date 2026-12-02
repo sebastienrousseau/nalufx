@@ -48,6 +48,9 @@ tokio = { version = "1.44", features = ["macros", "rt-multi-thread", "time"] }
 wiremock = "0.6.0"
 
 [lints.rust]
+# cargo-llvm-cov sets cfg(coverage_nightly) on nightly, where test modules
+# are left out of the coverage measure.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(coverage_nightly)"] }
 # Linting configuration.
 ## Forbid: no crate in nalufx needs unsafe code.
 unsafe_code = "forbid"

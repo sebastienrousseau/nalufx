@@ -29,6 +29,7 @@
 //! # Ok::<(), nalufx_engine::AllocationError>(())
 //! ```
 
+#![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
 pub mod allocate;
 pub mod backtest;
 pub mod clustering;

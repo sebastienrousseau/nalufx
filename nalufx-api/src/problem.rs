@@ -171,6 +171,7 @@ fn detail_from(bytes: &[u8], status: StatusCode) -> String {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

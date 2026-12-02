@@ -234,6 +234,7 @@ pub fn init(format: LogFormat, sink: LogSink) -> Result<Telemetry, String> {
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

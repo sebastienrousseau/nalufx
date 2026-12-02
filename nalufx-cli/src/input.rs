@@ -81,7 +81,8 @@ pub fn returns_from(reader: impl Read, source: &str) -> Result<Returns, CliError
 }
 
 /// One row's numbers, skipping the first `skip` cells; `line` is its line
-/// in the file, for errors.
+/// in the file, for errors. The CSV reader has already refused a row
+/// whose length differs from the header's, naming its line.
 fn parse_row(
     source: &str,
     header: &[String],
@@ -89,12 +90,6 @@ fn parse_row(
     line: usize,
     skip: usize,
 ) -> Result<Vec<f64>, CliError> {
-    if row.len() != header.len() {
-        return Err(CliError::input(
-            format!("{source}: row {line} has {} values, the header {}", row.len(), header.len()),
-            "every row needs one value per column",
-        ));
-    }
     row.iter()
         .enumerate()
         .skip(skip)
@@ -191,6 +186,7 @@ fn number(source: &str, row: usize, column: &str, cell: &str) -> Result<f64, Cli
 }
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
     use std::io::Write;

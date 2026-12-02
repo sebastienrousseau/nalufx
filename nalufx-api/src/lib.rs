@@ -12,6 +12,7 @@
 //! Prometheus metrics at `GET /metrics`, and allocations can be written
 //! to an append-only audit log.
 
+#![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
 pub mod app;
 pub mod audit;
 pub mod auth;

@@ -431,7 +431,9 @@ fn free_groups(
         .map(|g| {
             let members: Vec<usize> =
                 g.members.iter().filter_map(|m| free.iter().position(|f| f == m)).collect();
-            if members.is_empty() && g.min_weight > 0.0 {
+            // Groups are only made for buckets with a minimum (see
+            // `groups`), so a group left with no member cannot be met.
+            if members.is_empty() {
                 return Err(AllocationError::Infeasible(format!(
                     "bucket {} has no asset left that can be bought",
                     g.name

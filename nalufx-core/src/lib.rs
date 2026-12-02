@@ -34,6 +34,7 @@
 //! ```
 //!
 //! For more detailed usage examples and documentation, please refer to the individual module documentation.
+#![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
 #![doc(
     html_favicon_url = "https://kura.pro/nalufx/images/favicon.ico",
     html_logo_url = "https://kura.pro/nalufx/images/logos/nalufx.svg",
