@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`nalufx-engine` is ready for crates.io** (ADR 0005, accepted): its
+  own README, licences, keywords and docs.rs link, and a package that
+  builds on its own (`cargo publish --dry-run`, now run in CI). It is
+  published when a GitHub release is published, after its draft is
+  checked, by a new workflow (`crates.yml`) using trusted publishing,
+  so no crates.io token is stored; the workflow stays off until the
+  first version is up and the repository variable
+  `CRATES_IO_TRUSTED_PUBLISHING` is set. A new CI job, `Semver
+  (nalufx-engine)`, runs `cargo-semver-checks` 0.51.0 against the last
+  published version. The CLI, the API and `nalufx-core` stay
+  unpublished.
+- **ADR 0007: the buyer is corporate treasury,** self-hosted and
+  priced per seat. The open core stays whole; a paid tier would be a
+  separate product built on the open crates' extension points (sign-in
+  and roles, audit sinks, report and stress templates), and no paid
+  code lives in this repository. The roadmap gains that work.
+
 ## [0.0.20] - 2026-12-02
 
 ### Added

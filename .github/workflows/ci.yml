@@ -553,6 +553,42 @@ jobs:
           lychee --offline --no-progress docs/book
           lychee --offline --no-progress README.md CONTRIBUTING.md GOVERNANCE.md CHANGELOG.md .github/SECURITY.md docs/*.md docs/adr/*.md
 
+  # nalufx-engine's public API against its last version on crates.io
+  # (ADR 0005). Until the first publish there is nothing to compare
+  # with, and while the version is 0.0.x every change is allowed to
+  # break; the check bites from 0.1.0.
+  semver:
+    name: Semver (nalufx-engine)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-semver-checks@0.51.0
+      - name: Check the API against the last release
+        run: |
+          set -euo pipefail
+          if ! curl --proto '=https' --tlsv1.2 -fsS -o /dev/null \
+              -A 'nalufx-ci (https://github.com/sebastienrousseau/nalufx)' \
+              https://crates.io/api/v1/crates/nalufx-engine; then
+            echo "nalufx-engine is not on crates.io yet: nothing to compare with"
+            exit 0
+          fi
+          cargo semver-checks check-release -p nalufx-engine
+      - name: The crate packages and builds on its own
+        run: cargo publish --dry-run --locked -p nalufx-engine
+
   # The MCP server against passmcp, which starts `nalufx mcp`, runs its
   # connectivity, protocol, catalogue, execution, performance and
   # resilience checks, and exits non-zero on any failed finding. The

@@ -35,14 +35,23 @@ A Rust library and HTTP service that forecasts fund cash flows and allocates cas
 
 ## Installation
 
-NaluFX is not on crates.io yet. Depend on it from Git:
+The engine, the deterministic maths alone with no I/O, is published on
+crates.io as [`nalufx-engine`](https://crates.io/crates/nalufx-engine)
+([ADR 0005](docs/adr/0005-publishing-to-crates-io.md)):
+
+```toml
+[dependencies]
+nalufx-engine = "0.0.20"
+```
+
+The rest of the library, with price fetching and reports, comes from Git:
 
 ```toml
 [dependencies]
 nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.20", package = "nalufx-core" }
 ```
 
-Or install the command line and the HTTP server:
+Install the command line and the HTTP server:
 
 ```shell
 cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.20 nalufx-cli   # the `nalufx` command

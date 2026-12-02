@@ -1,14 +1,15 @@
 [package]
-# Not published to crates.io until every category of the 10/10 plan
-# meets its gate.
-publish = false
+# Published to crates.io (ADR 0005): the engine alone; the CLI and the
+# API ship as binaries.
 name = "nalufx-engine"
-description = "Deterministic forecasting, covariance estimation, portfolio allocation and backtesting for NaluFX. Pure maths: no I/O, no async runtime."
+description = "Deterministic cash-flow forecasting, covariance estimation, constrained portfolio allocation, backtests and stress tests. Pure maths: no I/O, no async runtime."
 categories = ["finance", "mathematics"]
-include = ["src/**/*", "README.md"]
+keywords = ["portfolio", "allocation", "forecasting", "treasury", "risk"]
+documentation = "https://docs.rs/nalufx-engine"
+readme = "README.md"
+include = ["src/**/*", "README.md", "LICENSE-MIT", "LICENSE-APACHE"]
 authors.workspace = true
 edition.workspace = true
-exclude.workspace = true
 homepage.workspace = true
 license.workspace = true
 repository.workspace = true
