@@ -20,7 +20,7 @@ repository = "https://github.com/sebastienrousseau/nalufx/"
 # minimum is tested, not just declared; lowering it needs that job moved
 # with it.
 rust-version = "1.92"
-version = "0.0.22"
+version = "0.0.23"
 
 [profile.dev]
 # Development profile.

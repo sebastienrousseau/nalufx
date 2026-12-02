@@ -1847,7 +1847,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-api"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "async-trait",
  "axum",
@@ -1880,7 +1880,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-cli"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "clap",
  "comfy-table",
@@ -1902,7 +1902,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-core"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "csv",
  "nalufx-engine",
@@ -1923,7 +1923,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-engine"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "augurs-core",
  "augurs-ets",
@@ -1942,7 +1942,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-extension-tests"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "async-trait",
  "axum",
@@ -1959,7 +1959,7 @@ dependencies = [
 
 [[package]]
 name = "nalufx-llms"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "async-trait",
  "dotenvy",
@@ -4042,7 +4042,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "xtask"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "clap",
  "clap_complete",

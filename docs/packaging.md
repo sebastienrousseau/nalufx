@@ -19,7 +19,7 @@ flake, beside crates.io and the release archives.
 ```shell
 podman run --rm -p 8080:8080 \
   -e NALUFX_API_KEY_SHA256="sha256:$(printf %s "$KEY" | sha256sum | cut -d' ' -f1)" \
-  ghcr.io/sebastienrousseau/nalufx-api:0.0.22
+  ghcr.io/sebastienrousseau/nalufx-api:0.0.23
 ```
 
 - Built from [`pkg/container/Containerfile`](../pkg/container/Containerfile):
@@ -33,7 +33,7 @@ podman run --rm -p 8080:8080 \
 - Check where an image came from:
 
   ```shell
-  gh attestation verify oci://ghcr.io/sebastienrousseau/nalufx-api:0.0.22 \
+  gh attestation verify oci://ghcr.io/sebastienrousseau/nalufx-api:0.0.23 \
     --repo sebastienrousseau/nalufx
   ```
 
@@ -55,7 +55,7 @@ attaches it to the release as `nalufx.rb`; the maintainer copies it to
 
 ```shell
 nix run github:sebastienrousseau/nalufx -- --version
-nix profile install github:sebastienrousseau/nalufx/v0.0.22
+nix profile install github:sebastienrousseau/nalufx/v0.0.23
 ```
 
 [`flake.nix`](../flake.nix) builds both binaries from source with the

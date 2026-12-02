@@ -14,9 +14,9 @@ version.workspace = true
 [dependencies]
 
 [dev-dependencies]
-nalufx-engine = { path = "../nalufx-engine", version = "0.0.22" }
-nalufx-llms = { path = "../nalufx-llms", version = "0.0.22" }
-nalufx-api = { path = "../nalufx-api", version = "0.0.22" }
+nalufx-engine = { path = "../nalufx-engine", version = "0.0.23" }
+nalufx-llms = { path = "../nalufx-llms", version = "0.0.23" }
+nalufx-api = { path = "../nalufx-api", version = "0.0.23" }
 async-trait = "0.1.80"
 axum = "0.8"
 http-body-util = "0.1"
