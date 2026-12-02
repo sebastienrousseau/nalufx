@@ -29,13 +29,31 @@ pub const BASE_URL_VAR: &str = "NALUFX_LLM_BASE_URL";
 ///
 /// # Errors
 ///
-/// - [`LlmError::Config`] for an unknown name, a provider without a base
-///   URL when [`BASE_URL_VAR`] is unset, or a bad configuration.
-/// - [`LlmError::MissingApiKey`] if the provider needs a key and it is unset.
+/// As [`from_lookup`].
 pub fn from_env(
     name: &str,
     config: LlmConfig,
     http: Http,
+) -> Result<Box<dyn LlmProvider>, LlmError> {
+    from_lookup(name, config, http, &env_var)
+}
+
+/// Builds the named provider with `config`, reading its API key and base
+/// URL override through `get` rather than the environment, so a caller
+/// (or a test) decides what it sees.
+///
+/// # Errors
+///
+/// - [`LlmError::Config`] for an unknown name or an AI tool's, a provider
+///   without a base URL when [`BASE_URL_VAR`] is unset, or a bad
+///   configuration.
+/// - [`LlmError::MissingApiKey`] if the provider needs a key and `get`
+///   has none, or an empty one.
+pub fn from_lookup(
+    name: &str,
+    config: LlmConfig,
+    http: Http,
+    get: &dyn Fn(&str) -> Option<String>,
 ) -> Result<Box<dyn LlmProvider>, LlmError> {
     if let Some(tool) = AiTool::from_name(name) {
         return Err(LlmError::Config(format!(
@@ -45,11 +63,11 @@ pub fn from_env(
             PROVIDERS.join(", ")
         )));
     }
-    let base_url = env_var(BASE_URL_VAR);
+    let base_url = get(BASE_URL_VAR).filter(|v| !v.trim().is_empty());
     match name {
-        "anthropic" => anthropic_from_env(base_url, config, http),
-        "gemini" => gemini_from_env(base_url, config, http),
-        other => Ok(Box::new(openai_compatible(other, base_url, config, http)?)),
+        "anthropic" => anthropic_with(base_url, config, http, get),
+        "gemini" => gemini_with(base_url, config, http, get),
+        other => Ok(Box::new(openai_compatible(other, base_url, config, http, get)?)),
     }
 }
 
@@ -76,27 +94,29 @@ pub fn local(
     from_env(name, LlmConfig::new(model, max_tokens)?, http)
 }
 
-/// Anthropic, with its key from the environment.
-fn anthropic_from_env(
+/// Anthropic, with its key from `get`.
+fn anthropic_with(
     base_url: Option<String>,
     config: LlmConfig,
     http: Http,
+    get: &dyn Fn(&str) -> Option<String>,
 ) -> Result<Box<dyn LlmProvider>, LlmError> {
-    let adapter =
-        Anthropic::new(http, api_key(anthropic::PROVIDER, anthropic::API_KEY_VAR)?, config)?;
+    let key = key_from(anthropic::PROVIDER, anthropic::API_KEY_VAR, get)?;
+    let adapter = Anthropic::new(http, key, config)?;
     Ok(Box::new(match base_url {
         Some(url) => adapter.with_base_url(url),
         None => adapter,
     }))
 }
 
-/// Gemini, with its key from the environment.
-fn gemini_from_env(
+/// Gemini, with its key from `get`.
+fn gemini_with(
     base_url: Option<String>,
     config: LlmConfig,
     http: Http,
+    get: &dyn Fn(&str) -> Option<String>,
 ) -> Result<Box<dyn LlmProvider>, LlmError> {
-    let adapter = Gemini::new(http, api_key(gemini::PROVIDER, gemini::API_KEY_VAR)?, config)?;
+    let adapter = Gemini::new(http, key_from(gemini::PROVIDER, gemini::API_KEY_VAR, get)?, config)?;
     Ok(Box::new(match base_url {
         Some(url) => adapter.with_base_url(url),
         None => adapter,
@@ -109,12 +129,13 @@ fn openai_compatible(
     base_url: Option<String>,
     config: LlmConfig,
     http: Http,
+    get: &dyn Fn(&str) -> Option<String>,
 ) -> Result<OpenAiCompatible, LlmError> {
     let endpoint = endpoint(name)?;
     let url = base_url.or_else(|| endpoint.base_url.map(str::to_string)).ok_or_else(|| {
         LlmError::Config(format!("{name} has no public endpoint: set {BASE_URL_VAR}"))
     })?;
-    let key = endpoint.api_key_var.map(|var| api_key(endpoint.provider, var)).transpose()?;
+    let key = endpoint.api_key_var.map(|var| key_from(endpoint.provider, var, get)).transpose()?;
     OpenAiCompatible::new(http, endpoint, url, key, config)
 }
 
@@ -136,7 +157,19 @@ fn endpoint(name: &str) -> Result<Endpoint, LlmError> {
 ///
 /// [`LlmError::MissingApiKey`] naming the variable if it is unset or empty.
 pub fn api_key(provider: &'static str, variable: &'static str) -> Result<ApiKey, LlmError> {
-    env_var(variable).map(ApiKey::new).ok_or(LlmError::MissingApiKey { provider, variable })
+    key_from(provider, variable, &env_var)
+}
+
+/// A provider's API key from `get`, if it gives a non-empty one.
+fn key_from(
+    provider: &'static str,
+    variable: &'static str,
+    get: &dyn Fn(&str) -> Option<String>,
+) -> Result<ApiKey, LlmError> {
+    get(variable)
+        .filter(|v| !v.trim().is_empty())
+        .map(ApiKey::new)
+        .ok_or(LlmError::MissingApiKey { provider, variable })
 }
 
 /// A non-empty environment variable, loading `.env` if it is not set.
@@ -189,19 +222,21 @@ mod tests {
 
     #[test]
     fn ollama_needs_no_key_and_has_a_local_default() {
-        let p = openai_compatible("ollama", None, config(), http()).unwrap();
+        let p = openai_compatible("ollama", None, config(), http(), &|_| None).unwrap();
         assert_eq!((p.name(), p.model()), ("ollama", "a-model"));
     }
 
     #[test]
     fn a_provider_without_a_public_endpoint_needs_a_base_url() {
-        let err = openai_compatible("openai_compatible", None, config(), http()).unwrap_err();
+        let err =
+            openai_compatible("openai_compatible", None, config(), http(), &|_| None).unwrap_err();
         assert!(matches!(&err, LlmError::Config(m) if m.contains(BASE_URL_VAR)), "{err}");
         assert!(openai_compatible(
             "openai_compatible",
             Some("http://gpu:8000/v1".into()),
             config(),
-            http()
+            http(),
+            &|_| None
         )
         .is_ok());
     }
