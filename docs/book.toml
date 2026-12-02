@@ -12,5 +12,7 @@ build-dir = "book"
 create-missing = false
 
 [output.html]
+# Served by GitHub Pages at https://sebastienrousseau.com/nalufx/.
+site-url = "/nalufx/"
 git-repository-url = "https://github.com/sebastienrousseau/nalufx"
 edit-url-template = "https://github.com/sebastienrousseau/nalufx/edit/main/docs/{path}"

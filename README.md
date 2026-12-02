@@ -66,7 +66,7 @@ cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.20 na
 
 Build the API documentation locally with `cargo doc --open -p nalufx-core`. More is on the [website][00].
 
-- The manual, in `docs/src/` (build it with `mdbook build docs`): quick start, methods with their formulas, configuration, the HTTP API, operations, and what NaluFX does not do.
+- [The manual](https://sebastienrousseau.com/nalufx/), published from `docs/src/` with each release (or build it with `mdbook build docs`): quick start, methods with their formulas, configuration, the HTTP API, agents (MCP), operations, and what NaluFX does not do.
 - [Architecture](docs/ARCHITECTURE.md): the crates, one request end to end, trust boundaries.
 - [Roadmap](docs/ROADMAP.md) and [decision records](docs/adr/).
 - [Operations runbook](docs/runbook.md), [security policy](.github/SECURITY.md) (including how to verify a release) and the [assurance case](docs/assurance-case.md).

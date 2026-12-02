@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (nalufx-engine)`, runs `cargo-semver-checks` 0.51.0 against the last
   published version. The CLI, the API and `nalufx-core` stay
   unpublished.
+- **The manual is published** at https://sebastienrousseau.com/nalufx/,
+  by a new workflow (`pages.yml`) when a release is published, so it
+  describes the released version; it can also be run by hand.
 - **ADR 0007: the buyer is corporate treasury,** self-hosted and
   priced per seat. The open core stays whole; a paid tier would be a
   separate product built on the open crates' extension points (sign-in
