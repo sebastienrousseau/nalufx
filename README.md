@@ -40,10 +40,10 @@ Install the `nalufx` command and the `nalufx-api` server with Homebrew
 
 ```shell
 brew install sebastienrousseau/tap/nalufx
-podman run --rm -p 8080:8080 -e NALUFX_API_KEY_SHA256=sha256:<hex> ghcr.io/sebastienrousseau/nalufx-api:0.0.21
+podman run --rm -p 8080:8080 -e NALUFX_API_KEY_SHA256=sha256:<hex> ghcr.io/sebastienrousseau/nalufx-api:0.0.22
 ```
 
-With Nix, `nix profile install github:sebastienrousseau/nalufx/v0.0.21`. Signed,
+With Nix, `nix profile install github:sebastienrousseau/nalufx/v0.0.22`. Signed,
 attested archives for seven targets are on the
 [releases page](https://github.com/sebastienrousseau/nalufx/releases);
 [docs/packaging.md](docs/packaging.md) covers every format and how to verify
@@ -55,21 +55,21 @@ crates.io as [`nalufx-engine`](https://crates.io/crates/nalufx-engine)
 
 ```toml
 [dependencies]
-nalufx-engine = "0.0.21"
+nalufx-engine = "0.0.22"
 ```
 
 The rest of the library, with price fetching and reports, comes from Git:
 
 ```toml
 [dependencies]
-nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.21", package = "nalufx-core" }
+nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.22", package = "nalufx-core" }
 ```
 
 Or build the command line and the HTTP server from source:
 
 ```shell
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.21 nalufx-cli   # the `nalufx` command
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.21 nalufx-api   # the HTTP server
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.22 nalufx-cli   # the `nalufx` command
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.22 nalufx-api   # the HTTP server
 ```
 
 ### Requirements
