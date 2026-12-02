@@ -120,7 +120,8 @@ async fn the_tool_runs_in_an_empty_directory_of_its_own() {
 /// without this process changing its own environment (which edition
 /// 2024 makes `unsafe`, and every crate here forbids). Returns `true` in
 /// the parent once the child has run that one test and passed, and
-/// `false` in the child, which then runs the test's body.
+/// `false` in the child, which then runs the test's body. Call it with
+/// [`serial`] held: spawning the child is a fork like any other.
 fn in_child(name: &str, set: &[(&str, &str)], unset: &[&str]) -> bool {
     const CHILD: &str = "NALUFX_TEST_CHILD";
     if std::env::var(CHILD).as_deref() == Ok(name) {
@@ -145,6 +146,7 @@ fn in_child(name: &str, set: &[(&str, &str)], unset: &[&str]) -> bool {
 async fn the_tool_sees_only_the_variables_it_needs() {
     // A secret of the caller's, such as an API key, never reaches the tool;
     // what it needs to find its sign-in and the network does.
+    let _serial = serial().await;
     if in_child(
         "the_tool_sees_only_the_variables_it_needs",
         &[("NALUFX_TEST_SECRET", "leaked")],
@@ -152,7 +154,6 @@ async fn the_tool_sees_only_the_variables_it_needs() {
     ) {
         return;
     }
-    let _serial = serial().await;
     let dir = tempfile::tempdir().unwrap();
     let seen = dir.path().join("env");
     let body = format!(
@@ -187,11 +188,11 @@ const AGY_REPLY: &str = r#"{"status":"SUCCESS","response":"ok"}"#;
 async fn claude_code_without_the_bedrock_switch_leaves_aws_behind() {
     // AWS variables in the caller's environment stay there unless Claude
     // Code is switched to Amazon Bedrock.
+    let _serial = serial().await;
     let name = "claude_code_without_the_bedrock_switch_leaves_aws_behind";
     if in_child(name, &AWS, &["CLAUDE_CODE_USE_BEDROCK"]) {
         return;
     }
-    let _serial = serial().await;
     let without = seen_vars(AiTool::Claude, CLAUDE_REPLY).await;
     assert!(!without.iter().any(|n| n.starts_with("AWS_")), "{without:?}");
 }
@@ -200,12 +201,12 @@ async fn claude_code_without_the_bedrock_switch_leaves_aws_behind() {
 async fn claude_code_on_bedrock_keeps_its_aws_sign_in() {
     // Claude Code set up for Amazon Bedrock signs in with AWS variables;
     // another tool never sees them.
+    let _serial = serial().await;
     let mut set = AWS.to_vec();
     set.push(("CLAUDE_CODE_USE_BEDROCK", "1"));
     if in_child("claude_code_on_bedrock_keeps_its_aws_sign_in", &set, &[]) {
         return;
     }
-    let _serial = serial().await;
     let with = seen_vars(AiTool::Claude, CLAUDE_REPLY).await;
     let other = seen_vars(AiTool::Agy, AGY_REPLY).await;
     for name in ["CLAUDE_CODE_USE_BEDROCK", "AWS_SECRET_ACCESS_KEY", "AWS_REGION"] {
