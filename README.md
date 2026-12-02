@@ -41,21 +41,21 @@ crates.io as [`nalufx-engine`](https://crates.io/crates/nalufx-engine)
 
 ```toml
 [dependencies]
-nalufx-engine = "0.0.20"
+nalufx-engine = "0.0.21"
 ```
 
 The rest of the library, with price fetching and reports, comes from Git:
 
 ```toml
 [dependencies]
-nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.20", package = "nalufx-core" }
+nalufx = { git = "https://github.com/sebastienrousseau/nalufx", tag = "v0.0.21", package = "nalufx-core" }
 ```
 
 Install the command line and the HTTP server:
 
 ```shell
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.20 nalufx-cli   # the `nalufx` command
-cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.20 nalufx-api   # the HTTP server
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.21 nalufx-cli   # the `nalufx` command
+cargo install --git https://github.com/sebastienrousseau/nalufx --tag v0.0.21 nalufx-api   # the HTTP server
 ```
 
 ### Requirements
