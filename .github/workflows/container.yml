@@ -1,0 +1,74 @@
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Publishes the nalufx-api container image to the GitHub Container
+# Registry when a release is published, built from the release tag and
+# smoke-tested before it is pushed. The image gets a signed build
+# provenance attestation, checked with:
+#   gh attestation verify oci://ghcr.io/sebastienrousseau/nalufx-api:<version> \
+#     --repo sebastienrousseau/nalufx
+name: 📦 Container image
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-image
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: ❯ Publish nalufx-api image 📦
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Pushes to ghcr.io.
+      packages: write
+      # Signs the provenance attestation and stores it.
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/nalufx-api
+    steps:
+      - name: Checkout the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+          docker build -f pkg/container/Containerfile \
+            --build-arg VERSION="${version}" -t "${IMAGE}:${version}" .
+
+      - name: Smoke test
+        run: ENGINE=docker scripts/container-smoke.sh "${IMAGE}:${VERSION}" "${VERSION}"
+
+      - name: Push
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "${GH_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+          docker tag "${IMAGE}:${VERSION}" "${IMAGE}:latest"
+          docker push "${IMAGE}:${VERSION}"
+          docker push "${IMAGE}:latest"
+          digest="$(docker image inspect "${IMAGE}:${VERSION}" --format '{{index .RepoDigests 0}}')"
+          echo "digest=${digest#*@}" >> "$GITHUB_OUTPUT"
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true

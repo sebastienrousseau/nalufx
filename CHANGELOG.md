@@ -5,6 +5,40 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **A container image for the server**, `ghcr.io/sebastienrousseau/nalufx-api`,
+  published by a new workflow (`container.yml`) when a release is
+  published. It is a static (musl) build on a distroless base, about
+  11 MB, running as a non-root user with no shell, listening on
+  `0.0.0.0:8080`; both base images are pinned by digest. Each image is
+  smoke-tested before it is pushed (`scripts/container-smoke.sh`: health,
+  a request refused without a key and answered with one, the user, no
+  shell, the version label) and carries a signed build provenance
+  attestation. A `Container image` CI job builds and smoke-tests it on
+  every change.
+- **A Homebrew formula** for the sebastienrousseau/tap tap:
+  `brew install sebastienrousseau/tap/nalufx` installs both binaries, the
+  manpages and the completions from the release archives on macOS and
+  Linux, Arm and Intel. `release.yml` writes it from the release's
+  checksums (`scripts/homebrew-formula.py`) and attaches it as `nalufx.rb`;
+  a `Homebrew formula` CI job installs, tests and audits it on macOS and
+  Linux.
+- **A Nix flake** (`flake.nix`, nixpkgs pinned in `flake.lock`) that
+  builds both binaries from source with the locked dependencies and
+  installs the manpages and completions; a `Nix flake` CI job builds it.
+- `docs/packaging.md`: every format, how to verify each, what is not
+  packaged (deb, rpm, AUR, Windows package managers) and why, and notes
+  for packagers (licence, MSRV, offline build and tests). Decision D2,
+  option B.
+
+### Fixed
+
+- The roadmap listed packaging under 0.0.18, which did not ship it; it is
+  now the 0.0.22 row.
+
 ## [0.0.21] - 2026-12-02
 
 ### Added
