@@ -1825,7 +1825,7 @@ dependencies = [
  "ndarray",
  "prometheus-client",
  "reqwest",
- "rlg",
+ "rlg 0.0.23",
  "rlg-otlp",
  "rlg-redact",
  "serde",
@@ -2550,12 +2550,44 @@ dependencies = [
 ]
 
 [[package]]
+name = "rlg"
+version = "0.0.23"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0d079b5abcff8e5be8b4841f465b2313fb799926d9de14acd27e3969177a0207"
+dependencies = [
+ "crossbeam-queue",
+ "euxis-commons",
+ "hostname",
+ "itoa",
+ "log",
+ "regex",
+ "rlg-core",
+ "ryu",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tracing-core",
+ "tracing-subscriber",
+ "version_check",
+]
+
+[[package]]
+name = "rlg-core"
+version = "0.0.23"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5a6eabb29d7e610c45e84ab7c59ae7e21d69997525849e838d5af963c93b8ac8"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "rlg-otlp"
 version = "0.0.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b5fd5ab28d5ab8c88c5b3ee59e683cb33045cc864679413d9a460ccc4cf352c4"
 dependencies = [
- "rlg",
+ "rlg 0.0.20",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -2568,7 +2600,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a011d2ce34d9a238798392f3dabae7597a20ab7da90a0abd02a62acddb4212ac"
 dependencies = [
  "regex",
- "rlg",
+ "rlg 0.0.20",
  "serde_json",
 ]
 

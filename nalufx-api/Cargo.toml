@@ -44,7 +44,7 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["env-filter", "registry", "std"] }
 utoipa = { version = "6", features = ["axum_extras"] }
 prometheus-client = "0.26.0"
-rlg = { version = "0.0.20", default-features = false, features = ["tracing-layer"] }
+rlg = { version = "0.0.23", default-features = false, features = ["tracing-layer"] }
 rlg-otlp = { version = "0.0.20", features = ["tracing"] }
 rlg-redact = { version = "0.0.20", features = ["tracing"] }
 toml = { version = "1.2.3", default-features = false, features = ["std", "parse", "serde"] }
