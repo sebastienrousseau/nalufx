@@ -23,11 +23,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The manual is published** at https://sebastienrousseau.com/nalufx/,
   by a new workflow (`pages.yml`) when a release is published, so it
   describes the released version; it can also be run by hand.
+- **`registry::from_lookup`** in nalufx-llms builds a provider reading
+  its key and base URL through a function, so a caller decides what it
+  sees; `from_env` is `from_lookup` over the environment.
 - **ADR 0007: the buyer is corporate treasury,** self-hosted and
   priced per seat. The open core stays whole; a paid tier would be a
   separate product built on the open crates' extension points (sign-in
   and roles, audit sinks, report and stress templates), and no paid
   code lives in this repository. The roadmap gains that work.
+
+### Changed
+
+- **Every crate is on Rust edition 2024** (the MSRV stays 1.92). No
+  test changes the process environment any more, which 2024 makes
+  `unsafe`: the provider tests use `from_lookup`, and the tests of what
+  an AI tool's process inherits run in a child process with its own
+  environment.
 
 ## [0.0.20] - 2026-12-02
 
