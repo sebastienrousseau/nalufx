@@ -777,19 +777,20 @@ version = "0.17.14"
 criteria = "safe-to-deploy"
 
 [[exemptions.rlg]]
-version = "0.0.20"
+version = "0.0.23"
 criteria = "safe-to-deploy"
-notes = "Added 2026-11-27 for nalufx v0.0.13: RustLogs, the maintainer's own crate. A deliberate exemption, not an audit."
+
+[[exemptions.rlg-core]]
+version = "0.0.23"
+criteria = "safe-to-deploy"
 
 [[exemptions.rlg-otlp]]
-version = "0.0.20"
+version = "0.0.23"
 criteria = "safe-to-deploy"
-notes = "Added 2026-11-27 for nalufx v0.0.13: RustLogs, the maintainer's own crate. A deliberate exemption, not an audit."
 
 [[exemptions.rlg-redact]]
-version = "0.0.20"
+version = "0.0.23"
 criteria = "safe-to-deploy"
-notes = "Added 2026-11-27 for nalufx v0.0.13: RustLogs, the maintainer's own crate. A deliberate exemption, not an audit."
 
 [[exemptions.roff]]
 version = "1.1.1"
