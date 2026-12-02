@@ -123,7 +123,15 @@ fn solve_qp(
     let q: Vec<f64> = q.iter().map(|v| v / scale).collect();
     let (a, b) = constraint_matrix(n, constraints);
     let cones = [SupportedConeT::ZeroConeT(1), SupportedConeT::NonnegativeConeT(2 * n)];
-    let settings = DefaultSettings { verbose: false, ..DefaultSettings::default() };
+    // Iterative refinement re-solves each KKT system to polish it. On
+    // the scaled problem it does not change the answer beyond the
+    // reference test's tolerance, and it cost a fifth of the solve time
+    // (benches/allocate.rs: mean_variance 161 to 131 us on 20 assets).
+    let settings = DefaultSettings {
+        verbose: false,
+        iterative_refinement_enable: false,
+        ..DefaultSettings::default()
+    };
     let mut solver = DefaultSolver::new(&upper_triangle(&p), &q, &a, &b, &cones, settings)
         .map_err(|e| AllocationError::SolverFailed(e.to_string()))?;
     solver.solve();

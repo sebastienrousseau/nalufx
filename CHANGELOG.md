@@ -41,7 +41,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   weights on assets that the optimum excludes (0.08% and 0.10% in
   the TUI's sample allocation). The problem is now rescaled before
   solving, which leaves the optimum unchanged; the weights now agree
-  with the exact optimum to within 2.4e-7.
+  with the exact optimum to within 2.4e-7. Reaching it takes two more
+  interior-point iterations, so clarabel's iterative refinement, which
+  did not change the answer beyond the reference tolerance, is turned
+  off: a 20-asset mean-variance allocation takes 131 µs, against 162 µs
+  with refinement and about 134 µs before the fix.
 - **HRP ordered its dendrogram differently from the published
   procedure.** When a single asset joined a merged cluster, the
   cluster with the lower-numbered asset went first rather than the
