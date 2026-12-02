@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Model reports**, the evidence behind NaluFX's claims. `nalufx
+  backtest --report DIR` writes `model-report.md` and
+  `model-report.json`: every method's walk-forward return, volatility,
+  Sharpe ratio, maximum drawdown and turnover, against equal weight;
+  and, given `--cash` (with `--cash-column` and `--seasonal`), the
+  forecast's out-of-sample error by rolling origin: mean absolute
+  error, MASE and 95% interval coverage, next to a seasonal naive
+  benchmark. The engine's new `evaluate` module computes the forecast
+  check. Every release now attaches the report on the synthetic
+  sample data (`nalufx-model-report.md` and `.json`), computed by the
+  released Linux binary, checksummed and attested like the archives;
+  the README links its claims to it. On the sample cash flows, MSTL's
+  MASE is 0.710 against the seasonal naive forecast's 1.006, and its
+  95% interval held for 90% of the 60 out-of-sample days.
 - **Independent reference checks for every allocator**
   (`nalufx-engine/tests/reference.rs`). `allocator_reference.py`
   computes each method's weights with algorithms the engine does not

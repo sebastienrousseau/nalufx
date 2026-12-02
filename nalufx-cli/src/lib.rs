@@ -9,9 +9,11 @@
 
 pub mod ai;
 mod ai_file;
+mod backtest;
 pub mod cli;
 pub mod commands;
 pub mod error;
 pub mod input;
+pub mod model_report;
 pub mod settings;
 pub mod tui;
