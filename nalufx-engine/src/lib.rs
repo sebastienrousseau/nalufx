@@ -39,6 +39,7 @@ pub mod forecast;
 pub mod horizon;
 pub mod linalg;
 pub mod screening;
+pub mod stress;
 pub mod validate;
 
 mod error;

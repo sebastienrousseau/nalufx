@@ -16,4 +16,5 @@ pub mod error;
 pub mod input;
 pub mod model_report;
 pub mod settings;
+mod stress;
 pub mod tui;

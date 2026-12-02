@@ -35,6 +35,9 @@ pub enum Command {
     Forecast(ForecastArgs),
     /// A walk-forward backtest of one method, or of all of them side by side.
     Backtest(BacktestArgs),
+    /// Stress scenarios and liquidity buckets from a TOML plan: each
+    /// scenario's risk and liquidity shortfall, held and rebalanced.
+    Stress(StressArgs),
     /// A language model's narrative about an allocation (`allocate --json`),
     /// written by your AI tool (`nalufx ai`) or an API provider.
     Report(ReportArgs),
@@ -198,6 +201,32 @@ pub struct ForecastArgs {
     #[arg(long, value_name = "PERIOD", value_parser = clap::value_parser!(u16).range(2..))]
     pub seasonal: Vec<u16>,
     /// Print JSON instead of a table.
+    #[arg(long)]
+    pub json: bool,
+}
+
+/// `nalufx stress`.
+#[derive(Debug, Args)]
+#[command(
+    after_help = "Example:\n  nalufx stress --file nalufx-cli/data/sample-returns.csv --scenarios nalufx-cli/data/sample-scenarios.toml --max-weight 0.4"
+)]
+pub struct StressArgs {
+    /// Where the returns come from.
+    #[command(flatten)]
+    pub source: ReturnsSource,
+    /// The TOML plan: liquidity buckets, scenarios and the drawdown horizon.
+    #[arg(long, value_name = "PATH")]
+    pub scenarios: PathBuf,
+    /// The allocation method.
+    #[arg(long, value_enum, default_value_t = Method::MinVariance)]
+    pub method: Method,
+    /// Risk aversion, for mean-variance only.
+    #[arg(long, value_parser = positive)]
+    pub risk_aversion: Option<f64>,
+    /// The bounds and estimator.
+    #[command(flatten)]
+    pub bounds: Bounds,
+    /// Print JSON instead of tables.
     #[arg(long)]
     pub json: bool,
 }

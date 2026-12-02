@@ -1,0 +1,1017 @@
+[
+  {
+    "method": "equal_weight",
+    "assets": [
+      "BOND",
+      "CREDIT",
+      "EQUITY",
+      "SMALL",
+      "GOLD"
+    ],
+    "horizon_days": 21,
+    "buckets": [
+      {
+        "name": "operating",
+        "days": 1,
+        "min_weight": 0.1,
+        "assets": [
+          "BOND"
+        ]
+      },
+      {
+        "name": "reserve",
+        "days": 5,
+        "min_weight": 0.0,
+        "assets": [
+          "CREDIT",
+          "GOLD"
+        ]
+      },
+      {
+        "name": "strategic",
+        "days": 30,
+        "min_weight": 0.0,
+        "assets": [
+          "EQUITY",
+          "SMALL"
+        ]
+      }
+    ],
+    "baseline": {
+      "weights": [
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "annualised_volatility": 0.0887694892979027,
+      "expected_drawdown": 0.03211685691122955,
+      "liquid": null,
+      "shortfall": null
+    },
+    "scenarios": [
+      {
+        "scenario": {
+          "name": "redemptions",
+          "volatility": null,
+          "correlation": null,
+          "frozen": [],
+          "outflow": {
+            "share": 0.3,
+            "days": 10
+          }
+        },
+        "held": {
+          "weights": [
+            0.2,
+            0.2,
+            0.2,
+            0.2,
+            0.2
+          ],
+          "annualised_volatility": 0.0887694892979027,
+          "expected_drawdown": 0.03211685691122955,
+          "liquid": 0.6000000000000001,
+          "shortfall": 0.0
+        },
+        "rebalanced": {
+          "weights": [
+            0.2,
+            0.2,
+            0.2,
+            0.2,
+            0.2
+          ],
+          "annualised_volatility": 0.0887694892979027,
+          "expected_drawdown": 0.03211685691122955,
+          "liquid": 0.6000000000000001,
+          "shortfall": 0.0
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "volatility doubled",
+          "volatility": 2.0,
+          "correlation": null,
+          "frozen": [],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.2,
+            0.2,
+            0.2,
+            0.2,
+            0.2
+          ],
+          "annualised_volatility": 0.1775389785958054,
+          "expected_drawdown": 0.0642337138224591,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.2,
+            0.2,
+            0.2,
+            0.2,
+            0.2
+          ],
+          "annualised_volatility": 0.1775389785958054,
+          "expected_drawdown": 0.0642337138224591,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "correlations at 0.9",
+          "volatility": null,
+          "correlation": 0.9,
+          "frozen": [],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.2,
+            0.2,
+            0.2,
+            0.2,
+            0.2
+          ],
+          "annualised_volatility": 0.1337849763748138,
+          "expected_drawdown": 0.04840348837293172,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.2,
+            0.2,
+            0.2,
+            0.2,
+            0.2
+          ],
+          "annualised_volatility": 0.1337849763748138,
+          "expected_drawdown": 0.04840348837293172,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "credit frozen",
+          "volatility": null,
+          "correlation": null,
+          "frozen": [
+            "CREDIT"
+          ],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.2,
+            0.2,
+            0.2,
+            0.2,
+            0.2
+          ],
+          "annualised_volatility": 0.0887694892979027,
+          "expected_drawdown": 0.03211685691122955,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.25,
+            0.0,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "annualised_volatility": 0.10171651122043045,
+          "expected_drawdown": 0.036801097564196784,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      }
+    ]
+  },
+  {
+    "method": "min_variance",
+    "assets": [
+      "BOND",
+      "CREDIT",
+      "EQUITY",
+      "SMALL",
+      "GOLD"
+    ],
+    "horizon_days": 21,
+    "buckets": [
+      {
+        "name": "operating",
+        "days": 1,
+        "min_weight": 0.1,
+        "assets": [
+          "BOND"
+        ]
+      },
+      {
+        "name": "reserve",
+        "days": 5,
+        "min_weight": 0.0,
+        "assets": [
+          "CREDIT",
+          "GOLD"
+        ]
+      },
+      {
+        "name": "strategic",
+        "days": 30,
+        "min_weight": 0.0,
+        "assets": [
+          "EQUITY",
+          "SMALL"
+        ]
+      }
+    ],
+    "baseline": {
+      "weights": [
+        0.3999999994574485,
+        0.39999999792789565,
+        0.024521788928695776,
+        2.7568399732818317e-8,
+        0.17547818611756036
+      ],
+      "annualised_volatility": 0.041676866047992506,
+      "expected_drawdown": 0.01507871627919212,
+      "liquid": null,
+      "shortfall": null
+    },
+    "scenarios": [
+      {
+        "scenario": {
+          "name": "redemptions",
+          "volatility": null,
+          "correlation": null,
+          "frozen": [],
+          "outflow": {
+            "share": 0.3,
+            "days": 10
+          }
+        },
+        "held": {
+          "weights": [
+            0.3999999994574485,
+            0.39999999792789565,
+            0.024521788928695776,
+            2.7568399732818317e-8,
+            0.17547818611756036
+          ],
+          "annualised_volatility": 0.041676866047992506,
+          "expected_drawdown": 0.01507871627919212,
+          "liquid": 0.9754781835029046,
+          "shortfall": 0.0
+        },
+        "rebalanced": {
+          "weights": [
+            0.3999999994574485,
+            0.39999999792789565,
+            0.024521788928695776,
+            2.7568399732818317e-8,
+            0.17547818611756036
+          ],
+          "annualised_volatility": 0.041676866047992506,
+          "expected_drawdown": 0.01507871627919212,
+          "liquid": 0.9754781835029046,
+          "shortfall": 0.0
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "volatility doubled",
+          "volatility": 2.0,
+          "correlation": null,
+          "frozen": [],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.3999999994574485,
+            0.39999999792789565,
+            0.024521788928695776,
+            2.7568399732818317e-8,
+            0.17547818611756036
+          ],
+          "annualised_volatility": 0.08335373209598501,
+          "expected_drawdown": 0.03015743255838424,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.3999999994574485,
+            0.39999999792789565,
+            0.024521788928695776,
+            2.7568399732818317e-8,
+            0.17547818611756036
+          ],
+          "annualised_volatility": 0.08335373209598501,
+          "expected_drawdown": 0.03015743255838424,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "correlations at 0.9",
+          "volatility": null,
+          "correlation": 0.9,
+          "frozen": [],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.3999999994574485,
+            0.39999999792789565,
+            0.024521788928695776,
+            2.7568399732818317e-8,
+            0.17547818611756036
+          ],
+          "annualised_volatility": 0.07298092468345917,
+          "expected_drawdown": 0.02640454432988674,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.39999999993910373,
+            0.3999999998260333,
+            1.4261949170204398e-9,
+            1.0043521596991921e-10,
+            0.19999999870823293
+          ],
+          "annualised_volatility": 0.07249301852442705,
+          "expected_drawdown": 0.026228019575495566,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "credit frozen",
+          "volatility": null,
+          "correlation": null,
+          "frozen": [
+            "CREDIT"
+          ],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.3999999994574485,
+            0.39999999792789565,
+            0.024521788928695776,
+            2.7568399732818317e-8,
+            0.17547818611756036
+          ],
+          "annualised_volatility": 0.041676866047992506,
+          "expected_drawdown": 0.01507871627919212,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.3999999975359371,
+            0.0,
+            0.22607866792960118,
+            0.02408883611568643,
+            0.3498324984187754
+          ],
+          "annualised_volatility": 0.06637744959937104,
+          "expected_drawdown": 0.02401540290224153,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      }
+    ]
+  },
+  {
+    "method": "mean_variance",
+    "assets": [
+      "BOND",
+      "CREDIT",
+      "EQUITY",
+      "SMALL",
+      "GOLD"
+    ],
+    "horizon_days": 21,
+    "buckets": [
+      {
+        "name": "operating",
+        "days": 1,
+        "min_weight": 0.1,
+        "assets": [
+          "BOND"
+        ]
+      },
+      {
+        "name": "reserve",
+        "days": 5,
+        "min_weight": 0.0,
+        "assets": [
+          "CREDIT",
+          "GOLD"
+        ]
+      },
+      {
+        "name": "strategic",
+        "days": 30,
+        "min_weight": 0.0,
+        "assets": [
+          "EQUITY",
+          "SMALL"
+        ]
+      }
+    ],
+    "baseline": {
+      "weights": [
+        0.2928432364546793,
+        0.1371572901137862,
+        2.8096275583866515e-9,
+        0.16999947137405022,
+        0.3999999992478569
+      ],
+      "annualised_volatility": 0.07316368785853232,
+      "expected_drawdown": 0.026470668161271735,
+      "liquid": null,
+      "shortfall": null
+    },
+    "scenarios": [
+      {
+        "scenario": {
+          "name": "redemptions",
+          "volatility": null,
+          "correlation": null,
+          "frozen": [],
+          "outflow": {
+            "share": 0.3,
+            "days": 10
+          }
+        },
+        "held": {
+          "weights": [
+            0.2928432364546793,
+            0.1371572901137862,
+            2.8096275583866515e-9,
+            0.16999947137405022,
+            0.3999999992478569
+          ],
+          "annualised_volatility": 0.07316368785853232,
+          "expected_drawdown": 0.026470668161271735,
+          "liquid": 0.8300005258163223,
+          "shortfall": 0.0
+        },
+        "rebalanced": {
+          "weights": [
+            0.2928432364546793,
+            0.1371572901137862,
+            2.8096275583866515e-9,
+            0.16999947137405022,
+            0.3999999992478569
+          ],
+          "annualised_volatility": 0.07316368785853232,
+          "expected_drawdown": 0.026470668161271735,
+          "liquid": 0.8300005258163223,
+          "shortfall": 0.0
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "volatility doubled",
+          "volatility": 2.0,
+          "correlation": null,
+          "frozen": [],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.2928432364546793,
+            0.1371572901137862,
+            2.8096275583866515e-9,
+            0.16999947137405022,
+            0.3999999992478569
+          ],
+          "annualised_volatility": 0.14632737571706464,
+          "expected_drawdown": 0.05294133632254347,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.39999999969002714,
+            0.33075078631634286,
+            7.930495922357029e-10,
+            0.033388080516892515,
+            0.23586113268368794
+          ],
+          "annualised_volatility": 0.09008258167654586,
+          "expected_drawdown": 0.03259193455749809,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "correlations at 0.9",
+          "volatility": null,
+          "correlation": 0.9,
+          "frozen": [],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.2928432364546793,
+            0.1371572901137862,
+            2.8096275583866515e-9,
+            0.16999947137405022,
+            0.3999999992478569
+          ],
+          "annualised_volatility": 0.12043902957534915,
+          "expected_drawdown": 0.04357491644925146,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.39999999912962403,
+            0.2000000004881215,
+            7.690724665050005e-12,
+            4.2307705296906745e-10,
+            0.39999999995148683
+          ],
+          "annualised_volatility": 0.08712723902684048,
+          "expected_drawdown": 0.031522689733009916,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "credit frozen",
+          "volatility": null,
+          "correlation": null,
+          "frozen": [
+            "CREDIT"
+          ],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.2928432364546793,
+            0.1371572901137862,
+            2.8096275583866515e-9,
+            0.16999947137405022,
+            0.3999999992478569
+          ],
+          "annualised_volatility": 0.07316368785853232,
+          "expected_drawdown": 0.026470668161271735,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.3999999723396528,
+            0.0,
+            2.27123732893617e-9,
+            0.20000002609561246,
+            0.39999999929349755
+          ],
+          "annualised_volatility": 0.07631439097492705,
+          "expected_drawdown": 0.02761059452515367,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      }
+    ]
+  },
+  {
+    "method": "risk_parity",
+    "assets": [
+      "BOND",
+      "CREDIT",
+      "EQUITY",
+      "SMALL",
+      "GOLD"
+    ],
+    "horizon_days": 21,
+    "buckets": [
+      {
+        "name": "operating",
+        "days": 1,
+        "min_weight": 0.1,
+        "assets": [
+          "BOND"
+        ]
+      },
+      {
+        "name": "reserve",
+        "days": 5,
+        "min_weight": 0.0,
+        "assets": [
+          "CREDIT",
+          "GOLD"
+        ]
+      },
+      {
+        "name": "strategic",
+        "days": 30,
+        "min_weight": 0.0,
+        "assets": [
+          "EQUITY",
+          "SMALL"
+        ]
+      }
+    ],
+    "baseline": {
+      "weights": [
+        0.4,
+        0.2337448894681735,
+        0.1028864433349126,
+        0.08150679127633108,
+        0.1818618759205829
+      ],
+      "annualised_volatility": 0.05343667315110114,
+      "expected_drawdown": 0.01933342186577844,
+      "liquid": null,
+      "shortfall": null
+    },
+    "scenarios": [
+      {
+        "scenario": {
+          "name": "redemptions",
+          "volatility": null,
+          "correlation": null,
+          "frozen": [],
+          "outflow": {
+            "share": 0.3,
+            "days": 10
+          }
+        },
+        "held": {
+          "weights": [
+            0.4,
+            0.2337448894681735,
+            0.1028864433349126,
+            0.08150679127633108,
+            0.1818618759205829
+          ],
+          "annualised_volatility": 0.05343667315110114,
+          "expected_drawdown": 0.01933342186577844,
+          "liquid": 0.8156067653887564,
+          "shortfall": 0.0
+        },
+        "rebalanced": {
+          "weights": [
+            0.4,
+            0.2337448894681735,
+            0.1028864433349126,
+            0.08150679127633108,
+            0.1818618759205829
+          ],
+          "annualised_volatility": 0.05343667315110114,
+          "expected_drawdown": 0.01933342186577844,
+          "liquid": 0.8156067653887564,
+          "shortfall": 0.0
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "volatility doubled",
+          "volatility": 2.0,
+          "correlation": null,
+          "frozen": [],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.4,
+            0.2337448894681735,
+            0.1028864433349126,
+            0.08150679127633108,
+            0.1818618759205829
+          ],
+          "annualised_volatility": 0.10687334630220229,
+          "expected_drawdown": 0.03866684373155688,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.4,
+            0.2337448894681735,
+            0.1028864433349126,
+            0.08150679127633108,
+            0.1818618759205829
+          ],
+          "annualised_volatility": 0.10687334630220229,
+          "expected_drawdown": 0.03866684373155688,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "correlations at 0.9",
+          "volatility": null,
+          "correlation": 0.9,
+          "frozen": [],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.4,
+            0.2337448894681735,
+            0.1028864433349126,
+            0.08150679127633108,
+            0.1818618759205829
+          ],
+          "annualised_volatility": 0.09457151463095723,
+          "expected_drawdown": 0.0342160333162181,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.4,
+            0.2502561955577871,
+            0.1210712243322137,
+            0.08955991934272493,
+            0.13911266076727435
+          ],
+          "annualised_volatility": 0.09470741937353769,
+          "expected_drawdown": 0.03426520373733392,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "credit frozen",
+          "volatility": null,
+          "correlation": null,
+          "frozen": [
+            "CREDIT"
+          ],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.4,
+            0.2337448894681735,
+            0.1028864433349126,
+            0.08150679127633108,
+            0.1818618759205829
+          ],
+          "annualised_volatility": 0.05343667315110114,
+          "expected_drawdown": 0.01933342186577844,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.4,
+            0.0,
+            0.18643665199188342,
+            0.153159296379479,
+            0.26040405162863767
+          ],
+          "annualised_volatility": 0.07429295723199192,
+          "expected_drawdown": 0.026879238528956535,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      }
+    ]
+  },
+  {
+    "method": "hrp",
+    "assets": [
+      "BOND",
+      "CREDIT",
+      "EQUITY",
+      "SMALL",
+      "GOLD"
+    ],
+    "horizon_days": 21,
+    "buckets": [
+      {
+        "name": "operating",
+        "days": 1,
+        "min_weight": 0.1,
+        "assets": [
+          "BOND"
+        ]
+      },
+      {
+        "name": "reserve",
+        "days": 5,
+        "min_weight": 0.0,
+        "assets": [
+          "CREDIT",
+          "GOLD"
+        ]
+      },
+      {
+        "name": "strategic",
+        "days": 30,
+        "min_weight": 0.0,
+        "assets": [
+          "EQUITY",
+          "SMALL"
+        ]
+      }
+    ],
+    "baseline": {
+      "weights": [
+        0.4,
+        0.2220524840646452,
+        0.11731551769354084,
+        0.1097486815854628,
+        0.15088331665635119
+      ],
+      "annualised_volatility": 0.05892574810826296,
+      "expected_drawdown": 0.021319372628461772,
+      "liquid": null,
+      "shortfall": null
+    },
+    "scenarios": [
+      {
+        "scenario": {
+          "name": "redemptions",
+          "volatility": null,
+          "correlation": null,
+          "frozen": [],
+          "outflow": {
+            "share": 0.3,
+            "days": 10
+          }
+        },
+        "held": {
+          "weights": [
+            0.4,
+            0.2220524840646452,
+            0.11731551769354084,
+            0.1097486815854628,
+            0.15088331665635119
+          ],
+          "annualised_volatility": 0.05892574810826296,
+          "expected_drawdown": 0.021319372628461772,
+          "liquid": 0.7729358007209963,
+          "shortfall": 0.0
+        },
+        "rebalanced": {
+          "weights": [
+            0.4,
+            0.2220524840646452,
+            0.11731551769354084,
+            0.1097486815854628,
+            0.15088331665635119
+          ],
+          "annualised_volatility": 0.05892574810826296,
+          "expected_drawdown": 0.021319372628461772,
+          "liquid": 0.7729358007209963,
+          "shortfall": 0.0
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "volatility doubled",
+          "volatility": 2.0,
+          "correlation": null,
+          "frozen": [],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.4,
+            0.2220524840646452,
+            0.11731551769354084,
+            0.1097486815854628,
+            0.15088331665635119
+          ],
+          "annualised_volatility": 0.11785149621652592,
+          "expected_drawdown": 0.042638745256923544,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.4,
+            0.2220524840646452,
+            0.11731551769354084,
+            0.1097486815854628,
+            0.15088331665635119
+          ],
+          "annualised_volatility": 0.11785149621652592,
+          "expected_drawdown": 0.042638745256923544,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "correlations at 0.9",
+          "volatility": null,
+          "correlation": 0.9,
+          "frozen": [],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.4,
+            0.2220524840646452,
+            0.11731551769354084,
+            0.1097486815854628,
+            0.15088331665635119
+          ],
+          "annualised_volatility": 0.09869900224438113,
+          "expected_drawdown": 0.03570936092384172,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.4,
+            0.28869767597090246,
+            0.10897554939026746,
+            0.089465580132394,
+            0.11286119450643606
+          ],
+          "annualised_volatility": 0.09172238137097255,
+          "expected_drawdown": 0.03318521511555381,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      },
+      {
+        "scenario": {
+          "name": "credit frozen",
+          "volatility": null,
+          "correlation": null,
+          "frozen": [
+            "CREDIT"
+          ],
+          "outflow": null
+        },
+        "held": {
+          "weights": [
+            0.4,
+            0.2220524840646452,
+            0.11731551769354084,
+            0.1097486815854628,
+            0.15088331665635119
+          ],
+          "annualised_volatility": 0.05892574810826296,
+          "expected_drawdown": 0.021319372628461772,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalanced": {
+          "weights": [
+            0.4,
+            0.0,
+            0.19443045532999154,
+            0.18161957659999234,
+            0.22394996807001633
+          ],
+          "annualised_volatility": 0.0793285249486512,
+          "expected_drawdown": 0.028701110087550417,
+          "liquid": null,
+          "shortfall": null
+        },
+        "rebalance_error": null
+      }
+    ]
+  }
+]

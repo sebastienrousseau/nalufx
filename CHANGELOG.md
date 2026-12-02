@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Stress scenarios and liquidity buckets** (`nalufx stress`, the
+  engine's new `stress` module). A TOML plan names buckets, each with
+  its assets' days to cash and an optional minimum share, and
+  scenarios that combine a volatility multiplier, a correlation for
+  every pair, frozen assets and an outflow within some days. Each
+  scenario is reported for the portfolio held today and the one the
+  method would rebalance to (frozen assets at 0): volatility, expected
+  drawdown (a driftless random walk's, over 21 days by default) and
+  the liquidity shortfall. `nalufx-cli/data/sample-scenarios.toml` runs
+  on the sample returns; a golden report covers every method.
+- **Group minimums for every allocation method**
+  (`allocate::GroupMinimum`, `Allocator::solve_with_groups`). Minimum
+  variance and mean-variance solve them as constraints in their own
+  programme; the other methods move to the nearest weights that meet
+  them. The existing `Allocator` methods are unchanged.
+
+### Fixed
+
+- **HRP's cluster order no longer depends on rounding noise.** When
+  correlations are equal, every clustering distance ties, but rounding
+  leaves them differing in the last bits, and that noise rather than
+  the documented lowest-index rule chose the order: a 1e-15 change in
+  one correlation moved weights by 8 percentage points, and another
+  platform's rounding could have done the same. Distances within a
+  relative 1e-9 now count as tied. Weights on data without such ties
+  are unchanged (the reference test and golden backtests still pass).
+
 ## [0.0.19] - 2026-12-02
 
 ### Added

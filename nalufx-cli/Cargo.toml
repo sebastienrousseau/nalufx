@@ -37,6 +37,7 @@ ndarray = "0.17.2"
 serde = { version = "1.0.204", features = ["derive"] }
 serde_json = "1.0.120"
 tokio = { version = "1.44", features = ["macros", "rt-multi-thread"] }
+toml = { version = "1.2.3", default-features = false, features = ["std", "parse", "serde"] }
 nalufx-api = { path = "../nalufx-api", version = "0.0.19" }
 petitcarnets = "=0.0.9"
 
