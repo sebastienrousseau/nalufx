@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/sebastienrousseau/nalufx/security/advisories/new
+    about: Privately, never in a public issue (see SECURITY.md).
+  - name: Read the manual
+    url: https://sebastienrousseau.com/nalufx/
+    about: Quick start, methods, configuration, the HTTP API and operations.

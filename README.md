@@ -85,7 +85,7 @@ Build the API documentation locally with `cargo doc --open -p nalufx-core`. More
 - [Roadmap](docs/ROADMAP.md) and [decision records](docs/adr/).
 - [Packaging](docs/packaging.md): Homebrew, the container image, Nix, and what is not packaged.
 - [Operations runbook](docs/runbook.md), [security policy](.github/SECURITY.md) (including how to verify a release) and the [assurance case](docs/assurance-case.md).
-- [Contributing](CONTRIBUTING.md) and [governance](GOVERNANCE.md).
+- [Contributing](CONTRIBUTING.md), [governance](GOVERNANCE.md), [getting help](.github/SUPPORT.md) and [how to cite NaluFX](CITATION.cff).
 
 ## Usage
 

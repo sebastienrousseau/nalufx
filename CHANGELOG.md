@@ -34,6 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for packagers (licence, MSRV, offline build and tests). Decision D2,
   option B.
 
+- `.github/SUPPORT.md` (where to get help), `CITATION.cff`, issue forms
+  for bugs and features (blank issues off; security reports go to the
+  private advisory form), a pull-request template, and `.editorconfig`.
+
 ### Fixed
 
 - The roadmap listed packaging under 0.0.18, which did not ship it; it is

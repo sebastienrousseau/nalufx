@@ -1,0 +1,31 @@
+name: Bug report
+description: Something NaluFX does wrong, or a result you can show is wrong.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `nalufx --version` (or the crate version), and how you installed it.
+      placeholder: nalufx 0.0.22, Homebrew
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you ran
+      description: The command or request, and its input if you can share it (synthetic data is fine).
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: macOS 26 on Apple silicon; Ubuntu 24.04 in the container image
