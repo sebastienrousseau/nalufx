@@ -16,7 +16,8 @@ explicit approval of that named crate, recorded here with the reason.
 
 Packaging (decision D2, option B, 2026-12-02) builds on outside images and
 one Nix input. None of them ends up in a crate's dependency tree; each is
-pinned so a build cannot change under us unseen.
+pinned so a build cannot change under us unseen. The three images were
+approved by name by the maintainer on 2026-12-02.
 
 | Date | Image or input | Pinned to | Used by | Why |
 | --- | --- | --- | --- | --- |
