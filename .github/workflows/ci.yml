@@ -54,7 +54,10 @@ jobs:
       - name: Test
         run: cargo test --workspace --all-features
 
+      # Warnings denied, so a broken or private intra-doc link fails CI.
       - name: Docs
+        env:
+          RUSTDOCFLAGS: -D warnings
         run: cargo doc --no-deps --all-features --workspace
 
   # `nalufx tui` must pass its own tests on Linux and macOS (petitcarnets

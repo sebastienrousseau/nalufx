@@ -95,7 +95,7 @@ pub struct ForecastParams {
     pub history: Vec<f64>,
     /// Days to forecast, 1 to 366; 6 by default.
     pub days: Option<u16>,
-    /// Cycle lengths in the series, such as [5] for a business week; each
+    /// Cycle lengths in the series, such as `[5]` for a business week; each
     /// at least 2. Empty or absent for a plain AutoETS forecast.
     #[serde(default)]
     pub seasonal: Vec<u16>,
