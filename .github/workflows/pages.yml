@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-# Publishes the manual (docs/, mdBook) to GitHub Pages when a release is
+# Publishes the manual (docs/, mdBook) and the API reference of every
+# library crate (rustdoc, at /api/) to GitHub Pages when a release is
 # published, so the site describes the released version; it can also be
 # run by hand, from the latest release's tag or a branch. The CI job
 # `Manual` builds and link-checks the same book on every change.
@@ -35,6 +36,29 @@ jobs:
           tool: mdbook@0.4.52
       - name: Build
         run: mdbook build docs
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      # The API reference of every crate, beside the manual at /nalufx/api/.
+      - name: Build the API reference
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: |
+          set -euo pipefail
+          cargo doc --locked --no-deps --all-features --workspace --exclude xtask --lib
+          cp -R target/doc docs/book/api
+          {
+            echo '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            echo '<title>NaluFX API reference</title></head><body><h1>NaluFX API reference</h1><ul>'
+            for crate in nalufx_engine nalufx_llms nalufx nalufx_api nalufx_cli; do
+              if [ -f "docs/book/api/${crate}/index.html" ]; then
+                echo "<li><a href=\"${crate}/index.html\">${crate}</a></li>"
+              fi
+            done
+            echo '</ul><p><a href="../">The manual</a></p></body></html>'
+          } > docs/book/api/index.html
+          test -f docs/book/api/nalufx_engine/index.html
       - name: Upload
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

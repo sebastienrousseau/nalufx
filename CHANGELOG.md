@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **The API reference of every library crate** (`nalufx-engine`,
+  `nalufx-llms`, `nalufx`, `nalufx_api`, `nalufx_cli`) is published with
+  the manual at each release, at
+  https://sebastienrousseau.com/nalufx/api/.
+
+### Changed
+
+- `parse_ymd` is split into scanning and calendar conversion, so the
+  complexity baseline is empty: no function is over a ceiling (#92).
+- The CI `Docs` step denies rustdoc warnings (#93); two doc errors that
+  it found are fixed.
+
+### Removed
+
+- `.github/workflows/document.yml`, a leftover that could never run and
+  would have published to another project's domain (#94). The API
+  reference is built with warnings denied on every push to `main` and
+  every pull request (the `Docs` step), and published from the release
+  tag by `pages.yml`.
+
 ## [0.0.22] - 2026-12-02
 
 ### Added
