@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   template's, in its order, with every required section and the badge
   row (build, version, docs, licence, Scorecard, minimum Rust), and no
   unfilled template token.
+- A `Devcontainer` CI job (`scripts/devcontainer-check.sh`) that builds
+  `.devcontainer/` from nothing and runs `make check` in it, failing if
+  that takes over 30 minutes.
 
 ### Changed
 

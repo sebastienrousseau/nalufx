@@ -717,6 +717,25 @@ jobs:
       - name: Smoke test
         run: ENGINE=docker scripts/container-smoke.sh nalufx-api:ci ci
 
+  # The devcontainer, from nothing to a passing `make check`, within a
+  # budget: what a new contributor opening it waits for. The timings are
+  # in the job summary.
+  devcontainer:
+    name: Devcontainer
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build it and run make check in it
+        env:
+          ENGINE: docker
+          BUDGET_MINUTES: "30"
+        run: scripts/devcontainer-check.sh
+
   # The Homebrew formula that scripts/homebrew-formula.py writes installs
   # the latest published release on macOS and Linux and passes its test.
   # release.yml attaches the formula for each new release.
