@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `scripts/check-readme.py`, run by the required `Docs lint` job and a
+  pre-commit hook: the README's sections must be the portfolio README
+  template's, in its order, with every required section and the badge
+  row (build, version, docs, licence, Scorecard, minimum Rust), and no
+  unfilled template token.
+
+### Changed
+
+- The README follows the portfolio template: contents, install,
+  requirements with the minimum-Rust policy, a quick start, the crates,
+  features, configuration, examples, when not to use NaluFX,
+  development, security (reporting first, then posture and fuzzing),
+  documentation, stability guarantees and licence. Nothing it said was
+  dropped; the research-only notice stays at the top.
+
 ## [0.0.23] - 2026-12-02
 
 ### Added

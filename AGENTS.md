@@ -31,6 +31,7 @@ make test         # the workspace tests
 cargo test -p nalufx-engine --test allocation   # one test file
 python3 scripts/complexity-gate.py              # complexity ceilings
 python3 scripts/check-versions.py               # install lines name the current version
+python3 scripts/check-readme.py                 # README keeps the portfolio template's heading order
 ```
 
 `make help` lists every target. The full gate is in
@@ -50,7 +51,8 @@ python3 scripts/check-versions.py               # install lines name the current
 - Golden outputs (backtests, stress, model reports) change only with a
   reviewed update and a reason in the commit.
 - Every file has an SPDX header or a `REUSE.toml` entry.
-- Spelling and Markdown pass the `Docs lint` job.
+- Spelling and Markdown pass the `Docs lint` job, and the README keeps
+  the portfolio template's headings in order (`scripts/check-readme.py`).
 
 ## Rules CI cannot check
 

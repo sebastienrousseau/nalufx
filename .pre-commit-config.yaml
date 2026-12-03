@@ -33,6 +33,12 @@ repos:
         language: system
         files: ^(README\.md|docs/src/quick-start\.md|docs/packaging\.md|nalufx-engine/README\.md|Cargo\.toml)$
         pass_filenames: false
+      - id: check-readme
+        name: README keeps the portfolio template's shape
+        entry: python3 scripts/check-readme.py
+        language: system
+        files: ^README\.md$
+        pass_filenames: false
       - id: reuse
         name: REUSE
         entry: reuse lint

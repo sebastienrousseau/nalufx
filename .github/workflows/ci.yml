@@ -784,8 +784,9 @@ jobs:
             '
 
   # Spelling (codespell, .codespellrc), Markdown (markdownlint-cli2,
-  # .markdownlint-cli2.jsonc), and install lines that name an older
-  # version than the workspace (scripts/check-versions.py).
+  # .markdownlint-cli2.jsonc), install lines that name an older version
+  # than the workspace (scripts/check-versions.py), and the README's
+  # sections in the portfolio template's order (scripts/check-readme.py).
   docs-lint:
     name: Docs lint
     runs-on: ubuntu-latest
@@ -802,6 +803,8 @@ jobs:
         run: npx --yes markdownlint-cli2@0.18.1 '**/*.md'
       - name: Install lines name the current version
         run: python3 scripts/check-versions.py
+      - name: README keeps the portfolio template's shape
+        run: python3 scripts/check-readme.py
 
   # REUSE: every file states its copyright and licence (SPDX headers in
   # source files, REUSE.toml for the rest), with the texts in LICENSES/.
