@@ -90,7 +90,8 @@ approval, and must pass `cargo deny`, `cargo audit` and `cargo vet`.
 the devcontainer in `.devcontainer/` has every tool it needs. For quick
 checks before each commit, `pre-commit install` uses
 `.pre-commit-config.yaml` (rustfmt, spelling, Markdown, the version
-check, REUSE). Agents should read [AGENTS.md](AGENTS.md). In
+check, the README shape, REUSE). `scripts/devcontainer-check.sh` builds
+the devcontainer and runs `make check` in it, as CI does. Agents should read [AGENTS.md](AGENTS.md). In
 full:
 
 ```sh

@@ -717,6 +717,25 @@ jobs:
       - name: Smoke test
         run: ENGINE=docker scripts/container-smoke.sh nalufx-api:ci ci
 
+  # The devcontainer, from nothing to a passing `make check`, within a
+  # budget: what a new contributor opening it waits for. The timings are
+  # in the job summary.
+  devcontainer:
+    name: Devcontainer
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build it and run make check in it
+        env:
+          ENGINE: docker
+          BUDGET_MINUTES: "30"
+        run: scripts/devcontainer-check.sh
+
   # The Homebrew formula that scripts/homebrew-formula.py writes installs
   # the latest published release on macOS and Linux and passes its test.
   # release.yml attaches the formula for each new release.
@@ -784,8 +803,9 @@ jobs:
             '
 
   # Spelling (codespell, .codespellrc), Markdown (markdownlint-cli2,
-  # .markdownlint-cli2.jsonc), and install lines that name an older
-  # version than the workspace (scripts/check-versions.py).
+  # .markdownlint-cli2.jsonc), install lines that name an older version
+  # than the workspace (scripts/check-versions.py), and the README's
+  # sections in the portfolio template's order (scripts/check-readme.py).
   docs-lint:
     name: Docs lint
     runs-on: ubuntu-latest
@@ -802,6 +822,8 @@ jobs:
         run: npx --yes markdownlint-cli2@0.18.1 '**/*.md'
       - name: Install lines name the current version
         run: python3 scripts/check-versions.py
+      - name: README keeps the portfolio template's shape
+        run: python3 scripts/check-readme.py
 
   # REUSE: every file states its copyright and licence (SPDX headers in
   # source files, REUSE.toml for the rest), with the texts in LICENSES/.

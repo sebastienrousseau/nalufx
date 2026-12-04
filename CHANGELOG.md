@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.24] - 2026-12-04
+
+### Added
+
+- `scripts/check-readme.py`, run by the required `Docs lint` job and a
+  pre-commit hook: the README's sections must be the portfolio README
+  template's, in its order, with every required section and the badge
+  row (build, version, docs, licence, Scorecard, minimum Rust), and no
+  unfilled template token.
+- A `Devcontainer` CI job (`scripts/devcontainer-check.sh`) that builds
+  `.devcontainer/` from nothing and runs `make check` in it, failing if
+  that takes over 30 minutes.
+
+### Changed
+
+- The README follows the portfolio template: contents, install,
+  requirements with the minimum-Rust policy, a quick start, the crates,
+  features, configuration, examples, when not to use NaluFX,
+  development, security (reporting first, then posture and fuzzing),
+  documentation, stability guarantees and licence. Nothing it said was
+  dropped; the research-only notice stays at the top.
+
+### Fixed
+
+- Minimum variance and mean-variance no longer stop at the solver's
+  iteration limit on some tight bounds: clarabel's full steps could
+  cycle without closing the gap, so a stalled solve is retried with a
+  shorter step. Answers that converged before are unchanged. Proptest
+  found the case; it is now a regression test.
+
 ## [0.0.23] - 2026-12-02
 
 ### Added

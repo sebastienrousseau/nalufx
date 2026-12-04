@@ -14,7 +14,7 @@ is an `AllocationError`, never a substitute value.
 
 ```toml
 [dependencies]
-nalufx-engine = "0.0.23"
+nalufx-engine = "0.0.24"
 ```
 
 ```rust

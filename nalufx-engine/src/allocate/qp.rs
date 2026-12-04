@@ -155,24 +155,13 @@ fn solve_qp(
     let (a, b) = constraint_matrix(n, constraints, groups);
     let cones =
         [SupportedConeT::ZeroConeT(1), SupportedConeT::NonnegativeConeT(2 * n + groups.len())];
-    // Iterative refinement re-solves each KKT system to polish it. On
-    // the scaled problem it does not change the answer beyond the
-    // reference test's tolerance, and it cost a fifth of the solve time
-    // (benches/allocate.rs: mean_variance 161 to 131 us on 20 assets).
-    let settings = DefaultSettings {
-        verbose: false,
-        iterative_refinement_enable: false,
-        ..DefaultSettings::default()
-    };
-    let mut solver = DefaultSolver::new(&upper_triangle(&p), &q, &a, &b, &cones, settings)
-        .map_err(|e| AllocationError::SolverFailed(e.to_string()))?;
-    solver.solve();
-    let status = solver.solution.status;
+    let problem = Problem { p: upper_triangle(&p), q, a, b, cones };
+    let (status, iterations, x) = solve_or_retry(&problem)?;
     match status {
         SolverStatus::Solved | SolverStatus::AlmostSolved => Ok(Solution {
-            weights: project(&solver.solution.x, constraints)?,
+            weights: project(&x, constraints)?,
             solver_status: status.to_string(),
-            iterations: solver.solution.iterations,
+            iterations,
             projected: false,
         }),
         SolverStatus::PrimalInfeasible | SolverStatus::AlmostPrimalInfeasible => Err(
@@ -181,6 +170,57 @@ fn solve_qp(
         other => Err(AllocationError::SolverFailed(other.to_string())),
     }
 }
+
+/// A scaled problem in clarabel's form.
+struct Problem {
+    p: CscMatrix<f64>,
+    q: Vec<f64>,
+    a: CscMatrix<f64>,
+    b: Vec<f64>,
+    cones: [SupportedConeT<f64>; 2],
+}
+
+/// What a solve ended with: its status, iterations and weights.
+type Outcome = (SolverStatus, u32, Vec<f64>);
+
+/// Solves with full steps (0.99 of the way to the boundary, clarabel's
+/// default and the fastest). On a few tight problems they cycle without
+/// closing the gap until the iteration limit (tests/allocation.rs, a
+/// case proptest found); a shorter step then converges. Only a stalled
+/// solve is retried, so every answer that converged before is unchanged.
+fn solve_or_retry(problem: &Problem) -> Result<Outcome, AllocationError> {
+    let (status, iterations, x) = solve_with_step(problem, FULL_STEP)?;
+    if !matches!(status, SolverStatus::MaxIterations | SolverStatus::InsufficientProgress) {
+        return Ok((status, iterations, x));
+    }
+    let (status, retried, x) = solve_with_step(problem, SHORT_STEP)?;
+    Ok((status, iterations + retried, x))
+}
+
+/// One clarabel solve, stepping `max_step_fraction` of the way to the
+/// boundary.
+fn solve_with_step(problem: &Problem, max_step_fraction: f64) -> Result<Outcome, AllocationError> {
+    // Iterative refinement re-solves each KKT system to polish it. On
+    // the scaled problem it does not change the answer beyond the
+    // reference test's tolerance, and it cost a fifth of the solve time
+    // (benches/allocate.rs: mean_variance 161 to 131 us on 20 assets).
+    let settings = DefaultSettings {
+        verbose: false,
+        iterative_refinement_enable: false,
+        max_step_fraction,
+        ..DefaultSettings::default()
+    };
+    let Problem { p, q, a, b, cones } = problem;
+    let mut solver = DefaultSolver::new(p, q, a, b, cones, settings)
+        .map_err(|e| AllocationError::SolverFailed(e.to_string()))?;
+    solver.solve();
+    Ok((solver.solution.status, solver.solution.iterations, solver.solution.x))
+}
+
+/// clarabel's default step: 0.99 of the way to the cone's boundary.
+const FULL_STEP: f64 = 0.99;
+/// The step for a retry after a stalled solve.
+const SHORT_STEP: f64 = 0.9;
 
 /// The average of `P`'s diagonal, or 1 if that is not a positive finite
 /// number (an all-zero covariance), where scaling would not help.
