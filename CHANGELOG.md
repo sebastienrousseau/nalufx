@@ -27,6 +27,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   documentation, stability guarantees and licence. Nothing it said was
   dropped; the research-only notice stays at the top.
 
+### Fixed
+
+- Minimum variance and mean-variance no longer stop at the solver's
+  iteration limit on some tight bounds: clarabel's full steps could
+  cycle without closing the gap, so a stalled solve is retried with a
+  shorter step. Answers that converged before are unchanged. Proptest
+  found the case; it is now a regression test.
+
 ## [0.0.23] - 2026-12-02
 
 ### Added

@@ -182,6 +182,32 @@ fn a_series_that_varies_is_fitted_not_flattened() {
     assert!(f.upper[0] != max || f.lower[0] != 7.0, "the band was the observed range: {f:?}");
 }
 
+/// A case proptest found (CI, 2026-12-04): 5 assets over 37 days, the
+/// first three flat for two days, with floors at 0.189 that leave only
+/// 0.056 of the budget free. Mean-variance stopped at the solver's
+/// iteration limit instead of returning feasible weights.
+#[test]
+fn mean_variance_solves_a_tight_floor_found_by_proptest() {
+    let rows: Vec<Vec<f64>> = include_str!("fixtures/mean_variance_tight_floor.csv")
+        .lines()
+        .map(|l| l.split(',').map(|x| x.parse().expect("a number")).collect())
+        .collect();
+    let flat: Vec<f64> = rows.iter().flatten().copied().collect();
+    let returns = Array2::from_shape_vec((rows.len(), 5), flat).expect("a full matrix");
+    let c =
+        Constraints { max_weight: 0.895_731_536_363_495_7, min_weight: 0.188_736_208_716_589_42 };
+    for name in METHODS {
+        let a = method(name)
+            .allocate(&input(returns.clone(), c))
+            .unwrap_or_else(|e| panic!("{name}: {e}"));
+        let total: f64 = a.weights.iter().sum();
+        assert!((total - 1.0).abs() <= 1e-9, "{name}: sum {total}");
+        for w in &a.weights {
+            assert!(*w >= c.min_weight - 1e-12 && *w <= c.max_weight + 1e-12, "{name}: {w}");
+        }
+    }
+}
+
 /// Proptest cases per property: 10,000, or `PROPTEST_CASES` if set.
 fn cases() -> u32 {
     std::env::var("PROPTEST_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(10_000)
