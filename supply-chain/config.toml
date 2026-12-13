@@ -98,10 +98,6 @@ criteria = "safe-to-deploy"
 version = "0.5.6"
 criteria = "safe-to-deploy"
 
-[[exemptions.base64]]
-version = "0.23.1"
-criteria = "safe-to-deploy"
-
 [[exemptions.bitflags]]
 version = "2.13.2"
 criteria = "safe-to-deploy"
@@ -326,10 +322,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.equivalent]]
 version = "1.0.3"
-criteria = "safe-to-deploy"
-
-[[exemptions.errno]]
-version = "0.3.15"
 criteria = "safe-to-deploy"
 
 [[exemptions.euxis-commons]]
@@ -655,7 +647,7 @@ version = "0.9.12"
 criteria = "safe-to-deploy"
 
 [[exemptions.petitcarnets]]
-version = "0.0.9"
+version = "0.0.12"
 criteria = "safe-to-deploy"
 
 [[exemptions.pin-project-lite]]
@@ -740,10 +732,6 @@ criteria = "safe-to-deploy"
 version = "0.10.3"
 criteria = "safe-to-deploy"
 
-[[exemptions.rand_xorshift]]
-version = "0.5.0"
-criteria = "safe-to-run"
-
 [[exemptions.raw-cpuid]]
 version = "11.6.0"
 criteria = "safe-to-deploy"
@@ -805,11 +793,11 @@ version = "0.0.23"
 criteria = "safe-to-deploy"
 
 [[exemptions.rmcp]]
-version = "3.12.0"
+version = "3.12.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.rmcp-macros]]
-version = "3.12.0"
+version = "3.12.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.roff]]
