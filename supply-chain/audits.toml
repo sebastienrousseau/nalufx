@@ -2,9 +2,3 @@
 # cargo-vet audits file
 
 [audits]
-
-[[audits.tokio]]
-who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
-criteria = "safe-to-deploy"
-delta = "1.54.1 -> 1.54.2"
-notes = "Audited tokio 1.54.1 -> 1.54.2 patch release: bugfix-only update with no new unsafe blocks, FFI surface, or build scripts."
