@@ -155,13 +155,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "augurs-core"
+version = "0.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bc2d88110a2643441cddd115b9e8b4a7b7d24e40e436eb9f00a835032c5cf66b"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
 name = "augurs-ets"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f82db2265a7631b32056851f6f9a863972081a120c0b69c26286aa011f895506"
 dependencies = [
- "augurs-core",
- "augurs-mstl",
+ "augurs-core 0.10.3",
+ "augurs-mstl 0.10.3",
  "distrs",
  "itertools 0.15.0",
  "lstsq",
@@ -179,7 +188,20 @@ version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f817b64869cd9a8d14fd498081d82d99a3ada3f05caf46d4bb23185e9174b63e"
 dependencies = [
- "augurs-core",
+ "augurs-core 0.10.3",
+ "distrs",
+ "stlrs",
+ "thiserror 2.0.21",
+ "tracing",
+]
+
+[[package]]
+name = "augurs-mstl"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "198a99b05b1a848fe97cf9ff0e25f3b0f3d3ff472984b85f1b02d7cc236ab2cc"
+dependencies = [
+ "augurs-core 0.11.1",
  "distrs",
  "stlrs",
  "thiserror 2.0.21",
@@ -1925,9 +1947,9 @@ dependencies = [
 name = "nalufx-engine"
 version = "0.0.24"
 dependencies = [
- "augurs-core",
+ "augurs-core 0.10.3",
  "augurs-ets",
- "augurs-mstl",
+ "augurs-mstl 0.11.0",
  "clarabel",
  "criterion",
  "nalgebra",
