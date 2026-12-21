@@ -27,7 +27,7 @@ utoipa = { version = "6", optional = true }
 # JSON Schemas for the MCP server's tool inputs and outputs (`schema`).
 schemars = { version = "1.2", optional = true }
 # Provides the `Fit` and `Predict` traits AutoETS and MSTL implement.
-augurs-core = "0.10.2"
+augurs-core = "0.11.0"
 augurs-ets = { version = "0.10.2", features = ["mstl"] }
 augurs-mstl = "0.10.2"
 # Interior-point solver for the mean-variance quadratic programmes.
