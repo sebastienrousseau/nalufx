@@ -67,15 +67,15 @@ version = "0.1.92"
 criteria = "safe-to-deploy"
 
 [[exemptions.augurs-core]]
-version = "0.10.3"
+version = "0.11.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.augurs-ets]]
-version = "0.10.3"
+version = "0.11.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.augurs-mstl]]
-version = "0.10.3"
+version = "0.11.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.autocfg]]
@@ -495,7 +495,7 @@ version = "0.11.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.itertools]]
-version = "0.15.0"
+version = "0.16.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.itoa]]
@@ -717,15 +717,15 @@ version = "6.0.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.rand]]
-version = "0.8.8"
-criteria = "safe-to-deploy"
-
-[[exemptions.rand]]
 version = "0.9.5"
 criteria = "safe-to-deploy"
 
 [[exemptions.rand]]
 version = "0.10.4"
+criteria = "safe-to-deploy"
+
+[[exemptions.rand_distr]]
+version = "0.6.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.rand_pcg]]
@@ -793,11 +793,11 @@ version = "0.0.23"
 criteria = "safe-to-deploy"
 
 [[exemptions.rmcp]]
-version = "3.13.0"
+version = "3.16.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.rmcp-macros]]
-version = "3.13.0"
+version = "3.16.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.roff]]
@@ -1077,15 +1077,15 @@ version = "0.3.3"
 criteria = "safe-to-deploy"
 
 [[exemptions.tracing]]
-version = "0.1.44"
+version = "0.1.45"
 criteria = "safe-to-deploy"
 
 [[exemptions.tracing-attributes]]
-version = "0.1.31"
+version = "0.1.32"
 criteria = "safe-to-deploy"
 
 [[exemptions.tracing-subscriber]]
-version = "0.3.23"
+version = "0.3.24"
 criteria = "safe-to-deploy"
 
 [[exemptions.typenum]]
