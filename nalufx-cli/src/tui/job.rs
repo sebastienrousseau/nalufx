@@ -115,7 +115,7 @@ pub struct Request {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Outcome {
     /// The weights.
-    Weights(Allocation),
+    Weights(Box<Allocation>),
     /// Each ticker's forecast.
     Forecasts(Vec<(String, IntervalForecast)>),
 }
@@ -132,7 +132,8 @@ pub fn run(source: &Source, request: &Request) -> Result<Outcome, CliError> {
             let Request { bounds, risk_aversion, .. } = *request;
             check_allocation(method, risk_aversion, &bounds, request.tickers.len())?;
             let (assets, returns) = source.returns(&request.tickers)?;
-            allocation(method, risk_aversion, &bounds, assets, returns).map(Outcome::Weights)
+            allocation(method, risk_aversion, &bounds, assets, returns)
+                .map(|a| Outcome::Weights(Box::new(a)))
         },
         Job::Forecast { days } => {
             let (assets, returns) = source.returns(&request.tickers)?;

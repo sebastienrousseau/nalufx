@@ -47,7 +47,7 @@ pub enum Msg {
     /// The spinner's.
     Spinner(spinner::TickMsg),
     /// A job finished.
-    Done(Result<Outcome, CliError>),
+    Done(Box<Result<Outcome, CliError>>),
 }
 
 /// A ticker in the list, and whether it is chosen.
@@ -313,7 +313,7 @@ impl App {
         self.job = Some(job);
         self.screen = Screen::Running;
         tea::batch([
-            tea::task(move || Msg::Done(job::run(&source, &request))),
+            tea::task(move || Msg::Done(Box::new(job::run(&source, &request)))),
             self.spinner.tick().map(Msg::Spinner),
         ])
     }
@@ -378,7 +378,7 @@ impl App {
                 self.spinner.update(&tea::Msg::App(*tick)).map(Msg::Spinner)
             },
             tea::Msg::App(Msg::Done(result)) => {
-                self.done(result.clone());
+                self.done((**result).clone());
                 tea::Cmd::none()
             },
             _ => self.forward_other(msg),
