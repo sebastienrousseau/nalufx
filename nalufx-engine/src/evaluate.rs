@@ -90,7 +90,7 @@ impl Tally {
         ForecastError {
             mae: self.abs_error / n,
             mase: self.scaled_error / n,
-            coverage: coverage.then(|| self.covered as f64 / n),
+            coverage: coverage.then_some(self.covered as f64 / n),
         }
     }
 }
