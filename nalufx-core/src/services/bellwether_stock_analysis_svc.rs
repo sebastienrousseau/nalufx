@@ -5,7 +5,7 @@
 //! next few days, with a language model's commentary on it.
 //!
 //! The numbers come from the maths in
-//! [`calculate_optimal_allocation`](crate::utils::calculations::calculate_optimal_allocation);
+//! [`crate::utils::calculations::calculate_optimal_allocation`];
 //! the language model writes words about them and nothing else.
 
 use crate::{
