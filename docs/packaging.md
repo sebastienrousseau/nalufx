@@ -87,5 +87,5 @@ completions; `flake.lock` pins nixpkgs.
 - **Manpages and completions:** `cargo run -p xtask -- dist <dir>` writes
   them under `<dir>/man/man1/` and `<dir>/completions/`; `make install`
   honours `PREFIX` and `DESTDIR`.
-- **Verify a release:** see [SECURITY.md](../.github/SECURITY.md): the
+- **Verify a release:** see [SECURITY.md](../SECURITY.md): the
   signed tag, `SHA256SUMS` and `gh attestation verify` for each archive.

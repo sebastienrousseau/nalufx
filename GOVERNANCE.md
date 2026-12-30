@@ -8,8 +8,8 @@ what happens if the maintainer is unavailable.
 
 | Role | Who | Responsibilities |
 | --- | --- | --- |
-| Maintainer | [Sebastien Rousseau](https://github.com/sebastienrousseau) (code owner in [`.github/CODEOWNERS`](.github/CODEOWNERS)) | Sets direction and the [roadmap](docs/ROADMAP.md); reviews and merges pull requests; cuts and signs releases; handles security reports under [SECURITY.md](.github/SECURITY.md); administers the repository and its settings. |
-| Contributor | Anyone who opens an issue or pull request | Follows [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](.github/CODE-OF-CONDUCT.md); signs off every commit (DCO). |
+| Maintainer | [Sebastien Rousseau](https://github.com/sebastienrousseau) (code owner in [`.github/CODEOWNERS`](.github/CODEOWNERS)) | Sets direction and the [roadmap](docs/ROADMAP.md); reviews and merges pull requests; cuts and signs releases; handles security reports under [SECURITY.md](SECURITY.md); administers the repository and its settings. |
+| Contributor | Anyone who opens an issue or pull request | Follows [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md); signs off every commit (DCO). |
 | Security reporter | Anyone | Reports privately through GitHub's advisory form; is credited in the advisory unless they prefer otherwise. |
 
 ## How decisions are made

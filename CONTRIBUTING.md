@@ -4,7 +4,7 @@ Thank you for helping. This page says how a change gets into NaluFX and
 what it must meet. Questions and bug reports go to
 [GitHub issues](https://github.com/sebastienrousseau/nalufx/issues);
 security problems go through the private route in
-[SECURITY.md](.github/SECURITY.md), never a public issue.
+[SECURITY.md](SECURITY.md), never a public issue.
 
 ## How a change gets in
 
@@ -86,22 +86,8 @@ approval, and must pass `cargo deny`, `cargo audit` and `cargo vet`.
 
 ## Running the gate locally
 
-`make check` runs the core of it (`make help` lists every target);
-the devcontainer in `.devcontainer/` has every tool it needs. For quick
-checks before each commit, `pre-commit install` uses
-`.pre-commit-config.yaml` (rustfmt, spelling, Markdown, the version
-check, the README shape, REUSE). `scripts/devcontainer-check.sh` builds
-the devcontainer and runs `make check` in it, as CI does. Agents should read [AGENTS.md](AGENTS.md). In
-full:
-
-```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --no-deps --all-features -- -D warnings
-cargo test --workspace --all-features
-RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features --workspace
-python3 scripts/complexity-gate.py   # needs rust-code-analysis-cli 0.0.25
-cargo deny check && cargo audit && cargo vet --locked
-```
+`make check` runs the core of it. [DEVELOPMENT.md](DEVELOPMENT.md) has the
+setup and every gate in full.
 
 ## Code review standards
 
@@ -120,5 +106,5 @@ The reviewer checks, in this order:
 ## Conduct
 
 Everyone taking part follows the
-[Code of Conduct](.github/CODE-OF-CONDUCT.md). Governance and roles are
+[Code of Conduct](CODE_OF_CONDUCT.md). Governance and roles are
 described in [GOVERNANCE.md](GOVERNANCE.md).

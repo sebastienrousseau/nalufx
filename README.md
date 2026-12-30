@@ -1,16 +1,26 @@
-<img src="https://kura.pro/nalufx/images/logos/nalufx.svg" alt="NaluFX (NFX) logo" height="66" width="66" align="right" />
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 
-# NaluFX (NFX)
+<p align="center">
+  <img src="https://cloudcdn.pro/nalufx/v1/logos/nalufx.svg" alt="NaluFX logo" width="128" />
+</p>
 
-A Rust library and HTTP service that forecasts fund cash flows and allocates cash across a forecast horizon. Every number it returns is deterministic: the same input gives the same output, and anything it cannot compute is an explicit error.
+<h1 align="center">NaluFX</h1>
 
-[![Build][build-badge]][build]
-[![Version][version-badge]][crate]
-[![Docs][docs-badge]][api-docs]
-[![License][license-badge]][02]
-[![OpenSSF Scorecard][scorecard-badge]][scorecard]
-[![MSRV][msrv-badge]](#requirements)
-[![OpenSSF Best Practices][bestpractices-badge]][bestpractices]
+<p align="center">
+  A Rust library and HTTP service that forecasts fund cash flows and allocates cash across a forecast horizon. Every number it returns is deterministic: the same input gives the same output, and anything it cannot compute is an explicit error.
+</p>
+
+<p align="center">
+  <a href="https://github.com/sebastienrousseau/nalufx/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/nalufx/ci.yml?branch=main&style=for-the-badge&logo=github" alt="Build" height="28" /></a>
+  <a href="https://crates.io/crates/nalufx-engine"><img src="https://img.shields.io/crates/v/nalufx-engine?style=for-the-badge&color=fc8d62&logo=rust" alt="Version" height="28" /></a>
+  <a href="https://sebastienrousseau.com/nalufx/api/"><img src="https://img.shields.io/badge/docs-API%20reference-555555?style=for-the-badge&logo=rust" alt="Docs" height="28" /></a>
+  <a href="http://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=for-the-badge" alt="License" height="28" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/nalufx"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/nalufx?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/rust-1.92%2B-93450a?style=for-the-badge&logo=rust" alt="MSRV" height="28" /></a>
+  <a href="https://www.bestpractices.dev/projects/17319"><img src="https://img.shields.io/cii/level/17319?style=for-the-badge&label=OpenSSF%20Best%20Practices&logo=openssf" alt="OpenSSF Best Practices" height="28" /></a>
+</p>
+
+---
 
 > **Research and analysis only.** NaluFX's forecasts and allocations are
 > not investment recommendations or financial advice; consult a qualified
@@ -31,6 +41,9 @@ The NaluFX ecosystem:
 
 Library reference:
 
+- [Capabilities at a glance](#capabilities-at-a-glance): the current surface by theme
+- [Ecosystem comparison](#ecosystem-comparison): what has and has not been compared
+- [Benchmarks](#benchmarks): the performance budget CI holds
 - [Features](#features): allocation, forecasting, backtests, stress tests, the HTTP API, the MCP server and narrative reports
 - [Configuration](#configuration): the settings file and environment variables
 - [Examples](#examples): runnable programs
@@ -59,6 +72,8 @@ attested archives for seven targets are on the
 [releases page](https://github.com/sebastienrousseau/nalufx/releases);
 [docs/packaging.md](docs/packaging.md) covers every format and how to verify
 each one.
+[Repology](https://repology.org/project/nalufx/versions) tracks which
+distributions ship NaluFX.
 
 The engine, the deterministic maths alone with no I/O, is published on
 crates.io as [`nalufx-engine`](https://crates.io/crates/nalufx-engine)
@@ -153,6 +168,28 @@ An outside crate can add an allocation method, a stress policy, a model
 provider, a report template, an audit sink or a sign-in method without a
 fork: [ADR 0008](docs/adr/0008-extension-points.md) lists these extension
 points, and `extension-tests` keeps each one implementable.
+
+## Capabilities at a glance
+
+| Theme | What you get |
+| --- | --- |
+| Allocation | Equal weight, minimum variance, mean-variance, risk parity and hierarchical risk parity |
+| Forecasting | AutoETS or MSTL cash flow forecasts with a 95% prediction interval |
+| Evidence | Walk-forward backtests net of costs, stress scenarios, and a model report with every release |
+| Interfaces | A Rust library, a command line with a terminal interface, an HTTP API and an MCP server |
+
+## Ecosystem comparison
+
+NaluFX has not been measured against other allocation libraries, so this
+README makes no comparison. What is checked: every allocator matches an
+independent implementation in the
+[reference test](nalufx-engine/tests/reference.rs).
+
+## Benchmarks
+
+CI fails when a 20-asset, 250-day allocation takes more than 50 ms at p95
+with any method, or when a benchmark is more than 10% slower than on the
+base branch. Run them with `make bench`.
 
 ## Features
 
@@ -335,8 +372,9 @@ times it; a [pre-commit](.pre-commit-config.yaml) configuration runs the
 formatting, spelling and Markdown checks before each commit. Every gate
 (tests on stable, Rust 1.92 and nightly, coverage, complexity ceilings,
 benchmarks, semver checks, supply-chain audits, the manual, this README's
-shape) is a required check on `main`. [CONTRIBUTING.md](CONTRIBUTING.md)
-has the workflow and [AGENTS.md](AGENTS.md) the rules for AI coding
+shape) is a required check on `main`. [DEVELOPMENT.md](DEVELOPMENT.md)
+says how to run each one, [CONTRIBUTING.md](CONTRIBUTING.md) has the workflow
+and [AGENTS.md](AGENTS.md) the rules for AI coding
 agents.
 
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in the work by you, as defined in the Apache-2.0 license, shall be dual licensed as below, without any additional terms or conditions. Thanks to the [Rust Reddit](https://www.reddit.com/r/rust/) community for many useful suggestions.
@@ -345,7 +383,7 @@ Unless you explicitly state otherwise, any contribution intentionally submitted 
 
 Report a vulnerability privately through
 [a GitHub security advisory](https://github.com/sebastienrousseau/nalufx/security/advisories/new),
-as [SECURITY.md](.github/SECURITY.md) describes, not in a public issue.
+as [SECURITY.md](SECURITY.md) describes, not in a public issue.
 
 - **Memory safety:** every crate forbids `unsafe` code
   (`unsafe_code = "forbid"`).
@@ -367,7 +405,7 @@ as [SECURITY.md](.github/SECURITY.md) describes, not in a public issue.
 - [User manual](https://sebastienrousseau.com/nalufx/), published from `docs/src/` with each release (or build it with `mdbook build docs`): quick start, methods with their formulas, configuration, the HTTP API, agents (MCP), operations, and what NaluFX does not do.
 - [API reference](https://sebastienrousseau.com/nalufx/api/) of every library crate, published with the manual at each release ([`nalufx-engine`](https://docs.rs/nalufx-engine) is also on docs.rs); build it locally with `cargo doc --open --workspace --lib`.
 - Developer docs: [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md) and the [decision records](docs/adr/).
-- [Roadmap](docs/ROADMAP.md), [packaging](docs/packaging.md), [operations runbook](docs/runbook.md), [assurance case](docs/assurance-case.md), [governance](GOVERNANCE.md), [getting help](.github/SUPPORT.md) and [how to cite NaluFX](CITATION.cff). More is on the [website][00].
+- [Roadmap](docs/ROADMAP.md), [packaging](docs/packaging.md), [operations runbook](docs/runbook.md), [assurance case](docs/assurance-case.md), [governance](GOVERNANCE.md), [getting help](SUPPORT.md) and [how to cite NaluFX](CITATION.cff). More is on the [website][00].
 
 ## Stability guarantees
 
@@ -400,16 +438,3 @@ The project is licensed under the terms of both the MIT license and the Apache L
 [10]: https://github.com/grafana/augurs
 [11]: https://clarabel.org
 [12]: https://github.com/sebastienrousseau/nalufx/releases/latest/download/nalufx-model-report.md
-
-[api-docs]: https://sebastienrousseau.com/nalufx/api/
-[bestpractices]: https://www.bestpractices.dev/projects/17319
-[bestpractices-badge]: https://www.bestpractices.dev/projects/17319/badge 'OpenSSF Best Practices'
-[build]: https://github.com/sebastienrousseau/nalufx/actions/workflows/ci.yml
-[build-badge]: https://img.shields.io/github/actions/workflow/status/sebastienrousseau/nalufx/ci.yml?branch=main&style=for-the-badge&logo=github 'Build'
-[crate]: https://crates.io/crates/nalufx-engine
-[docs-badge]: https://img.shields.io/badge/docs-API%20reference-555555?style=for-the-badge&logo=rust 'Docs'
-[license-badge]: https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=for-the-badge 'License'
-[msrv-badge]: https://img.shields.io/badge/rust-1.92%2B-93450a?style=for-the-badge&logo=rust 'Minimum Rust 1.92'
-[scorecard]: https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/nalufx
-[scorecard-badge]: https://api.securityscorecards.dev/projects/github.com/sebastienrousseau/nalufx/badge 'OpenSSF Scorecard'
-[version-badge]: https://img.shields.io/crates/v/nalufx-engine?style=for-the-badge&color=fc8d62&logo=rust 'Version'
