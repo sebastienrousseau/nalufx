@@ -32,7 +32,7 @@ Where an argument is weaker, it says so.
 | Malicious text in a report's investor context | Is placed in a prompt | Make the model change figures or escape the format (prompt injection, OWASP LLM01) |
 | A compromised dependency or build step | Changes code before release | Ship a tampered binary |
 
-Out of scope, as in [SECURITY.md](../.github/SECURITY.md): an attacker
+Out of scope, as in [SECURITY.md](../SECURITY.md): an attacker
 who already controls the host or holds the API keys, and the wording of a
 model's prose.
 

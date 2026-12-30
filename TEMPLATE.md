@@ -1,4 +1,4 @@
-<img src="https://kura.pro/nalufx/images/logos/nalufx.svg"
+<img src="https://cloudcdn.pro/nalufx/v1/logos/nalufx.svg"
 alt="NaluFX (NFX) logo" height="66" width="66" align="right" />
 
 # NaluFX (NFX)

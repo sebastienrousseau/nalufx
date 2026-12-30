@@ -135,10 +135,23 @@ jobs:
         with:
           persist-credentials: false
       # The version the baseline was measured with; bump both together.
-      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: rust-code-analysis-cli@0.0.25
       - run: scripts/complexity-gate.py
+
+  # Third-party crates, actions, images and tools may only go down.
+  dependencies:
+    name: Dependency baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/dependency-gate.py
 
   # The M2 performance budget: a 20-asset, 250-day allocation in under
   # 50 ms at p95, for every method, in an optimised build on the runner.
@@ -265,7 +278,7 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: cargo-llvm-cov@0.9.1
 
@@ -321,7 +334,7 @@ jobs:
           toolchain: nightly
           components: llvm-tools-preview
 
-      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: cargo-llvm-cov@0.9.1
 
@@ -539,7 +552,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: mdbook@0.4.52
       - name: Install lychee 0.20.1
@@ -554,7 +567,7 @@ jobs:
       - name: Check links
         run: |
           lychee --offline --no-progress docs/book
-          lychee --offline --no-progress README.md CONTRIBUTING.md GOVERNANCE.md CHANGELOG.md .github/SECURITY.md docs/*.md docs/adr/*.md
+          lychee --offline --no-progress README.md CONTRIBUTING.md GOVERNANCE.md CHANGELOG.md SECURITY.md docs/*.md docs/adr/*.md
 
   # nalufx-engine's public API against its last version on crates.io
   # (ADR 0005). Until the first publish there is nothing to compare
@@ -576,7 +589,7 @@ jobs:
           toolchain: stable
       - name: Cache cargo
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: cargo-semver-checks@0.51.0
       - name: Check the API against the last release
@@ -849,7 +862,7 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # main 2026-10-13
+    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     with:
       language: rust
 

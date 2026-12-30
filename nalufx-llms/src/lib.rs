@@ -24,8 +24,8 @@
 //! match it.
 #![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
 #![doc(
-    html_favicon_url = "https://kura.pro/nalufx/images/favicon.ico",
-    html_logo_url = "https://kura.pro/nalufx/images/logos/nalufx.svg",
+    html_favicon_url = "https://cloudcdn.pro/nalufx/v1/favicon.ico",
+    html_logo_url = "https://cloudcdn.pro/nalufx/v1/logos/nalufx.svg",
     html_root_url = "https://docs.rs/nalufx"
 )]
 #![crate_name = "nalufx_llms"]

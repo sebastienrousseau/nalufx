@@ -25,12 +25,13 @@ RELEASE  = target/release
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
 
-check: ## The CI gate: format, lint, tests, docs, complexity, licences
+check: ## The CI gate: format, lint, tests, docs, complexity, dependencies
 	$(CARGO) fmt --all -- --check
 	$(CARGO) clippy --workspace --all-targets --no-deps --all-features -- -D warnings
 	$(CARGO) test --workspace --all-features
 	RUSTDOCFLAGS="-D warnings" $(CARGO) doc --no-deps --all-features --workspace
 	python3 scripts/complexity-gate.py
+	python3 scripts/dependency-gate.py
 
 test: ## The workspace tests
 	$(CARGO) test --workspace --all-features

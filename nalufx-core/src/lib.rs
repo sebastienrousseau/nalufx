@@ -5,7 +5,7 @@
 //!
 //! NaluFX (NFX) forecasts fund cash flows and allocates cash across a forecast horizon. Every number it returns is deterministic, and anything it cannot compute is an explicit error. Its forecasts and allocations are for research and analysis, not financial advice.
 //!
-//! [![NaluFx Logo](https://kura.pro/nalufx/images/banners/banner-nalufx.svg)](https://nalufx.com "NaluFX: deterministic cash flow forecasting and allocation")
+//! [![NaluFx Logo](https://cloudcdn.pro/nalufx/v1/banners/banner-nalufx.svg)](https://nalufx.com "NaluFX: deterministic cash flow forecasting and allocation")
 //!
 //! ## Features
 //!
@@ -36,8 +36,8 @@
 //! For more detailed usage examples and documentation, please refer to the individual module documentation.
 #![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
 #![doc(
-    html_favicon_url = "https://kura.pro/nalufx/images/favicon.ico",
-    html_logo_url = "https://kura.pro/nalufx/images/logos/nalufx.svg",
+    html_favicon_url = "https://cloudcdn.pro/nalufx/v1/favicon.ico",
+    html_logo_url = "https://cloudcdn.pro/nalufx/v1/logos/nalufx.svg",
     html_root_url = "https://docs.rs/nalufx"
 )]
 #![crate_name = "nalufx"]

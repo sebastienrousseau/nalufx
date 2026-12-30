@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `scripts/dependency-gate.py`, run by a new CI job and `make check`: the
+  third-party crates, actions, images and tools may only go down from
+  `scripts/dependency-baseline.json`.
+- `DEVELOPMENT.md`, with the setup and every gate moved from
+  `CONTRIBUTING.md`, and `.compliance.yml`, which declares tier L2.
+
+### Changed
+
+- `SECURITY.md`, `SUPPORT.md` and `CODE_OF_CONDUCT.md` move from
+  `.github/` to the root, and the README header follows the portfolio
+  template.
+- rmcp 3.17.0, thiserror 2.0.24 and async-trait 0.1.95, each with a
+  cargo-vet audit of the change; `taiki-e/install-action` 2.91.8.
+
+### Fixed
+
+- The logo, banner and favicon come from cloudcdn.pro: the old address
+  returned a web page, so the README and the API docs showed none.
+
 ## [0.0.24] - 2026-12-04
 
 ### Added
