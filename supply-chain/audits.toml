@@ -1,4 +1,32 @@
 
 # cargo-vet audits file
 
-[audits]
+[[audits.async-trait]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.1.92 -> 0.1.95"
+notes = "Read the diff. Elided lifetimes inside function pointer types and Fn(..) bounds are left alone instead of being named. Generates code only; no unsafe, build script, file or network access."
+
+[[audits.rmcp]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "3.16.0 -> 3.17.0"
+notes = "Read the diff. Only src/transport/auth.rs changes: OAuth callbacks are tied to the issuer, token endpoint and redirect URI they started with, and URLs are stripped of secrets in errors and logs. No unsafe, no build script."
+
+[[audits.rmcp-macros]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "3.16.0 -> 3.17.0"
+notes = "Read the diff. Router macros honour cfg attributes and server info defaults to the caller's crate. Generates code only; no unsafe, file or network access."
+
+[[audits.thiserror]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "2.0.21 -> 2.0.24"
+notes = "Read the diff. Version, documentation and tests only."
+
+[[audits.thiserror-impl]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "2.0.21 -> 2.0.24"
+notes = "Read the diff. Two small parsing changes for format strings. No unsafe, file or network access."
