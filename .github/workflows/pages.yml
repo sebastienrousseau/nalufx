@@ -31,7 +31,7 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name || github.ref }}
           persist-credentials: false
-      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
+      - uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
         with:
           tool: mdbook@0.4.52
       - name: Build
